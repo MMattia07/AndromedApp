@@ -3,35 +3,160 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AndromedApp — Atletica Andromeda</title>
-  <meta name="theme-color" content="#090b10" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090b10'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23f59e0b' font-family='sans-serif' font-size='34' font-weight='800'%3EA%3C/text%3E%3C/svg%3E" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>AndromedApp — ASD Atletica Andromeda</title>
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M16 46L32 16L48 46H40L32 30L24 46H16Z' fill='%23f59e0b'/%3E%3C/svg%3E" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body { background: #090b10; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; }
-    .tabular-nums { font-variant-numeric: tabular-nums; }
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --navy: #0f172a;
+      --navy-2: #1e293b;
+      --gold: #f59e0b;
+      --gold-dark: #d97706;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --ok: #059669;
+      --err: #dc2626;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .topbar {
+      background: linear-gradient(120deg, var(--navy) 0%, #172554 65%, var(--navy-2) 100%);
+      color: #fff;
+      border-bottom: 4px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-mark {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: var(--gold); color: var(--navy);
+      display: grid; place-items: center; font-weight: 900; font-size: 20px;
+    }
+    .brand-title { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-sub { margin: 2px 0 0; font-size: 12px; color: #cbd5e1; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.18);
+    }
+    .pill.gold { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 24px 20px 56px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    .auth-wrap { max-width: 440px; margin: 36px auto; }
+    .field { display: grid; gap: 6px; margin-bottom: 14px; }
+    label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    input, select, textarea {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid var(--line); background: var(--surface-soft);
+      font-size: 14px; color: var(--ink);
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--gold); border-color: var(--gold-dark); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 16px; border-radius: 12px; border: 0; cursor: pointer;
+      font-weight: 700; font-size: 14px; text-decoration: none;
+    }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-gold:hover { background: var(--gold-dark); color: #fff; }
+    .btn-ghost { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--line); }
+
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kpi-val { font-size: 30px; font-weight: 900; font-variant-numeric: tabular-nums; margin-top: 6px; color: var(--navy); }
+    .kpi-lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+
+    .hubs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .hub-btn {
+      padding: 9px 15px; border-radius: 999px; border: 1px solid var(--line);
+      background: #fff; color: var(--navy); font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .hub-btn.active { background: var(--navy); color: var(--gold); border-color: var(--navy); }
+
+    .grid-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .list { display: grid; gap: 10px; }
+    .row-item {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 14px 16px; border-radius: 14px; background: var(--surface-soft); border: 1px solid #e2e8f0;
+    }
+    .tag {
+      font-size: 11px; font-weight: 800; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 999px; background: #fef3c7; color: #92400e;
+    }
+
+    .alert { padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; font-size: 14px; font-weight: 600; }
+    .alert-err { background: #fee2e2; color: var(--err); border: 1px solid #fca5a5; }
+    .alert-ok { background: #d1fae5; color: var(--ok); border: 1px solid #6ee7b7; }
+    .muted { color: var(--muted); font-size: 13px; }
   </style>
 </head>
-<body class="min-h-screen antialiased">
-  <div id="app" class="max-w-5xl mx-auto px-4 py-6">
-    <div class="rounded-2xl border border-white/10 bg-[#111622] p-6 text-sm text-slate-300">
-      Avvio AndromedApp...
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">AA</div>
+        <div>
+          <h1 class="brand-title">AndromedApp</h1>
+          <p class="brand-sub">ASD Atletica Andromeda · Centro Tecnico &amp; Poli</p>
+        </div>
+      </div>
+      <div id="topbar-actions" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="pill gold">2026/2027</span>
+        <a class="btn btn-ghost" href="https://atleticaandromeda.it" target="_blank" rel="noopener">Sito Ufficiale</a>
+      </div>
     </div>
-  </div>
+  </header>
+
+  <main id="app" class="container">
+    <div class="card muted">Caricamento AndromedApp...</div>
+  </main>
 
   <script>
     const SUPABASE_URL = "https://eokdcoroeodimlnaullt.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_OtG0JVD-ipE4iYJ73VW1sg_rQcKLC9r";
 
     const HUBS = [
-      { id: "all", label: "Tutti i Poli" },
-      { id: "jumps", label: "Jump Academy" },
-      { id: "endurance", label: "Endurance & Pista" },
-      { id: "pole_vault", label: "Polo Valtellina" },
-      { id: "gym", label: "Palestra & Schede" },
-      { id: "nutrition", label: "Nutrizione" },
-      { id: "wellness", label: "Benessere" }
+      { id: "all", label: "Tutti i Poli", desc: "Panoramica completa società e settori" },
+      { id: "jumps", label: "Jump Academy", desc: "Salti in estensione e rincorse" },
+      { id: "endurance", label: "Endurance & Pista", desc: "Mezzofondo veloce e ritmi gara" },
+      { id: "pole_vault", label: "Polo Valtellina", desc: "Attività territoriale Chiuro / Sondrio" },
+      { id: "gym", label: "Palestra & Schede", desc: "Forza, prevenzione e schede" },
+      { id: "nutrition", label: "Nutrizione", desc: "Consigli e pre-gara" },
+      { id: "wellness", label: "Benessere", desc: "Osteopatia, massoterapia e feedback" }
     ];
 
     const state = {
@@ -46,161 +171,21 @@
       message: ""
     };
 
-    function initSupabase() {
+    function initSb() {
       try {
         if (window.supabase?.createClient) {
           state.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
             auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
           });
         }
-      } catch (e) {
-        state.error = "Errore inizializzazione Supabase: " + e.message;
+      } catch (err) {
+        state.error = "Errore Supabase: " + err.message;
       }
     }
 
     async function loadSession() {
-      initSupabase();
+      initSb();
       render();
       if (!state.sb) return;
-
       try {
         const { data: { session }, error } = await state.sb.auth.getSession();
-        if (error) state.error = error.message;
-        state.user = session?.user || null;
-        if (state.user) await loadData();
-      } catch (e) {
-        state.error = "Impossibile leggere la sessione: " + e.message;
-      }
-      render();
-    }
-
-    async function loadData() {
-      try {
-        const { data: prof } = await state.sb.from("profiles").select("*").eq("id", state.user.id).maybeSingle();
-        state.profile = prof || { role: "athlete", full_name: state.user.email };
-
-        const { data: acts } = await state.sb.from("activities").select("*").order("activity_date", { ascending: true });
-        state.activities = acts || [];
-
-        const { data: res } = await state.sb.from("results").select("*").order("recorded_at", { ascending: true });
-        state.results = res || [];
-      } catch (e) {
-        state.error = "Errore caricamento dati: " + e.message;
-      }
-    }
-
-    async function handleAuth(e) {
-      e.preventDefault();
-      state.error = "";
-      state.message = "";
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-
-      if (state.authMode === "login") {
-        const { error } = await state.sb.auth.signInWithPassword({ email, password });
-        if (error) { state.error = error.message; return render(); }
-      } else {
-        const { error } = await state.sb.auth.signUp({ email, password });
-        if (error) { state.error = error.message; return render(); }
-        state.message = "Account creato. Controlla l'email se richiesta la conferma.";
-      }
-      await loadSession();
-    }
-
-    async function signOut() {
-      if (state.sb) await state.sb.auth.signOut();
-      state.user = null;
-      state.profile = null;
-      render();
-    }
-
-    function render() {
-      const app = document.getElementById("app");
-      if (!app) return;
-
-      if (!state.user) {
-        app.innerHTML = `
-          <div class="max-w-md mx-auto mt-10 rounded-2xl border border-white/10 bg-[#111622] p-6 space-y-4">
-            <div class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold">2026/2027</div>
-            <h1 class="text-2xl font-extrabold">AndromedApp</h1>
-            <p class="text-sm text-slate-400">ASD Atletica Andromeda · Accesso rapido</p>
-            ${state.error ? `<div class="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs">${state.error}</div>` : ""}
-            ${state.message ? `<div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 text-xs">${state.message}</div>` : ""}
-            <form onsubmit="handleAuth(event)" class="space-y-3">
-              <input id="email" type="email" required placeholder="Email" class="w-full px-3.5 py-2.5 rounded-xl bg-[#090b10] border border-white/10 text-sm" />
-              <input id="password" type="password" required placeholder="Password" class="w-full px-3.5 py-2.5 rounded-xl bg-[#090b10] border border-white/10 text-sm" />
-              <button class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-sm">
-                ${state.authMode === "login" ? "Entra" : "Registrati"}
-              </button>
-            </form>
-            <button onclick="state.authMode = state.authMode === 'login' ? 'signup' : 'login'; render();" class="text-xs text-amber-300 underline">
-              ${state.authMode === "login" ? "Crea un nuovo account" : "Hai già un account? Accedi"}
-            </button>
-          </div>
-        `;
-        return;
-      }
-
-      const role = state.profile?.role || "athlete";
-      const pbCount = state.results.filter(r => r.is_pb).length;
-
-      app.innerHTML = `
-        <header class="rounded-2xl border border-white/10 bg-[#111622] p-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-extrabold">2026/2027</span>
-              <span class="text-xs text-amber-300 uppercase font-semibold">${role}</span>
-            </div>
-            <h1 class="text-xl font-extrabold mt-1">${state.profile?.full_name || state.user.email}</h1>
-          </div>
-          <button onclick="signOut()" class="px-3.5 py-2 rounded-xl border border-white/10 bg-[#171e2e] text-xs font-semibold">Esci</button>
-        </header>
-
-        <section class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="rounded-2xl border border-white/10 bg-[#111622] p-4">
-            <span class="text-xs text-slate-400">Sedute</span>
-            <strong class="block text-2xl font-extrabold mt-1 tabular-nums">${state.activities.length}</strong>
-          </div>
-          <div class="rounded-2xl border border-white/10 bg-[#111622] p-4">
-            <span class="text-xs text-slate-400">Risultati</span>
-            <strong class="block text-2xl font-extrabold mt-1 tabular-nums text-sky-400">${state.results.length}</strong>
-          </div>
-          <div class="rounded-2xl border border-white/10 bg-[#111622] p-4">
-            <span class="text-xs text-slate-400">Personal Best</span>
-            <strong class="block text-2xl font-extrabold mt-1 tabular-nums text-amber-400">${pbCount}</strong>
-          </div>
-          <div class="rounded-2xl border border-white/10 bg-[#111622] p-4">
-            <span class="text-xs text-slate-400">Polo attivo</span>
-            <strong class="block text-sm font-bold mt-2 text-emerald-300">${HUBS.find(h => h.id === state.hub)?.label}</strong>
-          </div>
-        </section>
-
-        <nav class="mt-4 flex flex-wrap gap-2">
-          ${HUBS.map(h => `
-            <button onclick="state.hub='${h.id}'; render();" class="px-3.5 py-2 rounded-full text-xs font-semibold border ${state.hub === h.id ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-[#111622] text-slate-300 border-white/10'}">
-              ${h.label}
-            </button>
-          `).join("")}
-        </nav>
-
-        <section class="mt-5 rounded-2xl border border-white/10 bg-[#111622] p-4 space-y-2">
-          <h2 class="font-bold text-sm text-amber-300">Attività recenti</h2>
-          ${state.activities.length === 0
-            ? `<p class="text-sm text-slate-400">Nessuna attività presente.</p>`
-            : state.activities.slice(-10).reverse().map(a => `
-                <div class="p-3 rounded-xl bg-[#090b10] border border-white/10 flex items-center justify-between gap-2 text-sm">
-                  <div>
-                    <span class="font-semibold">${a.title || "Seduta"}</span>
-                    <span class="text-xs text-slate-400 ml-2">${a.activity_date || ""}</span>
-                  </div>
-                  <span class="text-xs px-2 py-0.5 rounded-full bg-[#171e2e] text-amber-300">${a.activity_type || "pista"}</span>
-                </div>
-              `).join("")}
-        </section>
-      `;
-    }
-
-    loadSession();
-  </script>
-</body>
-</html>
