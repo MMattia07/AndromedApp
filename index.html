@@ -3,416 +3,69 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AndromedApp — Atletica Andromeda</title>
-  <meta name="theme-color" content="#0b1220" />
+  <title>AndromedApp — ASD Atletica Andromeda</title>
+  <meta name="theme-color" content="#090b10" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #090b10;
+      --panel: #111622;
+      --panel-2: #171e2e;
+      --border: rgba(255, 255, 255, 0.08);
+      --gold: #f59e0b;
+    }
+    body {
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(245, 158, 11, 0.09), transparent 36%),
+        radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.06), transparent 40%),
+        var(--bg);
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
-  <div id="app" class="max-w-5xl mx-auto px-4 py-6"></div>
+<body class="text-slate-100 min-h-screen antialiased">
+  <div id="app" class="max-w-6xl mx-auto px-4 py-6"></div>
 
   <script>
     // ==========================================
     // CONFIGURAZIONE SUPABASE (SOSTITUISCI QUI)
     // ==========================================
-const RAW_SUPABASE_URL = "https://eokdcoroeodimlnaullt.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_OtG0JVD-ipE4iYJ73VW1sg_rQcKLC9r";
-const SUPABASE_URL = new URL(RAW_SUPABASE_URL.trim()).origin;
+    const RAW_SUPABASE_URL = "https://eokdcoroeodimlnaullt.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_OtG0JVD-ipE4iYJ73VW1sg_rQcKLC9r";
+    const SUPABASE_URL = new URL(RAW_SUPABASE_URL.trim()).origin;
 
     const isConfigured =
-  Boolean(SUPABASE_URL) &&
-  Boolean(SUPABASE_ANON_KEY) &&
-  !SUPABASE_ANON_KEY.includes("LA_TUA_CHIAVE");
+      Boolean(SUPABASE_URL) &&
+      Boolean(SUPABASE_ANON_KEY) &&
+      !SUPABASE_ANON_KEY.includes("LA_TUA_CHIAVE");
 
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY.trim(), {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-});
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY.trim(), {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
 
     const TYPE_META = {
-      pista: { label: "Pista", badge: "bg-sky-500/20 text-sky-300 border-sky-500/40", dot: "bg-sky-400" },
-      palestra: { label: "Palestra", badge: "bg-amber-500/20 text-amber-300 border-amber-500/40", dot: "bg-amber-400" },
-      gara: { label: "Gara", badge: "bg-rose-500/20 text-rose-300 border-rose-500/40", dot: "bg-rose-400" },
-      massaggio: { label: "Massaggio", badge: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", dot: "bg-emerald-400" },
-      nutrizionista: { label: "Nutrizionista", badge: "bg-violet-500/20 text-violet-300 border-violet-500/40", dot: "bg-violet-400" }
+      pista: { label: "Pista", hub: "endurance", badge: "bg-sky-500/20 text-sky-300 border-sky-500/40", dot: "bg-sky-400" },
+      palestra: { label: "Palestra", hub: "gym", badge: "bg-amber-500/20 text-amber-300 border-amber-500/40", dot: "bg-amber-400" },
+      gara: { label: "Gara", hub: "all", badge: "bg-rose-500/20 text-rose-300 border-rose-500/40", dot: "bg-rose-400" },
+      massaggio: { label: "Benessere", hub: "wellness", badge: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", dot: "bg-emerald-400" },
+      nutrizionista: { label: "Nutrizione", hub: "nutrition", badge: "bg-violet-500/20 text-violet-300 border-violet-500/40", dot: "bg-violet-400" }
     };
 
-    const state = {
-      user: null,
-      profile: null,
-      activities: [],
-      results: [],
-      selectedDate: new Date().toISOString().slice(0, 10),
-      monthOffset: 0,
-      authMode: "login",
-      message: "",
-      error: "",
-      chart: null
-    };
+    const HUB_META = [
+      { id: "all", label: "Tutti i Poli", desc: "Visione integrata ASD Atletica Andromeda (FIDAL)" },
+      { id: "jumps", label: "Jump Academy", desc: "Salti in estensione, rincorse, test tecnici" },
+      { id: "endurance", label: "Endurance & Pista", desc: "Mezzofondo veloce, pista e ritmi gara" },
+      { id: "pole_vault", label: "Polo Valtellina", desc: "Attività territoriale e pista (Chiuro / Sondrio)" },
+      { id: "gym", label: "Palestra & Schede", desc: "Forza, prevenzione e schede dedicate" },
+      { id: "nutrition", label: "Nutrizione", desc: "Consigli giornalieri e protocolli pre-gara" },
+      { id: "wellness", label: "Benessere", desc: "Osteopatia, massoterapia e feedback sedute" }
+    ];
 
-    function formatDateIT(iso) {
-      const [y, m, d] = iso.split("-").map(Number);
-      return new Date(y, m - 1, d).toLocaleDateString("it-IT", {
-        weekday: "short", day: "numeric", month: "short"
-      });
-    }
-
-    function getWeekDays(baseIso) {
-      const [y, m, d] = baseIso.split("-").map(Number);
-      const base = new Date(y, m - 1, d);
-      const dayOfWeek = (base.getDay() + 6) % 7; // Lun = 0
-      const monday = new Date(base);
-      monday.setDate(base.getDate() - dayOfWeek);
-      return Array.from({ length: 7 }, (_, i) => {
-        const dt = new Date(monday);
-        dt.setDate(monday.getDate() + i);
-        return dt.toISOString().slice(0, 10);
-      });
-    }
-
-    async function loadSession() {
-      if (!sb) return render();
-      const { data: { session } } = await sb.auth.getSession();
-      state.user = session?.user || null;
-      if (state.user) {
-        await loadUserData();
-      }
-      render();
-    }
-
-    async function loadUserData() {
-      const { data: prof } = await sb
-        .from("profiles")
-        .select("*")
-        .eq("id", state.user.id)
-        .single();
-      state.profile = prof;
-
-      const { data: acts } = await sb
-        .from("activities")
-        .select("*")
-        .order("activity_date", { ascending: true });
-      state.activities = acts || [];
-
-      const { data: res } = await sb
-        .from("results")
-        .select("*")
-        .order("recorded_at", { ascending: true });
-      state.results = res || [];
-    }
-
-    async function handleAuth(e) {
-      e.preventDefault();
-      state.error = "";
-      state.message = "";
-      const email = document.getElementById("auth-email").value.trim();
-      const password = document.getElementById("auth-password").value;
-      const fullName = document.getElementById("auth-name")?.value?.trim();
-
-      if (state.authMode === "login") {
-        const { error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) { state.error = error.message; return render(); }
-      } else {
-        const { data, error } = await sb.auth.signUp({ email, password });
-        if (error) { state.error = error.message; return render(); }
-        if (data.user) {
-          await sb.from("profiles").upsert({
-            id: data.user.id,
-            full_name: fullName || email.split("@")[0],
-            role: "athlete",
-            category: "Da assegnare",
-            specialties: "Da assegnare"
-          });
-          state.message = "Account creato! Controlla l'email se richiesta la conferma, poi accedi.";
-        }
-      }
-      await loadSession();
-    }
-
-    async function signOut() {
-      await sb.auth.signOut();
-      state.user = null;
-      state.profile = null;
-      render();
-    }
-
-    async function toggleActivity(id, currentStatus) {
-      const next = currentStatus === "completed" ? "todo" : "completed";
-      await sb.from("activities").update({ status: next }).eq("id", id);
-      await loadUserData();
-      render();
-    }
-
-    async function addActivity(e) {
-      e.preventDefault();
-      const form = e.target;
-      const payload = {
-        athlete_id: form.athlete_id.value || state.user.id,
-        activity_date: form.activity_date.value,
-        activity_type: form.activity_type.value,
-        title: form.title.value.trim(),
-        description: form.description.value.trim(),
-        created_by: state.user.id
-      };
-      const { error } = await sb.from("activities").insert(payload);
-      if (error) { state.error = error.message; return render(); }
-      state.message = "Attività caricata!";
-      state.selectedDate = payload.activity_date;
-      await loadUserData();
-      render();
-    }
-
-    async function addResult(e) {
-      e.preventDefault();
-      const form = e.target;
-      const payload = {
-        athlete_id: form.athlete_id?.value || state.user.id,
-        discipline: form.discipline.value.trim(),
-        display_value: form.display_value.value.trim(),
-        context: form.context.value,
-        is_pb: form.is_pb.checked,
-        recorded_at: form.recorded_at.value,
-        notes: form.notes.value.trim()
-      };
-      const { error } = await sb.from("results").insert(payload);
-      if (error) { state.error = error.message; return render(); }
-      state.message = "Tempo salvato!";
-      await loadUserData();
-      render();
-    }
-
-    function render() {
-      const root = document.getElementById("app");
-
-      if (!isConfigured) {
-        root.innerHTML = `
-          <div class="rounded-2xl border border-amber-500/40 bg-slate-900 p-6 space-y-3">
-            <h1 class="text-xl font-bold text-amber-400">AndromedApp — Configurazione mancante</h1>
-            <p class="text-slate-300 text-sm">Apri <code>index.html</code> su GitHub e incolla <b>SUPABASE_URL</b> e <b>SUPABASE_ANON_KEY</b> nelle prime righe dello script.</p>
-          </div>`;
-        return;
-      }
-
-      if (!state.user) {
-        root.innerHTML = `
-          <div class="max-w-md mx-auto mt-10 rounded-2xl border border-slate-800 bg-slate-900/90 p-6 space-y-5">
-            <div>
-              <p class="text-xs uppercase tracking-widest text-amber-400 font-semibold">Atletica Andromeda</p>
-              <h1 class="text-2xl font-bold mt-1">AndromedApp</h1>
-              <p class="text-sm text-slate-400 mt-1">Accedi alla tua sezione (Admin, Allenatore o Atleta).</p>
-            </div>
-            ${state.error ? `<div class="p-3 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-200 text-sm">${state.error}</div>` : ""}
-            ${state.message ? `<div class="p-3 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 text-sm">${state.message}</div>` : ""}
-            <div class="flex gap-2 bg-slate-950 p-1 rounded-xl border border-slate-800">
-              <button onclick="state.authMode='login';render()" class="flex-1 py-2 rounded-lg text-sm font-medium ${state.authMode==='login'?'bg-amber-400 text-slate-950':'text-slate-400'}">Accedi</button>
-              <button onclick="state.authMode='signup';render()" class="flex-1 py-2 rounded-lg text-sm font-medium ${state.authMode==='signup'?'bg-amber-400 text-slate-950':'text-slate-400'}">Registrati</button>
-            </div>
-            <form onsubmit="handleAuth(event)" class="space-y-3">
-              ${state.authMode === "signup" ? `<input id="auth-name" type="text" required placeholder="Nome e Cognome" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm" />` : ""}
-              <input id="auth-email" type="email" required placeholder="Email" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm" />
-              <input id="auth-password" type="password" required placeholder="Password (min 6 caratteri)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm" />
-              <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-semibold text-sm hover:bg-amber-300">
-                ${state.authMode === "login" ? "Entra in AndromedApp" : "Crea account atleta"}
-              </button>
-            </form>
-          </div>`;
-        return;
-      }
-
-      const role = state.profile?.role || "athlete";
-      const weekDays = getWeekDays(state.selectedDate);
-      const dayActivities = state.activities.filter(a => a.activity_date === state.selectedDate);
-
-      // Calendario mensile
-      const now = new Date();
-      const viewMonth = new Date(now.getFullYear(), now.getMonth() + state.monthOffset, 1);
-      const year = viewMonth.getFullYear();
-      const month = viewMonth.getMonth();
-      const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7;
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-      const monthCells = [];
-      for (let i = 0; i < firstWeekday; i++) monthCells.push(`<div class="h-10"></div>`);
-      for (let d = 1; d <= daysInMonth; d++) {
-        const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-        const hasAct = state.activities.some(a => a.activity_date === iso);
-        const active = iso === state.selectedDate;
-        monthCells.push(`
-          <button onclick="state.selectedDate='${iso}';render()" class="h-10 rounded-xl text-sm flex flex-col items-center justify-center border ${active ? 'bg-amber-400 text-slate-950 border-amber-300 font-bold' : 'bg-slate-950/70 border-slate-800 text-slate-200 hover:border-slate-600'}">
-            <span>${d}</span>
-            ${hasAct ? `<span class="w-1.5 h-1.5 rounded-full ${active ? 'bg-slate-950' : 'bg-amber-400'}"></span>` : ""}
-          </button>`);
-      }
-
-      root.innerHTML = `
-        <header class="rounded-2xl border border-slate-800 bg-slate-900/90 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs uppercase tracking-widest text-amber-400 font-semibold">Atletica Andromeda</span>
-              <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 uppercase">${role}</span>
-            </div>
-            <h1 class="text-xl sm:text-2xl font-bold mt-1">${state.profile?.full_name || state.user.email}</h1>
-            <p class="text-sm text-slate-400">
-              ${role === "athlete" ? `Categoria: <b class="text-slate-200">${state.profile?.category || "—"}</b> · Specialità: <b class="text-slate-200">${state.profile?.specialties || "—"}</b>` : "Gestione AndromedApp"}
-            </p>
-          </div>
-          <button onclick="signOut()" class="px-3.5 py-2 rounded-xl border border-slate-700 text-sm text-slate-300 hover:bg-slate-800">Esci</button>
-        </header>
-
-        ${state.message ? `<div class="mt-4 p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 text-sm">${state.message}</div>` : ""}
-        ${state.error ? `<div class="mt-4 p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-sm">${state.error}</div>` : ""}
-
-        <section class="mt-5 rounded-2xl border border-slate-800 bg-slate-900/70 p-4 space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="font-semibold text-base">Settimana corrente</h2>
-            <span class="text-xs text-slate-400">Selezionato: ${formatDateIT(state.selectedDate)}</span>
-          </div>
-          <div class="grid grid-cols-7 gap-2">
-            ${weekDays.map(iso => {
-              const dt = new Date(iso + "T00:00:00");
-              const label = dt.toLocaleDateString("it-IT", { weekday: "short" });
-              const num = dt.getDate();
-              const dots = state.activities.filter(a => a.activity_date === iso).slice(0, 4);
-              const selected = iso === state.selectedDate;
-              return `
-                <button onclick="state.selectedDate='${iso}';render()" class="p-2.5 rounded-xl border text-center transition ${selected ? 'bg-amber-400 text-slate-950 border-amber-300 font-bold' : 'bg-slate-950 border-slate-800 hover:border-slate-600'}">
-                  <div class="text-[11px] uppercase opacity-80">${label}</div>
-                  <div class="text-base font-semibold">${num}</div>
-                  <div class="flex justify-center gap-1 mt-1">
-                    ${dots.map(d => `<span class="w-1.5 h-1.5 rounded-full ${selected ? 'bg-slate-950' : (TYPE_META[d.activity_type]?.dot || 'bg-slate-400')}"></span>`).join("")}
-                  </div>
-                </button>`;
-            }).join("")}
-          </div>
-
-          <div class="space-y-2.5 pt-2">
-            <h3 class="text-sm font-medium text-slate-300">Attività del giorno</h3>
-            ${dayActivities.length === 0
-              ? `<p class="text-sm text-slate-500 py-4 text-center border border-dashed border-slate-800 rounded-xl">Nessuna attività caricata per questo giorno.</p>`
-              : dayActivities.map(a => {
-                  const meta = TYPE_META[a.activity_type] || TYPE_META.pista;
-                  return `
-                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap items-start justify-between gap-3">
-                      <div class="space-y-1">
-                        <div class="flex items-center gap-2">
-                          <span class="text-xs px-2 py-0.5 rounded-full border ${meta.badge}">${meta.label}</span>
-                          <span class="font-semibold">${a.title}</span>
-                        </div>
-                        ${a.description ? `<p class="text-sm text-slate-400 whitespace-pre-line">${a.description}</p>` : ""}
-                      </div>
-                      <button onclick="toggleActivity('${a.id}', '${a.status}')" class="px-3 py-1.5 rounded-lg text-xs font-medium border ${a.status === 'completed' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-900 text-slate-300 border-slate-700'}">
-                        ${a.status === "completed" ? "Completata ✓" : "Segna completata"}
-                      </button>
-                    </div>`;
-                }).join("")}
-          </div>
-        </section>
-
-        ${(role === "coach" || role === "admin") ? `
-          <section class="mt-5 grid md:grid-cols-2 gap-4">
-            <form onsubmit="addActivity(event)" class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
-              <h2 class="font-semibold">Carica allenamento / evento</h2>
-              <input name="athlete_id" placeholder="UUID atleta (vuoto = te stesso)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm" />
-              <div class="grid grid-cols-2 gap-2">
-                <input name="activity_date" type="date" value="${state.selectedDate}" required class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm" />
-                <select name="activity_type" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm">
-                  <option value="pista">Pista</option>
-                  <option value="palestra">Palestra</option>
-                  <option value="gara">Gara</option>
-                  <option value="massaggio">Massaggio</option>
-                  <option value="nutrizionista">Nutrizionista</option>
-                </select>
-              </div>
-              <input name="title" required placeholder="Titolo (es. 4x150m rec 6')" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm" />
-              <textarea name="description" rows="2" placeholder="Dettagli serie, recuperi, target..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm"></textarea>
-              <button class="w-full py-2 rounded-xl bg-amber-400 text-slate-950 font-semibold text-sm">Salva attività</button>
-            </form>
-
-            <form onsubmit="addResult(event)" class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
-              <h2 class="font-semibold">Inserisci tempo / PB</h2>
-              <input name="athlete_id" placeholder="UUID atleta (vuoto = te stesso)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm" />
-              <div class="grid grid-cols-2 gap-2">
-                <input name="discipline" required placeholder="Specialità (es. 100m)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm" />
-                <input name="display_value" required placeholder="Tempo (es. 11.24)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm" />
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <select name="context" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm">
-                  <option value="gara">Gara</option>
-                  <option value="allenamento">Allenamento</option>
-                  <option value="indoor">Indoor</option>
-                </select>
-                <input name="recorded_at" type="date" value="${state.selectedDate}" required class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm" />
-              </div>
-              <label class="flex items-center gap-2 text-sm text-slate-300"><input type="checkbox" name="is_pb" /> Segna come Personal Best (PB)</label>
-              <input name="notes" placeholder="Note (es. vento +1.1)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm" />
-              <button class="w-full py-2 rounded-xl bg-sky-400 text-slate-950 font-semibold text-sm">Salva prestazione</button>
-            </form>
-          </section>
-        ` : ""}
-
-        <section class="mt-5 grid md:grid-cols-2 gap-4">
-          <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <h2 class="font-semibold capitalize">${viewMonth.toLocaleDateString("it-IT", { month: "long", year: "numeric" })}</h2>
-              <div class="flex gap-1.5">
-                <button onclick="state.monthOffset--;render()" class="px-2.5 py-1 rounded-lg border border-slate-700 text-sm">&lt;</button>
-                <button onclick="state.monthOffset=0;render()" class="px-2.5 py-1 rounded-lg border border-slate-700 text-xs">Oggi</button>
-                <button onclick="state.monthOffset++;render()" class="px-2.5 py-1 rounded-lg border border-slate-700 text-sm">&gt;</button>
-              </div>
-            </div>
-            <div class="grid grid-cols-7 gap-1.5 text-center text-xs text-slate-400">
-              <span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span>Sab</span><span>Dom</span>
-            </div>
-            <div class="grid grid-cols-7 gap-1.5">${monthCells.join("")}</div>
-          </div>
-
-          <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <h2 class="font-semibold">Tempi & Personal Best</h2>
-              <span class="text-xs text-slate-400">FIDAL / atletica.me (prossimamente)</span>
-            </div>
-            <div class="space-y-2 max-h-44 overflow-y-auto pr-1">
-              ${state.results.length === 0
-                ? `<p class="text-sm text-slate-500">Nessun tempo registrato ancora.</p>`
-                : state.results.slice().reverse().map(r => `
-                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm">
-                      <div>
-                        <span class="font-semibold">${r.discipline}</span>
-                        <span class="text-xs text-slate-400 ml-2">${r.recorded_at} · ${r.context}</span>
-                      </div>
-                      <div class="flex items-center gap-2">
-                        ${r.is_pb ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-semibold">PB</span>` : ""}
-                        <span class="font-mono font-bold text-amber-300">${r.display_value}</span>
-                      </div>
-                    </div>`).join("")}
-            </div>
-            <canvas id="resultsChart" height="130"></canvas>
-          </div>
-        </section>
-      `;
-
-      const ctx = document.getElementById("resultsChart");
-      if (ctx && state.results.length > 0) {
-        if (state.chart) state.chart.destroy();
-        state.chart = new Chart(ctx, {
-          type: "line",
-          data: {
-            labels: state.results.map(r => `${r.discipline} (${r.recorded_at.slice(5)})`),
-            datasets: [{
-              label: "Prestazioni",
-              data: state.results.map(r => parseFloat(String(r.display_value).replace(",", ".")) || 0),
-              borderColor: "#fbbf24",
-              backgroundColor: "rgba(251, 191, 36, 0.15)",
-              tension: 0.25,
-              fill: true
-            }]
-          },
-          options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { color: "#94a3b8" } }, y: { ticks: { color: "#94a3b8" } } } }
-        });
-      }
-    }
-
-    loadSession();
-  </script>
-</body>
-</html>
+    const ROLE_HUBS = {
+      admin: ["
