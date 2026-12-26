@@ -20,6 +20,11 @@ const RAW_SUPABASE_URL = "https://eokdcoroeodimlnaullt.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_OtG0JVD-ipE4iYJ73VW1sg_rQcKLC9r";
 const SUPABASE_URL = new URL(RAW_SUPABASE_URL.trim()).origin;
 
+    const isConfigured =
+  Boolean(SUPABASE_URL) &&
+  Boolean(SUPABASE_ANON_KEY) &&
+  !SUPABASE_ANON_KEY.includes("LA_TUA_CHIAVE");
+
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY.trim(), {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
