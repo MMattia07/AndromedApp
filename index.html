@@ -146,104 +146,373 @@
   </style>
 </head>
 <body>
-  <div id="app"></div>
+  <div id="app">
+    <div class="auth-wrap">
+      <div class="auth-card">
+        <div class="brand">
+          <div class="crest">AA</div>
+          <div>
+            <div class="brand-title" style="color:var(--ink);">AndromedApp</div>
+            <div class="brand-sub" style="color:var(--muted);">Caricamento...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
-    const SUPABASE_URL = "https://eokdcoroeodimlnaullt.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_OtG0JVD-ipE4iYJ73VW1sg_rQcKLC9r";
-    const STORAGE_KEY = "andromedapp_v4_store";
-
-    const sb = window.supabase?.createClient
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-        })
-      : null;
-
-    const ROLE_NAV = {
-      athlete: [
-        { id: "oggi", label: "Oggi", icon: "⚡" },
-        { id: "calendario", label: "Calendario", icon: "📅" },
-        { id: "diario", label: "Diario", icon: "📓" },
-        { id: "timer", label: "Timer", icon: "⏱" },
-        { id: "profilo", label: "Profilo", icon: "🏅" }
-      ],
-      coach: [
-        { id: "oggi", label: "Oggi", icon: "⚡" },
-        { id: "calendario", label: "Calendario", icon: "📅" },
-        { id: "timer", label: "Timer", icon: "⏱" },
-        { id: "profilo", label: "Profilo", icon: "🏅" }
-      ],
-      staff: [
-        { id: "oggi", label: "Oggi", icon: "⚡" },
-        { id: "calendario", label: "Calendario", icon: "📅" },
-        { id: "profilo", label: "Profilo", icon: "🏅" }
-      ],
-      admin: [
-        { id: "oggi", label: "Oggi", icon: "⚡" },
-        { id: "calendario", label: "Calendario", icon: "📅" },
-        { id: "diario", label: "Diario", icon: "📓" },
-        { id: "timer", label: "Timer", icon: "⏱" },
-        { id: "profilo", label: "Profilo", icon: "🏅" }
-      ]
-    };
-
-    const PROFILE_SECTIONS = [
-      { key: "massimali", title: "Massimali", sub: "1RM e carichi di riferimento", icon: "🏋️" },
-      { key: "proiezione", title: "Gare di proiezione", sub: "Stime su distanze e specialità", icon: "⏱" },
-      { key: "rincorse", title: "Rincorse", sub: "Misure piedi e punti di stacco", icon: "➡️" },
-      { key: "gare", title: "Gare", sub: "Scheda FIDAL e iscrizioni", icon: "⭐" },
-      { key: "multiple", title: "Prove multiple", sub: "Punteggi e parziali", icon: "📋" },
-      { key: "balzi", title: "Balzi", sub: "Record dei balzi", icon: "〰️" },
-      { key: "tipi_balzo", title: "Tipi di balzo", sub: "Catalogo esercizi", icon: "📚" },
-      { key: "tipi_blocco", title: "Tipi di blocco", sub: "Blocchi personalizzati", icon: "🧱" }
-    ];
-
-    const defaultStore = {
-      role: "athlete",
-      profile: { full_name: "", first_name: "", last_name: "", birth_date: "", gender: "", category: "", specialties: "100m, 200m", body_weight: "" },
-      activities: [],
-      diary: [],
-      lifts: [],
-      pbs: [],
-      notesBySection: {}
-    };
-
-    function loadStore() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {};
-        return { ...defaultStore, ...raw, profile: { ...defaultStore.profile, ...(raw.profile || {}) } };
-      } catch (_) {
-        return { ...defaultStore };
+    window.addEventListener("error", function (ev) {
+      const app = document.getElementById("app");
+      if (app && !app.dataset.rendered) {
+        app.innerHTML = `<div class="auth-wrap"><div class="auth-card"><div class="alert alert-err">Errore script: ${ev.message \vert{}\vert{} "sconosciuto"}</div></div></div>`; } });  const SUPABASE_URL = "https://eokdcoroeodimlnaullt.supabase.co"; const SUPABASE_ANON_KEY = "sb_publishable_OtG0JVD-ipE4iYJ73VW1sg_rQcKLC9r"; const STORAGE_KEY = "andromedapp_v5_store";  let sb = null; try { if (window.supabase && typeof window.supabase.createClient === "function") { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }); } } catch (_) { sb = null; }  const ROLE_NAV = { athlete: [ { id: "oggi", label: "Oggi", icon: "⚡" }, { id: "calendario", label: "Calendario", icon: "📅" }, { id: "diario", label: "Diario", icon: "📓" }, { id: "timer", label: "Timer", icon: "⏱" }, { id: "profilo", label: "Profilo", icon: "🏅" } ], coach: [ { id: "oggi", label: "Oggi", icon: "⚡" }, { id: "calendario", label: "Calendario", icon: "📅" }, { id: "timer", label: "Timer", icon: "⏱" }, { id: "profilo", label: "Profilo", icon: "🏅" } ], staff: [ { id: "oggi", label: "Oggi", icon: "⚡" }, { id: "calendario", label: "Calendario", icon: "📅" }, { id: "profilo", label: "Profilo", icon: "🏅" } ], admin: [ { id: "oggi", label: "Oggi", icon: "⚡" }, { id: "calendario", label: "Calendario", icon: "📅" }, { id: "diario", label: "Diario", icon: "📓" }, { id: "timer", label: "Timer", icon: "⏱" }, { id: "profilo", label: "Profilo", icon: "🏅" } ] };  const PROFILE_SECTIONS = [ { key: "massimali", title: "Massimali", sub: "1RM e carichi di riferimento", icon: "🏋️" }, { key: "proiezione", title: "Gare di proiezione", sub: "Stime su distanze e specialità", icon: "⏱" }, { key: "rincorse", title: "Rincorse", sub: "Misure piedi e punti di stacco", icon: "➡️" }, { key: "gare", title: "Gare", sub: "Scheda FIDAL e iscrizioni", icon: "⭐" }, { key: "multiple", title: "Prove multiple", sub: "Punteggi e parziali", icon: "📋" }, { key: "balzi", title: "Balzi", sub: "Record dei balzi", icon: "〰️" }, { key: "tipi_balzo", title: "Tipi di balzo", sub: "Catalogo esercizi", icon: "📚" }, { key: "tipi_blocco", title: "Tipi di blocco", sub: "Blocchi personalizzati", icon: "🧱" } ];  const defaultStore = { role: "athlete", profile: { full_name: "", first_name: "", last_name: "", birth_date: "", gender: "", category: "", specialties: "100m, 200m", body_weight: "" }, activities: [], diary: [], lifts: [], pbs: [], notesBySection: {} };  function loadStore() { try { const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) \vert{}\vert{} "null") \vert{}\vert{} {}; return { ...defaultStore, ...raw, profile: { ...defaultStore.profile, ...(raw.profile \vert{}\vert{} {}) }, notesBySection: { ...(raw.notesBySection \vert{}\vert{} {}) } }; } catch (_) { return { ...defaultStore, profile: { ...defaultStore.profile }, notesBySection: {} }; } } const store = loadStore(); function saveStore() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (_) {} }  const nowIso = new Date().toISOString().slice(0, 10); const state = { authenticated: false, authMode: "login", user: null, tab: "oggi", date: nowIso, calMonth: nowIso.slice(0, 7), filter: "all", showForm: false, profilePanel: null, editingWeight: false, error: "", message: "", timerMode: "stopwatch", swMs: 0, swRunning: false, swLaps: [], cdSec: 300, cdRunning: false, circuit: { work: 40, rest: 20, prep: 10, rounds: 15, round: 1, phase: "prep", left: 10, running: false } };  setInterval(() => { let tick = false; if (state.swRunning) { state.swMs += 100; tick = true; } if (state.cdRunning && state.cdSec > 0) { state.cdSec -= 1; tick = true; if (state.cdSec === 0) state.cdRunning = false; } if (state.circuit.running) { if (state.circuit.left > 1) state.circuit.left -= 1; else if (state.circuit.phase === "prep") { state.circuit.phase = "work"; state.circuit.left = state.circuit.work; } else if (state.circuit.phase === "work") { state.circuit.phase = "rest"; state.circuit.left = state.circuit.rest; } else if (state.circuit.round < state.circuit.rounds) { state.circuit.round += 1; state.circuit.phase = "work"; state.circuit.left = state.circuit.work; } else state.circuit.running = false; tick = true; } if (tick && state.tab === "timer") updateClock(); }, 100);  function fmtSw(ms) { const t = Math.floor(ms / 1000); const cs = Math.floor((ms \% 1000) / 10); return `${Math.floor(t / 60)}:${String(t \% 60).padStart(2, "0")},${String(cs).padStart(2, "0")}`;
+    }
+    function fmtSec(s) {
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    }
+    function updateClock() {
+      const el = document.getElementById("clock");
+      if (!el) return;
+      if (state.timerMode === "stopwatch") el.textContent = fmtSw(state.swMs);
+      if (state.timerMode === "countdown") el.textContent = fmtSec(state.cdSec);
+      if (state.timerMode === "circuit") {
+        const lbl = state.circuit.phase === "prep" ? "PREPARAZIONE" : state.circuit.phase === "work" ? "LAVORO" : "RECUPERO";
+        el.textContent = `${lbl} ·${fmtSec(state.circuit.left)} (${state.circuit.round}/${state.circuit.rounds})`;
       }
     }
-    const store = loadStore();
-    function saveStore() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (_) {}
+
+    function shiftDate(days) {
+      const d = new Date(state.date + "T00:00:00");
+      d.setDate(d.getDate() + days);
+      state.date = d.toISOString().slice(0, 10);
+      state.calMonth = state.date.slice(0, 7);
+      render();
+    }
+    function shiftMonth(delta) {
+      const [y, m] = state.calMonth.split("-").map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      state.calMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      render();
+    }
+    function fmtDate(iso) {
+      const d = new Date(iso + "T00:00:00");
+      const s = d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+    function fmtMonth(ym) {
+      const [y, m] = ym.split("-").map(Number);
+      const s = new Date(y, m - 1, 1).toLocaleDateString("it-IT", { month: "long", year: "numeric" });
+      return s.charAt(0).toUpperCase() + s.slice(1);
     }
 
-    const nowIso = new Date().toISOString().slice(0, 10);
-    const state = {
-      authenticated: false,
-      authMode: "login",
-      user: null,
-      tab: "oggi",
-      date: nowIso,
-      calMonth: nowIso.slice(0, 7),
-      filter: "all",
-      showForm: false,
-      profilePanel: null,
-      editingWeight: false,
-      error: "",
-      message: "",
-      timerMode: "stopwatch",
-      swMs: 0, swRunning: false, swLaps: [],
-      cdSec: 300, cdRunning: false,
-      circuit: { work: 40, rest: 20, prep: 10, rounds: 15, round: 1, phase: "prep", left: 10, running: false }
-    };
+    async function initAuth() {
+      render();
+      if (!sb) return;
+      try {
+        const { data } = await Promise.race([
+          sb.auth.getSession(),
+          new Promise(r => setTimeout(() => r({ data: { session: null } }), 2500))
+        ]);
+        if (data && data.session && data.session.user) {
+          state.user = data.session.user;
+          state.authenticated = true;
+          await syncSupabase();
+          render();
+        }
+      } catch (_) {}
+    }
 
-    setInterval(() => {
-      let tick = false;
-      if (state.swRunning) { state.swMs += 100; tick = true; }
-      if (state.cdRunning && state.cdSec > 0) { state.cdSec -= 1; tick = true; if (state.cdSec === 0) state.cdRunning = false; }
-      if (state.circuit.running) {
-        if (state.circuit.left > 1) state.circuit.left -= 1
+    async function syncSupabase() {
+      if (!sb || !state.user) return;
+      try {
+        const { data: prof } = await sb.from("profiles").select("*").eq("id", state.user.id).maybeSingle();
+        if (prof) {
+          store.profile = { ...store.profile, ...prof };
+          store.role = prof.role || "athlete";
+          saveStore();
+        }
+        const { data: acts } = await sb.from("activities").select("*").order("activity_date", { ascending: false });
+        if (acts) store.activities = acts.map(a => ({ id: a.id, date: a.activity_date, type: a.activity_type, title: a.title, notes: a.description, done: a.status === "completed" }));
+        const { data: res } = await sb.from("results").select("*").order("recorded_at", { ascending: false });
+        if (res) store.pbs = res.map(r => ({ id: r.id, discipline: r.discipline, value: r.display_value, context: r.context }));
+      } catch (_) {}
+    }
+
+    async function submitAuth(e) {
+      e.preventDefault();
+      state.error = "";
+      state.message = "";
+      if (!sb) { state.error = "Servizio di accesso non disponibile."; return render(); }
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (state.authMode === "login") {
+        const res = await sb.auth.signInWithPassword({ email, password });
+        if (res.error) { state.error = res.error.message; return render(); }
+        state.user = res.data.user;
+        state.authenticated = true;
+        await syncSupabase();
+        render();
+      } else {
+        const firstName = document.getElementById("first_name").value.trim();
+        const lastName = document.getElementById("last_name").value.trim();
+        const birthDate = document.getElementById("birth_date").value;
+        const gender = document.getElementById("gender").value;
+        const fullName = `${firstName}${lastName}`.trim();
+
+        const res = await sb.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name: fullName, first_name: firstName, last_name: lastName, birth_date: birthDate, gender } }
+        });
+        if (res.error) { state.error = res.error.message; return render(); }
+
+        store.profile = { ...store.profile, full_name: fullName, first_name: firstName, last_name: lastName, birth_date: birthDate, gender };
+        saveStore();
+
+        if (res.data.user && res.data.user.id) {
+          try { await sb.from("profiles").upsert({ id: res.data.user.id, full_name: fullName, role: "athlete" }); } catch (_) {}
+        }
+
+        state.message = "Account creato. Controlla l'email per confermare o accedi.";
+        state.authMode = "login";
+        render();
+      }
+    }
+
+    async function logout() {
+      if (sb) { try { await sb.auth.signOut(); } catch (_) {} }
+      state.authenticated = false;
+      state.user = null;
+      render();
+    }
+
+    async function addActivity(e) {
+      e.preventDefault();
+      const f = e.target;
+      const item = { id: Date.now(), date: f.date.value, type: f.type.value, title: f.title.value.trim(), notes: f.notes.value.trim(), done: false };
+      if (sb && state.user) {
+        const { error } = await sb.from("activities").insert({
+          athlete_id: state.user.id, created_by: state.user.id,
+          activity_date: item.date, activity_type: item.type, title: item.title, description: item.notes, status: "todo"
+        });
+        if (!error) await syncSupabase();
+      } else {
+        store.activities.unshift(item);
+        saveStore();
+      }
+      state.showForm = false;
+      render();
+    }
+
+    function copyWeek() {
+      const base = new Date(state.date + "T00:00:00");
+      const day = (base.getDay() + 6) % 7;
+      const monday = new Date(base); monday.setDate(base.getDate() - day);
+      const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
+      const mIso = monday.toISOString().slice(0, 10);
+      const sIso = sunday.toISOString().slice(0, 10);
+      const weekItems = store.activities.filter(a => a.date >= mIso && a.date <= sIso);
+      if (!weekItems.length) { state.message = "Nessuna seduta nella settimana da copiare."; return render(); }
+      weekItems.forEach(a => {
+        const d = new Date(a.date + "T00:00:00"); d.setDate(d.getDate() + 7);
+        store.activities.unshift({ ...a, id: Date.now() + Math.random(), date: d.toISOString().slice(0, 10), done: false });
+      });
+      saveStore();
+      state.message = "Settimana copiata alla prossima.";
+      render();
+    }
+
+    async function toggleDone(id) {
+      const target = store.activities.find(a => String(a.id) === String(id));
+      if (!target) return;
+      target.done = !target.done;
+      if (sb && state.user) {
+        try { await sb.from("activities").update({ status: target.done ? "completed" : "todo" }).eq("id", id); } catch (_) {}
+      }
+      saveStore();
+      render();
+    }
+
+    function addDiary(e) {
+      e.preventDefault();
+      const f = e.target;
+      store.diary.unshift({ id: Date.now(), date: f.date.value, rpe: f.rpe.value, sleep: f.sleep.value, notes: f.notes.value.trim() });
+      saveStore();
+      render();
+    }
+
+    function addLift(e) {
+      e.preventDefault();
+      const f = e.target;
+      store.lifts.unshift({ id: Date.now(), exercise: f.exercise.value.trim(), kg: f.kg.value.trim() });
+      saveStore();
+      render();
+    }
+
+    function addPb(e) {
+      e.preventDefault();
+      const f = e.target;
+      store.pbs.unshift({ id: Date.now(), discipline: f.discipline.value.trim(), value: f.value.value.trim(), context: f.context.value.trim() });
+      saveStore();
+      render();
+    }
+
+    async function saveProfile(e) {
+      e.preventDefault();
+      const f = e.target;
+      const first_name = f.first_name.value.trim();
+      const last_name = f.last_name.value.trim();
+      store.profile = {
+        ...store.profile,
+        first_name,
+        last_name,
+        full_name: `${first_name}${last_name}`.trim(),
+        birth_date: f.birth_date.value,
+        gender: f.gender.value,
+        specialties: f.specialties.value.trim()
+      };
+      saveStore();
+      if (sb && state.user) {
+        try { await sb.from("profiles").update({ full_name: store.profile.full_name }).eq("id", state.user.id); } catch (_) {}
+      }
+      state.message = "Profilo salvato.";
+      render();
+    }
+
+    function saveWeight(e) {
+      e.preventDefault();
+      store.profile.body_weight = e.target.weight.value.trim();
+      state.editingWeight = false;
+      saveStore();
+      render();
+    }
+
+    function saveSectionNote(e, key) {
+      e.preventDefault();
+      store.notesBySection[key] = e.target.note.value.trim();
+      saveStore();
+      state.message = "Salvato.";
+      render();
+    }
+
+    function buildCalendarCells() {
+      const [y, m] = state.calMonth.split("-").map(Number);
+      const firstDay = new Date(y, m - 1, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const startDate = new Date(y, m - 1, 1 - startOffset);
+      const datesWithActs = new Set(store.activities.map(a => a.date));
+      const cells = [];
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(startDate); d.setDate(startDate.getDate() + i);
+        const iso = d.toISOString().slice(0, 10);
+        cells.push({ iso, day: d.getDate(), inMonth: d.getMonth() === m - 1, isSelected: iso === state.date, hasAct: datesWithActs.has(iso) });
+      }
+      return cells;
+    }
+
+    function render() {
+      const app = document.getElementById("app");
+      if (!app) return;
+      app.dataset.rendered = "1";
+
+      if (!state.authenticated) {
+        const isSignup = state.authMode === "signup";
+        app.innerHTML = `
+          <div class="auth-wrap">
+            <div class="auth-card">
+              <div class="brand" style="margin-bottom:14px;">
+                <div class="crest">AA</div>
+                <div>
+                  <div class="brand-title" style="color:var(--ink);">AndromedApp</div>
+                  <div class="brand-sub" style="color:var(--muted);">ASD Atletica Andromeda</div>
+                </div>
+              </div>
+              ${state.error ? `<div class="alert alert-err">${state.error}</div>` : ""}
+              ${state.message ? `<div class="alert alert-ok">${state.message}</div>` : ""}
+              <form onsubmit="submitAuth(event)">
+                ${isSignup ? `
+                  <div class="grid-2">
+                    <div class="field"><label>Nome</label><input id="first_name" required placeholder="Mario" /></div>
+                    <div class="field"><label>Cognome</label><input id="last_name" required placeholder="Rossi" /></div>
+                  </div>
+                  <div class="grid-2">
+                    <div class="field"><label>Data di nascita</label><input id="birth_date" type="date" required /></div>
+                    <div class="field">
+                      <label>Sesso</label>
+                      <select id="gender" required>
+                        <option value="">Seleziona</option>
+                        <option value="M">Maschio</option>
+                        <option value="F">Femmina</option>
+                        <option value="X">Altro</option>
+                      </select>
+                    </div>
+                  </div>
+                ` : ""}
+                <div class="field"><label>Email</label><input id="email" type="email" required placeholder="atleta@andromeda.it" /></div>
+                <div class="field"><label>Password</label><input id="password" type="password" required placeholder="••••••••" /></div>
+                <button class="btn btn-gold" style="width:100%;" type="submit">${isSignup ? "Crea nuovo account" : "Accedi"}</button>
+              </form>
+              <button class="btn btn-light" style="width:100%;margin-top:10px;" onclick="state.authMode = state.authMode === 'login' ? 'signup' : 'login'; state.error=''; render();">
+                ${isSignup ? "Hai già un account? Accedi" : "Crea un nuovo account"}
+              </button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const nav = ROLE_NAV[store.role] || ROLE_NAV.athlete;
+      if (!nav.some(n => n.id === state.tab)) state.tab = nav[0].id;
+      const dayActs = store.activities.filter(a => a.date === state.date);
+      const displayName = store.profile.full_name || (state.user && state.user.email) || "Atleta Andromeda";
+      const initials = displayName.split(" ").filter(Boolean).map(p => p[0]).join("").slice(0, 2).toUpperCase() || "AA";
+      const specChips = String(store.profile.specialties || "Atletica").split(",").map(s => `<span class="chip">${s.trim()}</span>`).join("");
+
+      let section = "";
+
+      if (state.tab === "oggi") {
+        section = dayActs.length === 0 ? `
+          <div class="banner-copper">
+            <h2 style="margin:0 0 6px;font-size:21px;font-weight:900;">Nessun allenamento</h2>
+            <p class="sub" style="margin-bottom:14px;">Aggiungi un tuo allenamento qui sotto, oppure controlla il calendario della società.</p>
+            <button class="btn btn-copper" onclick="state.showForm=true;state.tab='calendario';render();">+ Aggiungi allenamento</button>
+          </div>` : dayActs.map(a => `
+          <div class="row">
+            <div><span class="chip">${a.type}</span> <strong style="margin-left:8px;">${a.title}</strong><div class="sub">${a.notes || ""}</div></div>
+            <button class="btn btn-light" onclick="toggleDone('${a.id}')">${a.done ? "Completata ✓" : "Completa"}</button>
+          </div>`).join("");
+      }
+
+      if (state.tab === "calendario") {
+        const cells = buildCalendarCells();
+        const filtered = state.filter === "all" ? dayActs : dayActs.filter(a => a.type === state.filter);
+        section = `
+          <div class="cal-layout">
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                <strong style="font-size:18px;">${fmtMonth(state.calMonth)}</strong>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-light" onclick="shiftMonth(-1)">&lt;</button>
+                  <button class="btn btn-light" onclick="shiftMonth(1)">&gt;</button>
+                </div>
+              </div>
+              <div class="cal-grid">
+                ${["L","M","M","G","V","S","D"].map(d => `<div class="cal-dow">${d}</div>`).join("")}
+                ${cells.map(c => `<button class="cal-day ${c.inMonth ? "" : "muted"} ${c.isSelected ? "active" : ""} ${c.hasAct ? "has-dot" : ""}" onclick="state.date='${c.iso}';render();">${c.day}</button>`).join("")}
+              </div>
+              <div class="cal-legend">
+                <span class="dot-ok">Compilato</span>
+                <span class="dot-todo">Da compilare</span>
+                <span class="dot-plan">In programma</span>
+              </div>
+              <div class="row" style="margin-top:16px;margin-bottom:0;">
+                <div><strong>Settimana corrente</strong><div class="sub">${dayActs.length ? dayActs.length + " sedute nel giorno" : "Nessun allenamento"}</div></div>
+                <button class="btn btn-light" onclick="copyWeek()">Copia settimana</button>
+              </div>
+            </div>
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                <strong>${fmtDate(state.date)}</strong>
+                <button class="btn btn-gold" onclick="state.showForm=!state.showForm;render();">+ Aggiungi allenamento</button>
+              </div>
+              <div style="display
