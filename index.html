@@ -3,70 +3,204 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AndromedApp — ASD Atletica Andromeda</title>
+  <title>AndromedApp — Atletica Andromeda</title>
   <meta name="theme-color" content="#090b10" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090b10'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23f59e0b' font-family='sans-serif' font-size='34' font-weight='800'%3EA%3C/text%3E%3C/svg%3E" /><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090b10'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23f59e0b' font-family='sans-serif' font-size='34' font-weight='800'%3EA%3C/text%3E%3C/svg%3E" /><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090b10'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23f59e0b' font-family='sans-serif' font-size='34' font-weight='800'%3EA%3C/text%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090b10'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23f59e0b' font-family='sans-serif' font-size='34' font-weight='800'%3EA%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    :root {
-      --bg: #090b10;
-      --panel: #111622;
-      --panel-2: #171e2e;
-      --border: rgba(255, 255, 255, 0.08);
-      --gold: #f59e0b;
-    }
-    body {
-      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-      background:
-        radial-gradient(circle at top right, rgba(245, 158, 11, 0.09), transparent 36%),
-        radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.06), transparent 40%),
-        var(--bg);
-    }
+    body { background: #090b10; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body class="text-slate-100 min-h-screen antialiased">
-  <div id="app" class="max-w-6xl mx-auto px-4 py-6"></div>
+<body class="min-h-screen antialiased">
+  <div id="app" class="max-w-5xl mx-auto px-4 py-6">
+    <div class="rounded-2xl border border-white/10 bg-[#111622] p-6 text-sm text-slate-300">
+      Avvio AndromedApp...
+    </div>
+  </div>
 
   <script>
-    // ==========================================
-    // CONFIGURAZIONE SUPABASE (SOSTITUISCI QUI)
-    // ==========================================
-    const RAW_SUPABASE_URL = "https://eokdcoroeodimlnaullt.supabase.co";
+    const SUPABASE_URL = "https://eokdcoroeodimlnaullt.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_OtG0JVD-ipE4iYJ73VW1sg_rQcKLC9r";
-    const SUPABASE_URL = new URL(RAW_SUPABASE_URL.trim()).origin;
 
-    const isConfigured =
-      Boolean(SUPABASE_URL) &&
-      Boolean(SUPABASE_ANON_KEY) &&
-      !SUPABASE_ANON_KEY.includes("LA_TUA_CHIAVE");
-
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY.trim(), {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-    });
-
-    const TYPE_META = {
-      pista: { label: "Pista", hub: "endurance", badge: "bg-sky-500/20 text-sky-300 border-sky-500/40", dot: "bg-sky-400" },
-      palestra: { label: "Palestra", hub: "gym", badge: "bg-amber-500/20 text-amber-300 border-amber-500/40", dot: "bg-amber-400" },
-      gara: { label: "Gara", hub: "all", badge: "bg-rose-500/20 text-rose-300 border-rose-500/40", dot: "bg-rose-400" },
-      massaggio: { label: "Benessere", hub: "wellness", badge: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", dot: "bg-emerald-400" },
-      nutrizionista: { label: "Nutrizione", hub: "nutrition", badge: "bg-violet-500/20 text-violet-300 border-violet-500/40", dot: "bg-violet-400" }
-    };
-
-    const HUB_META = [
-      { id: "all", label: "Tutti i Poli", desc: "Visione integrata ASD Atletica Andromeda (FIDAL)" },
-      { id: "jumps", label: "Jump Academy", desc: "Salti in estensione, rincorse, test tecnici" },
-      { id: "endurance", label: "Endurance & Pista", desc: "Mezzofondo veloce, pista e ritmi gara" },
-      { id: "pole_vault", label: "Polo Valtellina", desc: "Attività territoriale e pista (Chiuro / Sondrio)" },
-      { id: "gym", label: "Palestra & Schede", desc: "Forza, prevenzione e schede dedicate" },
-      { id: "nutrition", label: "Nutrizione", desc: "Consigli giornalieri e protocolli pre-gara" },
-      { id: "wellness", label: "Benessere", desc: "Osteopatia, massoterapia e feedback sedute" }
+    const HUBS = [
+      { id: "all", label: "Tutti i Poli" },
+      { id: "jumps", label: "Jump Academy" },
+      { id: "endurance", label: "Endurance & Pista" },
+      { id: "pole_vault", label: "Polo Valtellina" },
+      { id: "gym", label: "Palestra & Schede" },
+      { id: "nutrition", label: "Nutrizione" },
+      { id: "wellness", label: "Benessere" }
     ];
 
-    const ROLE_HUBS = {
-      admin: ["
+    const state = {
+      sb: null,
+      user: null,
+      profile: null,
+      activities: [],
+      results: [],
+      hub: "all",
+      authMode: "login",
+      error: "",
+      message: ""
+    };
+
+    function initSupabase() {
+      try {
+        if (window.supabase?.createClient) {
+          state.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+          });
+        }
+      } catch (e) {
+        state.error = "Errore inizializzazione Supabase: " + e.message;
+      }
+    }
+
+    async function loadSession() {
+      initSupabase();
+      render();
+      if (!state.sb) return;
+
+      try {
+        const { data: { session }, error } = await state.sb.auth.getSession();
+        if (error) state.error = error.message;
+        state.user = session?.user || null;
+        if (state.user) await loadData();
+      } catch (e) {
+        state.error = "Impossibile leggere la sessione: " + e.message;
+      }
+      render();
+    }
+
+    async function loadData() {
+      try {
+        const { data: prof } = await state.sb.from("profiles").select("*").eq("id", state.user.id).maybeSingle();
+        state.profile = prof || { role: "athlete", full_name: state.user.email };
+
+        const { data: acts } = await state.sb.from("activities").select("*").order("activity_date", { ascending: true });
+        state.activities = acts || [];
+
+        const { data: res } = await state.sb.from("results").select("*").order("recorded_at", { ascending: true });
+        state.results = res || [];
+      } catch (e) {
+        state.error = "Errore caricamento dati: " + e.message;
+      }
+    }
+
+    async function handleAuth(e) {
+      e.preventDefault();
+      state.error = "";
+      state.message = "";
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (state.authMode === "login") {
+        const { error } = await state.sb.auth.signInWithPassword({ email, password });
+        if (error) { state.error = error.message; return render(); }
+      } else {
+        const { error } = await state.sb.auth.signUp({ email, password });
+        if (error) { state.error = error.message; return render(); }
+        state.message = "Account creato. Controlla l'email se richiesta la conferma.";
+      }
+      await loadSession();
+    }
+
+    async function signOut() {
+      if (state.sb) await state.sb.auth.signOut();
+      state.user = null;
+      state.profile = null;
+      render();
+    }
+
+    function render() {
+      const app = document.getElementById("app");
+      if (!app) return;
+
+      if (!state.user) {
+        app.innerHTML = `
+          <div class="max-w-md mx-auto mt-10 rounded-2xl border border-white/10 bg-[#111622] p-6 space-y-4">
+            <div class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold">2026/2027</div>
+            <h1 class="text-2xl font-extrabold">AndromedApp</h1>
+            <p class="text-sm text-slate-400">ASD Atletica Andromeda · Accesso rapido</p>
+            ${state.error ? `<div class="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs">${state.error}</div>` : ""}
+            ${state.message ? `<div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 text-xs">${state.message}</div>` : ""}
+            <form onsubmit="handleAuth(event)" class="space-y-3">
+              <input id="email" type="email" required placeholder="Email" class="w-full px-3.5 py-2.5 rounded-xl bg-[#090b10] border border-white/10 text-sm" />
+              <input id="password" type="password" required placeholder="Password" class="w-full px-3.5 py-2.5 rounded-xl bg-[#090b10] border border-white/10 text-sm" />
+              <button class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-sm">
+                ${state.authMode === "login" ? "Entra" : "Registrati"}
+              </button>
+            </form>
+            <button onclick="state.authMode = state.authMode === 'login' ? 'signup' : 'login'; render();" class="text-xs text-amber-300 underline">
+              ${state.authMode === "login" ? "Crea un nuovo account" : "Hai già un account? Accedi"}
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const role = state.profile?.role || "athlete";
+      const pbCount = state.results.filter(r => r.is_pb).length;
+
+      app.innerHTML = `
+        <header class="rounded-2xl border border-white/10 bg-[#111622] p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-extrabold">2026/2027</span>
+              <span class="text-xs text-amber-300 uppercase font-semibold">${role}</span>
+            </div>
+            <h1 class="text-xl font-extrabold mt-1">${state.profile?.full_name || state.user.email}</h1>
+          </div>
+          <button onclick="signOut()" class="px-3.5 py-2 rounded-xl border border-white/10 bg-[#171e2e] text-xs font-semibold">Esci</button>
+        </header>
+
+        <section class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="rounded-2xl border border-white/10 bg-[#111622] p-4">
+            <span class="text-xs text-slate-400">Sedute</span>
+            <strong class="block text-2xl font-extrabold mt-1 tabular-nums">${state.activities.length}</strong>
+          </div>
+          <div class="rounded-2xl border border-white/10 bg-[#111622] p-4">
+            <span class="text-xs text-slate-400">Risultati</span>
+            <strong class="block text-2xl font-extrabold mt-1 tabular-nums text-sky-400">${state.results.length}</strong>
+          </div>
+          <div class="rounded-2xl border border-white/10 bg-[#111622] p-4">
+            <span class="text-xs text-slate-400">Personal Best</span>
+            <strong class="block text-2xl font-extrabold mt-1 tabular-nums text-amber-400">${pbCount}</strong>
+          </div>
+          <div class="rounded-2xl border border-white/10 bg-[#111622] p-4">
+            <span class="text-xs text-slate-400">Polo attivo</span>
+            <strong class="block text-sm font-bold mt-2 text-emerald-300">${HUBS.find(h => h.id === state.hub)?.label}</strong>
+          </div>
+        </section>
+
+        <nav class="mt-4 flex flex-wrap gap-2">
+          ${HUBS.map(h => `
+            <button onclick="state.hub='${h.id}'; render();" class="px-3.5 py-2 rounded-full text-xs font-semibold border ${state.hub === h.id ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-[#111622] text-slate-300 border-white/10'}">
+              ${h.label}
+            </button>
+          `).join("")}
+        </nav>
+
+        <section class="mt-5 rounded-2xl border border-white/10 bg-[#111622] p-4 space-y-2">
+          <h2 class="font-bold text-sm text-amber-300">Attività recenti</h2>
+          ${state.activities.length === 0
+            ? `<p class="text-sm text-slate-400">Nessuna attività presente.</p>`
+            : state.activities.slice(-10).reverse().map(a => `
+                <div class="p-3 rounded-xl bg-[#090b10] border border-white/10 flex items-center justify-between gap-2 text-sm">
+                  <div>
+                    <span class="font-semibold">${a.title || "Seduta"}</span>
+                    <span class="text-xs text-slate-400 ml-2">${a.activity_date || ""}</span>
+                  </div>
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-[#171e2e] text-amber-300">${a.activity_type || "pista"}</span>
+                </div>
+              `).join("")}
+        </section>
+      `;
+    }
+
+    loadSession();
+  </script>
+</body>
+</html>
