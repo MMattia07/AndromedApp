@@ -16,13 +16,13 @@
     // ==========================================
     // CONFIGURAZIONE SUPABASE (SOSTITUISCI QUI)
     // ==========================================
-    const SUPABASE_URL = "https://eokdcoroeodimlnaullt.supabase.co/rest/v1/";
-    const SUPABASE_ANON_KEY = "sb_publishable_OtG0JVD-ipE4iYJ73VW1sg_rQcKLC9r";
+const RAW_SUPABASE_URL = "https://eokdcoroeodimlnaullt.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_OtG0JVD-ipE4iYJ73VW1sg_rQcKLC9r";
+const SUPABASE_URL = new URL(RAW_SUPABASE_URL.trim()).origin;
 
-    const isConfigured =
-      !SUPABASE_URL.includes("INCOLLA_QUI") && !SUPABASE_ANON_KEY.includes("INCOLLA_QUI");
-
-    const sb = isConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY.trim(), {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
 
     const TYPE_META = {
       pista: { label: "Pista", badge: "bg-sky-500/20 text-sky-300 border-sky-500/40", dot: "bg-sky-400" },
