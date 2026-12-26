@@ -4,586 +4,105 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AndromedApp</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root {
-      --bg: #f4f5f7;
-      --panel: #ffffff;
-      --rail: #0d1117;
-      --rail-2: #161d29;
-      --gold: #f59e0b;
-      --copper: #c2410c;
-      --copper-soft: #fff7ed;
-      --ink: #0f172a;
-      --muted: #64748b;
-      --line: #e2e8f0;
-      --radius: 16px;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
-    .shell { display: flex; min-height: 100vh; }
-    .rail {
-      width: 260px; flex-shrink: 0; background: linear-gradient(180deg, var(--rail), var(--rail-2));
-      color: #fff; padding: 20px 16px; display: flex; flex-direction: column; gap: 16px;
-      border-right: 3px solid var(--gold); position: sticky; top: 0; height: 100vh;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .crest {
-      width: 40px; height: 40px; border-radius: 12px; background: var(--gold); color: var(--rail);
-      display: grid; place-items: center; font-weight: 900;
-    }
-    .nav { display: flex; flex-direction: column; gap: 6px; }
-    .nav-btn {
-      width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid transparent;
-      background: transparent; color: #cbd5e1; font-weight: 700; text-align: left; cursor: pointer;
-    }
-    .nav-btn.active { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.45); color: var(--gold); }
-    .main { flex: 1; padding: 26px 32px; max-width: 1160px; }
-    .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
-    .hero {
-      background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--copper);
-      border-radius: var(--radius); padding: 18px 22px; display: flex; justify-content: space-between;
-      align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
-    }
-    .banner { background: var(--copper-soft); border: 1px solid #fed7aa; border-radius: var(--radius); padding: 24px; }
-    .btn {
-      padding: 10px 16px; border-radius: 12px; border: 1px solid transparent;
-      font-weight: 800; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-    }
-    .btn-gold { background: var(--gold); color: var(--rail); }
-    .btn-copper { background: var(--copper); color: #fff; }
-    .btn-light { background: #fff; color: var(--ink); border-color: var(--line); }
-    .btn-dark { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.2); }
-    .btn-ok { background: #15803d; color: #fff; }
-    .btn-err { background: #b91c1c; color: #fff; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-    .cal-wrap { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: start; }
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
-    .cal-day { height: 42px; border-radius: 10px; border: 0; background: transparent; font-weight: 700; cursor: pointer; }
-    .cal-day.muted { color: #94a3b8; }
-    .cal-day.active { background: var(--rail); color: #fff; }
-    .field { display: grid; gap: 6px; margin-bottom: 12px; }
-    label { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
-    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 14px; font-family: inherit; }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; }
-    .chip { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #fef3c7; color: #92400e; text-transform: uppercase; }
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 14px; }
-    .tab-btn { padding: 10px; border: 0; border-radius: 9px; background: transparent; font-weight: 800; cursor: pointer; }
-    .tab-btn.active { background: #fff; }
-    .clock { font-size: 52px; font-weight: 900; text-align: center; padding: 16px 0; font-variant-numeric: tabular-nums; }
-    .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: linear-gradient(160deg, #0d1117, #1e293b); }
-    .auth-card { width: 100%; max-width: 450px; background: #fff; border-radius: 18px; padding: 26px; border-top: 5px solid var(--gold); }
-    .alert { padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-bottom: 12px; }
-    .err { background: #fee2e2; color: #b91c1c; }
-    .ok { background: #dcfce7; color: #15803d; }
-    .avatar { width: 60px; height: 60px; border-radius: 999px; background: var(--copper); color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 20px; }
-    .menu-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border: 0; border-bottom: 1px solid var(--line); background: #fff; cursor: pointer; text-align: left; }
-    .check-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-    .check-row label { display: inline-flex; align-items: center; gap: 6px; text-transform: none; font-size: 13px; color: var(--ink); cursor: pointer; }
-    .check-row input[type="checkbox"] { width: auto; }
-    @media (max-width: 880px) {
-      .shell { flex-direction: column; }
-      .rail { width: 100%; height: auto; position: static; border-right: 0; border-bottom: 3px solid var(--gold); }
-      .nav { flex-direction: row; overflow-x: auto; }
-      .nav-btn { width: auto; white-space: nowrap; }
-      .main { padding: 16px; }
-      .cal-wrap, .grid-2, .grid-3 { grid-template-columns: 1fr; }
-    }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #0d1117; color: #f8fafc; }
+    .box { max-width: 520px; margin: 40px auto; background: #fff; color: #0f172a; border-radius: 16px; padding: 24px; border-top: 5px solid #f59e0b; }
+    .err { background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 10px; margin-bottom: 12px; font-size: 13px; white-space: pre-wrap; }
+    .btn { background: #c2410c; color: #fff; border: 0; padding: 10px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; margin-top: 8px; }
+    select, input { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #cbd5e1; margin-top: 4px; }
+    label { display: block; font-size: 12px; font-weight: 700; margin-top: 10px; }
   </style>
 </head>
 <body>
-  <div id="app"></div>
-  <noscript>Attiva JavaScript per usare AndromedApp.</noscript>
+  <div id="err" class="box err" style="display:none;"></div>
+  <div id="app" class="box">Avvio in corso...</div>
 
   <script>
+    window.addEventListener("error", function (e) {
+      var el = document.getElementById("err");
+      el.style.display = "block";
+      el.textContent = "JS Error: " + e.message + " (" + (e.filename || "") + ":" + e.lineno + ")";
+    });
+
     (function () {
-      const SUPABASE_URL = "https://eokdcoroeodimlnaullt.supabase.co";
-      const SUPABASE_ANON_KEY = "sb_publishable_OtG0JVD-ipE4iYJ73VW1sg_rQcKLC9r";
-      const KEY = "andromedapp_approval_v1";
-
-      const ALL_FEATURES = [
-        { id: "oggi", label: "Oggi" },
-        { id: "calendario", label: "Calendario" },
-        { id: "diario", label: "Diario" },
-        { id: "timer", label: "Timer" },
-        { id: "profilo", label: "Profilo" }
-      ];
-
-      const DEFAULT_FEATURES = {
-        athlete: ["oggi", "calendario", "diario", "timer", "profilo"],
-        coach: ["oggi", "calendario", "timer", "profilo"],
-        both: ["oggi", "calendario", "diario", "timer", "profilo"],
-        admin: ["richieste", "oggi", "calendario", "diario", "timer", "profilo"]
-      };
-
-      const PROFILE_ITEMS = [
-        "Massimali", "Gare di proiezione", "Rincorse", "Gare",
-        "Prove multiple", "Balzi", "Tipi di balzo", "Tipi di blocco"
-      ];
-
-      let store = {
-        role: "admin",
+      var KEY = "andromedapp_diag_v1";
+      var data = {
+        view: "admin",
         users: [
-          {
-            id: "demo-1",
-            email: "marco.rossi@andromeda.it",
-            first_name: "Marco",
-            last_name: "Rossi",
-            full_name: "Marco Rossi",
-            birth_date: "2003-04-12",
-            gender: "M",
-            requested_role: "athlete",
-            status: "pending",
-            features: ["oggi", "calendario", "diario", "timer", "profilo"]
-          },
-          {
-            id: "demo-2",
-            email: "giulia.conti@andromeda.it",
-            first_name: "Giulia",
-            last_name: "Conti",
-            full_name: "Giulia Conti",
-            birth_date: "1992-09-03",
-            gender: "F",
-            requested_role: "both",
-            status: "approved",
-            features: ["oggi", "calendario", "diario", "timer", "profilo"]
-          }
-        ],
-        profile: { first_name: "Admin", last_name: "Andromeda", full_name: "Admin Andromeda", birth_date: "", gender: "", specialties: "Direzione Tecnica", body_weight: "" },
-        activities: [],
-        diary: [],
-        lifts: [],
-        pbs: [],
-        notes: {}
+          { id: 1, name: "Marco Rossi", role: "athlete", status: "pending", perms: ["oggi", "calendario", "timer"] },
+          { id: 2, name: "Giulia Conti", role: "both", status: "approved", perms: ["oggi", "calendario", "diario", "timer", "profilo"] }
+        ]
       };
       try {
-        const saved = JSON.parse(localStorage.getItem(KEY) || "null");
-        if (saved) store = Object.assign(store, saved, {
-          profile: Object.assign(store.profile, saved.profile || {}),
-          notes: saved.notes || {},
-          users: Array.isArray(saved.users) ? saved.users : store.users
-        });
+        var s = JSON.parse(localStorage.getItem(KEY) || "null");
+        if (s && Array.isArray(s.users)) data = s;
       } catch (e) {}
 
-      function save() {
-        try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
-      }
+      function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
 
-      const todayIso = new Date().toISOString().slice(0, 10);
-      const state = {
-        authed: false,
-        mode: "login",
-        user: null,
-        currentUserRecord: null,
-        tab: "oggi",
-        date: todayIso,
-        month: todayIso.slice(0, 7),
-        filter: "all",
-        showForm: false,
-        openItem: null,
-        editWeight: false,
-        error: "",
-        msg: "",
-        tMode: "sw",
-        swMs: 0, swOn: false, laps: [],
-        cdSec: 300, cdOn: false,
-        cir: { work: 40, rest: 20, prep: 10, rounds: 15, round: 1, phase: "prep", left: 10, on: false }
-      };
-
-      function sbClient() {
-        try {
-          if (window.supabase && window.supabase.createClient) {
-            return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-              auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-            });
-          }
-        } catch (e) {}
-        return null;
-      }
-
-      function roleLabel(r) {
-        if (r === "athlete") return "Atleta";
-        if (r === "coach") return "Allenatore";
-        if (r === "both") return "Atleta + Allenatore";
-        if (r === "admin") return "Admin";
-        return r;
-      }
-
-      function getNavForCurrentSession() {
-        if (store.role === "admin") {
-          return [{ id: "richieste", label: "Richieste" }].concat(ALL_FEATURES);
-        }
-        const rec = state.currentUserRecord;
-        const allowed = (rec && Array.isArray(rec.features)) ? rec.features : (DEFAULT_FEATURES[store.role] || DEFAULT_FEATURES.athlete);
-        return ALL_FEATURES.filter(f => allowed.includes(f.id));
-      }
-
-      setInterval(function () {
-        let ch = false;
-        if (state.swOn) { state.swMs += 100; ch = true; }
-        if (state.cdOn && state.cdSec > 0) { state.cdSec -= 1; ch = true; if (state.cdSec === 0) state.cdOn = false; }
-        if (state.cir.on) {
-          if (state.cir.left > 1) state.cir.left -= 1;
-          else if (state.cir.phase === "prep") { state.cir.phase = "work"; state.cir.left = state.cir.work; }
-          else if (state.cir.phase === "work") { state.cir.phase = "rest"; state.cir.left = state.cir.rest; }
-          else if (state.cir.round < state.cir.rounds) { state.cir.round += 1; state.cir.phase = "work"; state.cir.left = state.cir.work; }
-          else state.cir.on = false;
-          ch = true;
-        }
-        if (ch && state.tab === "timer") {
-          const el = document.getElementById("clock");
-          if (el) el.textContent = clockText();
-        }
-      }, 100);
-
-      function fmtSw(ms) {
-        const t = Math.floor(ms / 1000);
-        const cs = Math.floor((ms % 1000) / 10);
-        return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0") + "," + String(cs).padStart(2, "0");
-      }
-      function fmtSec(s) {
-        return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-      }
-      function clockText() {
-        if (state.tMode === "sw") return fmtSw(state.swMs);
-        if (state.tMode === "cd") return fmtSec(state.cdSec);
-        const p = state.cir.phase === "prep" ? "PREP" : state.cir.phase === "work" ? "LAVORO" : "RECUPERO";
-        return p + " " + fmtSec(state.cir.left) + " (" + state.cir.round + "/" + state.cir.rounds + ")";
-      }
-      function fmtDate(iso) {
-        const d = new Date(iso + "T00:00:00");
-        return d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
-      }
-      function fmtMonth(ym) {
-        const parts = ym.split("-");
-        return new Date(Number(parts[0]), Number(parts[1]) - 1, 1).toLocaleDateString("it-IT", { month: "long", year: "numeric" });
-      }
-      function shiftDate(n) {
-        const d = new Date(state.date + "T00:00:00");
-        d.setDate(d.getDate() + n);
-        state.date = d.toISOString().slice(0, 10);
-        state.month = state.date.slice(0, 7);
-        render();
-      }
-      function shiftMonth(n) {
-        const parts = state.month.split("-");
-        const d = new Date(Number(parts[0]), Number(parts[1]) - 1 + n, 1);
-        state.month = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
-        render();
-      }
-
-      function attachUserRecord(email, meta) {
-        let rec = store.users.find(u => u.email.toLowerCase() === String(email || "").toLowerCase());
-        if (!rec) {
-          const roleReq = (meta && meta.requested_role) || "athlete";
-          rec = {
-            id: "u-" + Date.now(),
-            email: email,
-            first_name: (meta && meta.first_name) || "",
-            last_name: (meta && meta.last_name) || "",
-            full_name: (meta && meta.full_name) || email,
-            birth_date: (meta && meta.birth_date) || "",
-            gender: (meta && meta.gender) || "",
-            requested_role: roleReq,
+      window.ui = {
+        addReq: function (ev) {
+          ev.preventDefault();
+          var f = ev.target;
+          data.users.unshift({
+            id: Date.now(),
+            name: f.nome.value.trim() || "Nuovo utente",
+            role: f.ruolo.value,
             status: "pending",
-            features: (DEFAULT_FEATURES[roleReq] || DEFAULT_FEATURES.athlete).slice()
-          };
-          store.users.unshift(rec);
-          save();
-        }
-        state.currentUserRecord = rec;
-        if (rec.status === "approved") {
-          store.role = rec.requested_role === "both" ? "both" : rec.requested_role;
-          store.profile = Object.assign(store.profile, {
-            first_name: rec.first_name || store.profile.first_name,
-            last_name: rec.last_name || store.profile.last_name,
-            full_name: rec.full_name || email,
-            birth_date: rec.birth_date || store.profile.birth_date,
-            gender: rec.gender || store.profile.gender
+            perms: ["oggi", "profilo"]
           });
+          save();
+          render();
+        },
+        setStatus: function (id, status) {
+          var u = data.users.find(function (x) { return x.id === id; });
+          if (u) { u.status = status; save(); render(); }
+        },
+        togglePerm: function (id, p) {
+          var u = data.users.find(function (x) { return x.id === id; });
+          if (!u) return;
+          var i = u.perms.indexOf(p);
+          if (i >= 0) u.perms.splice(i, 1); else u.perms.push(p);
+          save();
+          render();
         }
-      }
-
-      async function syncDb(sb) {
-        if (!sb || !state.user) return;
-        try {
-          const p = await sb.from("profiles").select("*").eq("id", state.user.id).maybeSingle();
-          if (p.data && p.data.role === "admin") {
-            store.role = "admin";
-            if (state.currentUserRecord) state.currentUserRecord.status = "approved";
-          }
-          const a = await sb.from("activities").select("*").order("activity_date", { ascending: false });
-          if (a.data) store.activities = a.data.map(x => ({ id: x.id, date: x.activity_date, type: x.activity_type, title: x.title, notes: x.description, done: x.status === "completed" }));
-          const r = await sb.from("results").select("*").order("recorded_at", { ascending: false });
-          if (r.data) store.pbs = r.data.map(x => ({ id: x.id, discipline: x.discipline, value: x.display_value, context: x.context }));
-        } catch (e) {}
-      }
-
-      window.appAct = {
-        switchMode: function () { state.mode = state.mode === "login" ? "signup" : "login"; state.error = ""; render(); },
-        auth: async function (e) {
-          e.preventDefault();
-          state.error = ""; state.msg = "";
-          const sb = sbClient();
-          if (!sb) { state.error = "Servizio accesso non disponibile."; return render(); }
-          const email = document.getElementById("email").value.trim();
-          const password = document.getElementById("password").value;
-
-          if (state.mode === "login") {
-            const res = await sb.auth.signInWithPassword({ email, password });
-            if (res.error) { state.error = res.error.message; return render(); }
-            state.user = res.data.user;
-            state.authed = true;
-            attachUserRecord(email, res.data.user && res.data.user.user_metadata);
-            await syncDb(sb);
-            state.tab = store.role === "admin" ? "richieste" : "oggi";
-            render();
-          } else {
-            const fn = document.getElementById("first_name").value.trim();
-            const ln = document.getElementById("last_name").value.trim();
-            const bd = document.getElementById("birth_date").value;
-            const ge = document.getElementById("gender").value;
-            const reqRole = document.getElementById("requested_role").value;
-            const full = (fn + " " + ln).trim();
-
-            const res = await sb.auth.signUp({
-              email,
-              password,
-              options: { data: { full_name: full, first_name: fn, last_name: ln, birth_date: bd, gender: ge, requested_role: reqRole } }
-            });
-            if (res.error) { state.error = res.error.message; return render(); }
-
-            const existingIdx = store.users.findIndex(u => u.email.toLowerCase() === email.toLowerCase());
-            const rec = {
-              id: (res.data.user && res.data.user.id) || ("u-" + Date.now()),
-              email: email,
-              first_name: fn,
-              last_name: ln,
-              full_name: full,
-              birth_date: bd,
-              gender: ge,
-              requested_role: reqRole,
-              status: "pending",
-              features: (DEFAULT_FEATURES[reqRole] || DEFAULT_FEATURES.athlete).slice()
-            };
-            if (existingIdx >= 0) store.users[existingIdx] = rec;
-            else store.users.unshift(rec);
-            save();
-
-            state.msg = "Richiesta inviata. L'admin deve approvare il tuo account prima di sbloccare le sezioni.";
-            state.mode = "login";
-            render();
-          }
-        },
-        logout: async function () {
-          const sb = sbClient();
-          if (sb) { try { await sb.auth.signOut(); } catch (e) {} }
-          state.authed = false; state.user = null; state.currentUserRecord = null; render();
-        },
-        setTab: function (t) { state.tab = t; state.openItem = null; render(); },
-        setRole: function (r) { store.role = r; save(); render(); },
-        setUserStatus: function (id, status) {
-          const u = store.users.find(x => x.id === id);
-          if (!u) return;
-          u.status = status;
-          save();
-          state.msg = status === "approved" ? "Utente approvato." : "Utente rifiutato.";
-          render();
-        },
-        setUserRole: function (id, roleReq) {
-          const u = store.users.find(x => x.id === id);
-          if (!u) return;
-          u.requested_role = roleReq;
-          u.features = (DEFAULT_FEATURES[roleReq] || DEFAULT_FEATURES.athlete).slice();
-          save();
-          render();
-        },
-        toggleUserFeature: function (id, featId) {
-          const u = store.users.find(x => x.id === id);
-          if (!u) return;
-          u.features = Array.isArray(u.features) ? u.features.slice() : [];
-          const idx = u.features.indexOf(featId);
-          if (idx >= 0) u.features.splice(idx, 1);
-          else u.features.push(featId);
-          save();
-          render();
-        },
-        shiftDate: shiftDate,
-        shiftMonth: shiftMonth,
-        pickDate: function (iso) { state.date = iso; render(); },
-        setFilter: function (f) { state.filter = f; render(); },
-        toggleForm: function () { state.showForm = !state.showForm; render(); },
-        openGoCalForm: function () { state.tab = "calendario"; state.showForm = true; render(); },
-        addAct: async function (e) {
-          e.preventDefault(); const f = e.target;
-          const item = { id: Date.now(), date: f.date.value, type: f.type.value, title: f.title.value.trim(), notes: f.notes.value.trim(), done: false };
-          const sb = sbClient();
-          if (sb && state.user) {
-            const ins = await sb.from("activities").insert({ athlete_id: state.user.id, created_by: state.user.id, activity_date: item.date, activity_type: item.type, title: item.title, description: item.notes, status: "todo" });
-            if (!ins.error) await syncDb(sb);
-          } else { store.activities.unshift(item); save(); }
-          state.showForm = false; render();
-        },
-        toggleDone: async function (id) {
-          const it = store.activities.find(x => String(x.id) === String(id));
-          if (!it) return;
-          it.done = !it.done;
-          const sb = sbClient();
-          if (sb && state.user) { try { await sb.from("activities").update({ status: it.done ? "completed" : "todo" }).eq("id", id); } catch (e) {} }
-          save(); render();
-        },
-        copyWeek: function () {
-          const base = new Date(state.date + "T00:00:00");
-          const off = (base.getDay() + 6) % 7;
-          const mon = new Date(base); mon.setDate(base.getDate() - off);
-          const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
-          const list = store.activities.filter(x => x.date >= mon.toISOString().slice(0, 10) && x.date <= sun.toISOString().slice(0, 10));
-          if (!list.length) { state.msg = "Nessuna seduta nella settimana."; return render(); }
-          list.forEach(x => {
-            const d = new Date(x.date + "T00:00:00"); d.setDate(d.getDate() + 7);
-            store.activities.unshift(Object.assign({}, x, { id: Date.now() + Math.random(), date: d.toISOString().slice(0, 10), done: false }));
-          });
-          save(); state.msg = "Settimana copiata."; render();
-        },
-        addDiary: function (e) {
-          e.preventDefault(); const f = e.target;
-          store.diary.unshift({ id: Date.now(), date: f.date.value, rpe: f.rpe.value, sleep: f.sleep.value, notes: f.notes.value.trim() });
-          save(); render();
-        },
-        tMode: function (m) { state.tMode = m; render(); },
-        swToggle: function () { state.swOn = !state.swOn; render(); },
-        swReset: function () { state.swOn = false; state.swMs = 0; state.laps = []; render(); },
-        swLap: function () { state.laps.unshift(fmtSw(state.swMs)); render(); },
-        cdPreset: function (s) { state.cdSec = s; render(); },
-        cdStep: function (d) { state.cdSec = Math.max(10, state.cdSec + d); render(); },
-        cdToggle: function () { state.cdOn = !state.cdOn; render(); },
-        cirSet: function (k, v) { state.cir[k] = Number(v); if (k === "work") state.cir.left = Number(v); render(); },
-        cirStep: function (d) { state.cir.rounds = Math.max(1, state.cir.rounds + d); render(); },
-        cirToggle: function () { state.cir.on = !state.cir.on; render(); },
-        cirSave: function () { save(); state.msg = "Circuito salvato."; render(); },
-        toggleWeight: function () { state.editWeight = !state.editWeight; render(); },
-        saveWeight: function (e) { e.preventDefault(); store.profile.body_weight = e.target.weight.value.trim(); state.editWeight = false; save(); render(); },
-        saveProfile: async function (e) {
-          e.preventDefault(); const f = e.target;
-          const fn = f.first_name.value.trim(), ln = f.last_name.value.trim();
-          store.profile = Object.assign(store.profile, { first_name: fn, last_name: ln, full_name: (fn + " " + ln).trim(), birth_date: f.birth_date.value, gender: f.gender.value, specialties: f.specialties.value.trim() });
-          save();
-          const sb = sbClient();
-          if (sb && state.user) { try { await sb.from("profiles").update({ full_name: store.profile.full_name }).eq("id", state.user.id); } catch (e) {} }
-          state.msg = "Profilo salvato."; render();
-        },
-        openProfileItem: function (k) { state.openItem = k; render(); },
-        closeProfileItem: function () { state.openItem = null; render(); },
-        saveNote: function (e, k) { e.preventDefault(); store.notes[k] = e.target.note.value.trim(); save(); state.msg = "Salvato."; render(); },
-        addLift: function (e) { e.preventDefault(); const f = e.target; store.lifts.unshift({ id: Date.now(), exercise: f.exercise.value.trim(), kg: f.kg.value.trim() }); save(); render(); },
-        addPb: function (e) { e.preventDefault(); const f = e.target; store.pbs.unshift({ id: Date.now(), discipline: f.discipline.value.trim(), value: f.value.value.trim() }); save(); render(); }
       };
 
       function render() {
-        const app = document.getElementById("app");
-        if (!app) return;
+        var app = document.getElementById("app");
+        var allPerms = ["oggi", "calendario", "diario", "timer", "profilo"];
+        var html = '<h2 style="margin:0 0 6px;">AndromedApp — Approvazioni Admin</h2>' +
+          '<div style="font-size:13px;color:#64748b;">Se vedi questo box, il rendering funziona.</div>' +
+          '<form onsubmit="ui.addReq(event)" style="margin-top:14px;">' +
+            '<label>Nome e cognome<input name="nome" required placeholder="Es. Luca Bianchi" /></label>' +
+            '<label>Ruolo richiesto<select name="ruolo"><option value="athlete">Atleta</option><option value="coach">Allenatore</option><option value="both">Entrambi</option></select></label>' +
+            '<button class="btn" style="margin-top:12px;" type="submit">Simula registrazione</button>' +
+          '</form>';
 
-        if (!state.authed) {
-          const su = state.mode === "signup";
-          app.innerHTML =
-            '<div class="auth-wrap"><div class="auth-card">' +
-              '<div class="brand" style="margin-bottom:14px;"><div class="crest">AA</div><div><strong>AndromedApp</strong><div style="font-size:12px;color:#64748b;">ASD Atletica Andromeda</div></div></div>' +
-              (state.error ? '<div class="alert err">' + state.error + '</div>' : '') +
-              (state.msg ? '<div class="alert ok">' + state.msg + '</div>' : '') +
-              '<form onsubmit="appAct.auth(event)">' +
-                (su ?
-                  '<div class="grid-2"><div class="field"><label>Nome</label><input id="first_name" required /></div><div class="field"><label>Cognome</label><input id="last_name" required /></div></div>' +
-                  '<div class="grid-2"><div class="field"><label>Data di nascita</label><input id="birth_date" type="date" required /></div><div class="field"><label>Sesso</label><select id="gender" required><option value="">Seleziona</option><option value="M">M</option><option value="F">F</option><option value="X">Altro</option></select></div></div>' +
-                  '<div class="field"><label>Ruolo richiesto</label><select id="requested_role" required><option value="athlete">Atleta</option><option value="coach">Allenatore</option><option value="both">Entrambi (Atleta + Allenatore)</option></select></div>'
-                : '') +
-                '<div class="field"><label>Email</label><input id="email" type="email" required /></div>' +
-                '<div class="field"><label>Password</label><input id="password" type="password" required /></div>' +
-                '<button class="btn btn-gold" style="width:100%;" type="submit">' + (su ? "Invia richiesta account" : "Accedi") + '</button>' +
-              '</form>' +
-              '<button class="btn btn-light" style="width:100%;margin-top:10px;" onclick="appAct.switchMode()">' + (su ? "Hai gia un account? Accedi" : "Crea un nuovo account") + '</button>' +
-            '</div></div>';
-          return;
-        }
-
-        const isPending = store.role !== "admin" && state.currentUserRecord && state.currentUserRecord.status !== "approved";
-        if (isPending) {
-          const rec = state.currentUserRecord;
-          app.innerHTML =
-            '<div class="auth-wrap"><div class="auth-card">' +
-              '<div class="brand" style="margin-bottom:12px;"><div class="crest">AA</div><div><strong>Account in attesa</strong><div style="font-size:12px;color:#64748b;">' + rec.email + '</div></div></div>' +
-              '<div class="banner" style="margin-bottom:14px;"><strong>Ruolo richiesto: ' + roleLabel(rec.requested_role) + '</strong><p style="margin:6px 0 0;color:#475569;font-size:13px;">Stato: ' + (rec.status === "rejected" ? "Rifiutato" : "In attesa di approvazione dell\'admin") + '.</p></div>' +
-              '<button class="btn btn-light" style="width:100%;" onclick="appAct.logout()">Esci</button>' +
-            '</div></div>';
-          return;
-        }
-
-        const nav = getNavForCurrentSession();
-        if (!nav.some(x => x.id === state.tab)) state.tab = nav[0].id;
-        const name = store.profile.full_name || (state.user && state.user.email) || "Admin Andromeda";
-        const initials = name.split(" ").filter(Boolean).map(x => x[0]).join("").slice(0, 2).toUpperCase() || "AA";
-        const dayActs = store.activities.filter(x => x.date === state.date);
-
-        let body = "";
-        if (state.tab === "richieste" && store.role === "admin") {
-          body = store.users.map(u => {
-            const feats = Array.isArray(u.features) ? u.features : [];
-            return '<div class="card">' +
-              '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">' +
-                '<div><strong>' + (u.full_name || u.email) + '</strong> <span class="chip">' + u.status + '</span><div style="font-size:12px;color:#64748b;">' + u.email + (u.birth_date ? ' - ' + u.birth_date : '') + (u.gender ? ' (' + u.gender + ')' : '') + '</div></div>' +
-                '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-                  '<select onchange="appAct.setUserRole(\'' + u.id + '\', this.value)" style="width:auto;">' +
-                    '<option value="athlete" ' + (u.requested_role==="athlete"?"selected":"") + '>Atleta</option>' +
-                    '<option value="coach" ' + (u.requested_role==="coach"?"selected":"") + '>Allenatore</option>' +
-                    '<option value="both" ' + (u.requested_role==="both"?"selected":"") + '>Entrambi</option>' +
-                  '</select>' +
-                  '<button class="btn btn-ok" onclick="appAct.setUserStatus(\'' + u.id + '\',\'approved\')">Approva</button>' +
-                  '<button class="btn btn-err" onclick="appAct.setUserStatus(\'' + u.id + '\',\'rejected\')">Rifiuta</button>' +
-                '</div>' +
+        html += data.users.map(function (u) {
+          return '<div class="row" style="flex-direction:column;align-items:stretch;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+              '<div><strong>' + u.name + '</strong> · ' + u.role + ' · <em>' + u.status + '</em></div>' +
+              '<div>' +
+                '<button class="btn" onclick="ui.setStatus(' + u.id + ',\'approved\')">Approva</button> ' +
+                '<button class="btn" style="background:#991b1b;" onclick="ui.setStatus(' + u.id + ',\'rejected\')">Rifiuta</button>' +
               '</div>' +
-              '<div class="check-row">' + ALL_FEATURES.map(f =>
-                '<label><input type="checkbox" ' + (feats.includes(f.id) ? "checked" : "") + ' onchange="appAct.toggleUserFeature(\'' + u.id + '\',\'' + f.id + '\')" /> ' + f.label + '</label>'
-              ).join("") + '</div>' +
-            '</div>';
-          }).join("");
-        } else if (state.tab === "oggi") {
-          body = dayActs.length === 0
-            ? '<div class="banner"><h2 style="margin:0 0 6px;">Nessun allenamento</h2><p style="margin:0 0 14px;color:#475569;">Aggiungi un tuo allenamento oppure controlla il calendario.</p><button class="btn btn-copper" onclick="appAct.openGoCalForm()">+ Aggiungi allenamento</button></div>'
-            : dayActs.map(a => '<div class="row"><div><span class="chip">' + a.type + '</span> <strong style="margin-left:8px;">' + a.title + '</strong></div><button class="btn btn-light" onclick="appAct.toggleDone(\'' + a.id + '\')">' + (a.done ? "Completata" : "Completa") + '</button></div>').join("");
-        } else if (state.tab === "calendario") {
-          const parts = state.month.split("-");
-          const y = Number(parts[0]), m = Number(parts[1]);
-          const first = new Date(y, m - 1, 1);
-          const off = (first.getDay() + 6) % 7;
-          const start = new Date(y, m - 1, 1 - off);
-          let daysHtml = "";
-          for (let i = 0; i < 42; i++) {
-            const d = new Date(start); d.setDate(start.getDate() + i);
-            const iso = d.toISOString().slice(0, 10);
-            const cls = "cal-day" + (d.getMonth() !== m - 1 ? " muted" : "") + (iso === state.date ? " active" : "");
-            daysHtml += '<button class="' + cls + '" onclick="appAct.pickDate(\'' + iso + '\')">' + d.getDate() + '</button>';
-          }
-          const filtered = state.filter === "all" ? dayActs : dayActs.filter(x => x.type === state.filter);
-          body =
-            '<div class="cal-wrap"><div class="card">' +
-              '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><strong>' + fmtMonth(state.month) + '</strong><div><button class="btn btn-light" onclick="appAct.shiftMonth(-1)">&lt;</button> <button class="btn btn-light" onclick="appAct.shiftMonth(1)">&gt;</button></div></div>' +
-              '<div class="cal-grid"><div>L</div><div>M</div><div>M</div><div>G</div><div>V</div><div>S</div><div>D</div>' + daysHtml + '</div>' +
-              '<div class="row" style="margin-top:14px;margin-bottom:0;"><strong>Settimana</strong><button class="btn btn-light" onclick="appAct.copyWeek()">Copia settimana</button></div>' +
-            '</div><div class="card">' +
-              '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;"><strong>' + fmtDate(state.date) + '</strong><button class="btn btn-gold" onclick="appAct.toggleForm()">+ Aggiungi</button></div>' +
-              '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">' +
-                ["all","pista","palestra","gara","massaggio","nutrizionista"].map(t => '<button class="btn ' + (state.filter===t?"btn-copper":"btn-light") + '" style="padding:6px 10px;font-size:12px;" onclick="appAct.setFilter(\'' + t + '\')">' + (t==="all"?"Tutte":t) + '</button>').join("") +
-              '</div>' +
-              (state.showForm ? '<form onsubmit="appAct.addAct(event)" style="margin-bottom:12px;"><div class="field"><label>Data</label><input name="date" type="date" value="' + state.date + '" required /></div><div class="field"><label>Tipo</label><select name="type"><option value="pista">Pista</option><option value="palestra">Palestra</option><option value="gara">Gara</option><option value="massaggio">Massaggio</option><option value="nutrizionista">Nutrizionista</option></select></div><div class="field"><label>Titolo</label><input name="title" required /></div><div class="field"><label>Note</label><textarea name="notes" rows="2"></textarea></div><button class="btn btn-copper" type="submit">Salva</button></form>' : '') +
-              (filtered.length === 0 ? '<div class="banner">Nessun allenamento in questo giorno.</div>' : filtered.map(a => '<div class="row"><div><span class="chip">' + a.type + '</span> <strong style="margin-left:6px;">' + a.title + '</strong></div><button class="btn btn-light" onclick="appAct.toggleDone(\'' + a.id + '\')">' + (a.done ? "OK" : "Fatto") + '</button></div>').join("")) +
-            '</div></div>';
-        } else if (state.tab === "diario") {
-          body =
-            '<form class="card" onsubmit="appAct.addDiary(event)"><div class="grid-3"><div class="field"><label>Data</label><input name="date" type="date" value="' + state.date + '" required /></div><div class="field"><label>RPE</label><input name="rpe" type="number" min="1" max="10" value="7" required /></div><div class="field"><label>Sonno</label><input name="sleep" type="number" step="0.5" value="8" required /></div></div><div class="field"><label>Note</label><textarea name="notes" rows="2"></textarea></div><button class="btn btn-copper" type="submit">Salva nota</button></form>' +
-            store.diary.map(d => '<div class="card"><strong>' + d.date + '</strong> - RPE ' + d.rpe + '/10 - Sonno ' + d.sleep + 'h<p style="margin:6px 0 0;color:#475569;">' + (d.notes || "") + '</p></div>').join("");
-        } else if (state.tab === "timer") {
-          body =
-            '<div class="tabs"><button class="tab-btn ' + (state.tMode==="sw"?"active":"") + '" onclick="appAct.tMode(\'sw\')">Cronometro</button><button class="tab-btn ' + (state.tMode==="cd"?"active":"") + '" onclick="appAct.tMode(\'cd\')">Timer</button><button class="tab-btn ' + (state.tMode==="cir"?"active":"") + '" onclick="appAct.tMode(\'cir\')">Circuiti</button></div>' +
-            '<div class="card"><div id="clock" class="clock">' + clockText() + '</div>' +
-            (state.tMode === "sw"
-              ? '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;"><button class="btn btn-light" onclick="appAct.swReset()">Azzera</button><button class="btn btn-copper" onclick="appAct.swToggle()">' + (state.swOn?"Pausa":"Avvia") + '</button><button class="btn btn-light" onclick="appAct.swLap()">Giro</button></div>' + state.laps.map((
+            '</div>' +
+            '<div style="display:flex;gap:10px;flex-wrap:wrap;font-size:12px;">' +
+              allPerms.map(function (p) {
+                var chk = u.perms.indexOf(p) >= 0 ? "checked" : "";
+                return '<label style="margin:0;display:inline-flex;gap:4px;align-items:center;"><input type="checkbox" ' + chk + ' onchange="ui.togglePerm(' + u.id + ',\'' + p + '\')" />' + p + '</label>';
+              }).join("") +
+            '</div>' +
+          '</div>';
+        }).join("");
+
+        app.innerHTML = html;
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
