@@ -6,72 +6,248 @@
   <title>AndromedApp</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root {
-      --bg: #f4f5f7;
-      --panel: #ffffff;
-      --rail: #0d1117;
-      --rail-2: #161d29;
-      --gold: #f59e0b;
-      --copper: #c2410c;
-      --copper-soft: #fff7ed;
-      --ink: #0f172a;
-      --muted: #64748b;
-      --line: #e2e8f0;
-      --radius: 16px;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
-    .shell { display: flex; min-height: 100vh; }
-    .rail {
-      width: 260px; flex-shrink: 0; background: linear-gradient(180deg, var(--rail), var(--rail-2));
-      color: #fff; padding: 20px 16px; display: flex; flex-direction: column; gap: 16px;
-      border-right: 3px solid var(--gold); position: sticky; top: 0; height: 100vh;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .crest {
-      width: 40px; height: 40px; border-radius: 12px; background: var(--gold); color: var(--rail);
-      display: grid; place-items: center; font-weight: 900;
-    }
-    .nav { display: flex; flex-direction: column; gap: 6px; }
-    .nav-btn {
-      width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid transparent;
-      background: transparent; color: #cbd5e1; font-weight: 700; text-align: left; cursor: pointer;
-    }
-    .nav-btn.active { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.45); color: var(--gold); }
-    .main { flex: 1; padding: 26px 32px; max-width: 1160px; }
-    .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
-    .hero {
-      background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--copper);
-      border-radius: var(--radius); padding: 18px 22px; display: flex; justify-content: space-between;
-      align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
-    }
-    .banner { background: var(--copper-soft); border: 1px solid #fed7aa; border-radius: var(--radius); padding: 24px; }
-    .btn {
-      padding: 10px 16px; border-radius: 12px; border: 1px solid transparent;
-      font-weight: 800; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-    }
-    .btn-gold { background: var(--gold); color: var(--rail); }
-    .btn-copper { background: var(--copper); color: #fff; }
-    .btn-light { background: #fff; color: var(--ink); border-color: var(--line); }
-    .btn-dark { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.2); }
-    .btn-ok { background: #15803d; color: #fff; }
-    .btn-err { background: #b91c1c; color: #fff; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-    .cal-wrap { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: start; }
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
-    .cal-day { height: 42px; border-radius: 10px; border: 0; background: transparent; font-weight: 700; cursor: pointer; }
-    .cal-day.muted { color: #94a3b8; }
-    .cal-day.active { background: var(--rail); color: #fff; }
-    .field { display: grid; gap: 6px; margin-bottom: 12px; }
-    label { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
-    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 14px; font-family: inherit; }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; }
-    .chip { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #fef3c7; color: #92400e; text-transform: uppercase; }
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 14px; }
-    .tab-btn { padding: 10px; border: 0; border-radius: 9px; background: transparent; font-weight: 800; cursor: pointer; }
-    .tab-btn.active { background: #fff; }
-    .clock { font-size: 52px; font-weight: 900; text-align: center; padding: 16px 0; font-variant-numeric: tabular-nums; }
-    .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: linear-gradient(160deg, #0d1117, #1e293b); }
-    .auth-card { width: 100%; max-width: 450px; background: #fff; border-radius: 18px; padding: 26px; border-top: 5px solid var(--gold); }
-    .alert { padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-bottom:
+    :root { --bg:#f4f5f7; --panel:#fff; --rail:#0d1117; --rail-2:#161d29; --gold:#f59e0b; --copper:#c2410c; --copper-soft:#fff7ed; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --radius:16px; }
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+    .shell{display:flex;min-height:100vh}
+    .rail{width:260px;flex-shrink:0;background:linear-gradient(180deg,var(--rail),var(--rail-2));color:#fff;padding:20px 16px;display:flex;flex-direction:column;gap:16px;border-right:3px solid var(--gold);position:sticky;top:0;height:100vh}
+    .brand{display:flex;align-items:center;gap:12px} .crest{width:40px;height:40px;border-radius:12px;background:var(--gold);color:var(--rail);display:grid;place-items:center;font-weight:900}
+    .nav{display:flex;flex-direction:column;gap:6px}
+    .nav-btn{width:100%;padding:11px 14px;border-radius:12px;border:1px solid transparent;background:transparent;color:#cbd5e1;font-weight:700;text-align:left;cursor:pointer}
+    .nav-btn.active{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.45);color:var(--gold)}
+    .main{flex:1;padding:26px 32px;max-width:1160px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+    .hero{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--copper);border-radius:var(--radius);padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+    .banner{background:var(--copper-soft);border:1px solid #fed7aa;border-radius:var(--radius);padding:24px}
+    .btn{padding:10px 16px;border-radius:12px;border:1px solid transparent;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+    .btn-gold{background:var(--gold);color:var(--rail)} .btn-copper{background:var(--copper);color:#fff} .btn-light{background:#fff;color:var(--ink);border-color:var(--line)} .btn-dark{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2)} .btn-ok{background:#15803d;color:#fff} .btn-err{background:#b91c1c;color:#fff}
+    .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px} .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .field{display:grid;gap:6px;margin-bottom:12px} label{font-size:11px;font-weight:800;text-transform:uppercase;color:var(--muted)}
+    input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:14px;font-family:inherit}
+    .chip{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:#fef3c7;color:#92400e;text-transform:uppercase}
+    .auth-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,#0d1117,#1e293b)}
+    .auth-card{width:100%;max-width:450px;background:#fff;border-radius:18px;padding:26px;border-top:5px solid var(--gold)}
+    .alert{padding:10px 12px;border-radius:10px;font-size:13px;font-weight:700;margin-bottom:12px;white-space:pre-wrap}
+    .err{background:#fee2e2;color:#b91c1c} .ok{background:#dcfce7;color:#15803d}
+    @media (max-width:880px){.shell{flex-direction:column}.rail{width:100%;height:auto;position:static;border-right:0;border-bottom:3px solid var(--gold)}.nav{flex-direction:row;overflow-x:auto}.nav-btn{width:auto;white-space:nowrap}.main{padding:16px}.grid-2,.grid-3{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div id="app"><div class="auth-wrap"><div class="auth-card">Caricamento AndromedApp...</div></div></div>
+
+  <script>
+    (function () {
+      function showFatal(msg) {
+        var el = document.getElementById("app");
+        if (el) {
+          el.innerHTML = '<div class="auth-wrap"><div class="auth-card"><div class="alert err">' + String(msg) + '</div><button class="btn btn-light" onclick="location.reload()">Ricarica</button></div></div>';
+        }
+      }
+      window.addEventListener("error", function (e) { showFatal("Errore JS: " + (e.message || e)); });
+      window.addEventListener("unhandledrejection", function (e) { showFatal("Promise: " + (e.reason && e.reason.message ? e.reason.message : e.reason)); });
+
+      var SUPABASE_URL = "https://eokdcoroeodimlnaullt.supabase.co";
+      var SUPABASE_ANON_KEY = "sb_publishable_OtG0JVD-ipE4iYJ73VW1sg_rQcKLC9r";
+      var KEY = "andromedapp_real_cache_v2";
+
+      var ALL_FEATURES = [
+        { id: "oggi", label: "Oggi" },
+        { id: "calendario", label: "Calendario" },
+        { id: "diario", label: "Diario" },
+        { id: "timer", label: "Timer" },
+        { id: "profilo", label: "Profilo" }
+      ];
+      var DEFAULT_FEATURES = {
+        athlete: ["oggi","calendario","diario","timer","profilo"],
+        coach: ["oggi","calendario","timer","profilo"],
+        both: ["oggi","calendario","diario","timer","profilo"],
+        admin: ["richieste","oggi","calendario","diario","timer","profilo"]
+      };
+
+      var store = {
+        profile: { id:"", email:"", role:"athlete", requested_role:"athlete", approval_status:"pending", enabled_features:DEFAULT_FEATURES.athlete.slice(), first_name:"", last_name:"", full_name:"", birth_date:"", gender:"", specialties:"100m, 200m", body_weight:"" },
+        adminPreviewRole: "admin",
+        users: [],
+        activities: [],
+        diary: []
+      };
+      try {
+        var saved = JSON.parse(localStorage.getItem(KEY) || "null");
+        if (saved && typeof saved === "object") {
+          store.profile = Object.assign(store.profile, saved.profile || {});
+          store.adminPreviewRole = saved.adminPreviewRole || "admin";
+          store.users = Array.isArray(saved.users) ? saved.users : [];
+          store.activities = Array.isArray(saved.activities) ? saved.activities : [];
+          store.diary = Array.isArray(saved.diary) ? saved.diary : [];
+        }
+      } catch (e) {}
+
+      function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+
+      var todayIso = new Date().toISOString().slice(0, 10);
+      var state = { authed:false, mode:"login", user:null, tab:"oggi", date:todayIso, error:"", msg:"", busy:false };
+
+      function sbClient() {
+        try {
+          if (window.supabase && typeof window.supabase.createClient === "function") {
+            return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+              auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true }
+            });
+          }
+        } catch (e) { state.error = "Init Supabase: " + e.message; }
+        return null;
+      }
+
+      function isRealAdmin() { return store.profile.role === "admin"; }
+      function activeViewRole() { return isRealAdmin() ? (store.adminPreviewRole || "admin") : (store.profile.requested_role || "athlete"); }
+      function getNav() {
+        if (isRealAdmin() && activeViewRole() === "admin") return [{ id:"richieste", label:"Richieste" }].concat(ALL_FEATURES);
+        var feats = Array.isArray(store.profile.enabled_features) && store.profile.enabled_features.length ? store.profile.enabled_features : DEFAULT_FEATURES.athlete;
+        return ALL_FEATURES.filter(function (f) { return feats.indexOf(f.id) >= 0; });
+      }
+
+      async function syncDb(sb) {
+        if (!sb || !state.user) return;
+        try {
+          var p = await sb.from("profiles").select("*").eq("id", state.user.id).maybeSingle();
+          if (p.data) {
+            var meta = state.user.user_metadata || {};
+            var reqRole = p.data.requested_role || meta.requested_role || "athlete";
+            store.profile = Object.assign(store.profile, p.data, {
+              id: state.user.id,
+              email: p.data.email || state.user.email || "",
+              requested_role: reqRole,
+              approval_status: p.data.approval_status || (p.data.role === "admin" ? "approved" : "pending"),
+              enabled_features: Array.isArray(p.data.enabled_features) && p.data.enabled_features.length ? p.data.enabled_features : (DEFAULT_FEATURES[reqRole] || DEFAULT_FEATURES.athlete)
+            });
+          }
+          if (store.profile.role === "admin") {
+            var list = await sb.from("profiles").select("*");
+            if (!list.error && Array.isArray(list.data)) {
+              store.users = list.data.map(function (u) {
+                return {
+                  id: u.id, email: u.email || "", full_name: u.full_name || u.email || "",
+                  birth_date: u.birth_date || "", gender: u.gender || "",
+                  role: u.role || "athlete", requested_role: u.requested_role || "athlete",
+                  approval_status: u.approval_status || (u.role === "admin" ? "approved" : "pending"),
+                  enabled_features: Array.isArray(u.enabled_features) ? u.enabled_features : (DEFAULT_FEATURES[u.requested_role || "athlete"] || []).slice()
+                };
+              });
+            }
+          }
+          save();
+        } catch (e) {}
+      }
+
+      window.appAct = {
+        switchMode: function () { state.mode = state.mode === "login" ? "signup" : "login"; state.error = ""; render(); },
+        auth: async function (e) {
+          e.preventDefault();
+          state.error = ""; state.msg = ""; state.busy = true; render();
+          var sb = sbClient();
+          if (!sb) { state.busy = false; state.error = "Supabase SDK non caricato (controlla rete/CDN o chiave)."; return render(); }
+          var form = e.target, fd = new FormData(form);
+          var email = String((form.elements && form.elements.email && form.elements.email.value) || fd.get("email") || "").trim();
+          var password = String((form.elements && form.elements.password && form.elements.password.value) || fd.get("password") || "");
+          if (!email || !password) { state.busy = false; state.error = "Inserisci email e password."; return render(); }
+
+          if (state.mode === "login") {
+            var res = await sb.auth.signInWithPassword({ email: email, password: password });
+            state.busy = false;
+            if (res.error) { state.error = res.error.message; return render(); }
+            state.user = res.data.user; state.authed = true;
+            await syncDb(sb);
+            state.tab = isRealAdmin() ? "richieste" : "oggi";
+            render();
+          } else {
+            var fn = String((form.elements.first_name && form.elements.first_name.value) || "").trim();
+            var ln = String((form.elements.last_name && form.elements.last_name.value) || "").trim();
+            var bd = String((form.elements.birth_date && form.elements.birth_date.value) || "");
+            var ge = String((form.elements.gender && form.elements.gender.value) || "");
+            var reqRole = String((form.elements.requested_role && form.elements.requested_role.value) || "athlete");
+            var full = (fn + " " + ln).trim();
+            var su = await sb.auth.signUp({ email: email, password: password, options: { data: { full_name: full, first_name: fn, last_name: ln, birth_date: bd, gender: ge, requested_role: reqRole } } });
+            state.busy = false;
+            if (su.error) { state.error = su.error.message; return render(); }
+            state.msg = "Richiesta inviata. Dopo la conferma email l'admin approvera l'account.";
+            state.mode = "login";
+            render();
+          }
+        },
+        logout: async function () {
+          var sb = sbClient();
+          if (sb) { try { await sb.auth.signOut(); } catch (e) {} }
+          state.authed = false; state.user = null; render();
+        },
+        setTab: function (t) { state.tab = t; render(); },
+        setPreviewRole: function (r) { store.adminPreviewRole = r; save(); render(); },
+        setUserStatus: async function (id, status) {
+          var u = store.users.find(function (x) { return x.id === id; }); if (!u) return;
+          u.approval_status = status; save();
+          var sb = sbClient();
+          if (sb) { var upd = await sb.from("profiles").update({ approval_status: status }).eq("id", id); if (upd.error) { state.error = upd.error.message; return render(); } }
+          state.msg = "Stato aggiornato."; render();
+        },
+        setUserRole: async function (id, roleReq) {
+          var u = store.users.find(function (x) { return x.id === id; }); if (!u) return;
+          u.requested_role = roleReq; u.enabled_features = (DEFAULT_FEATURES[roleReq] || DEFAULT_FEATURES.athlete).slice(); save();
+          var sb = sbClient();
+          if (sb) { var upd = await sb.from("profiles").update({ requested_role: roleReq, enabled_features: u.enabled_features }).eq("id", id); if (upd.error) { state.error = upd.error.message; return render(); } }
+          state.msg = "Ruolo aggiornato."; render();
+        },
+        toggleUserFeature: async function (id, featId) {
+          var u = store.users.find(function (x) { return x.id === id; }); if (!u) return;
+          var next = Array.isArray(u.enabled_features) ? u.enabled_features.slice() : [];
+          var i = next.indexOf(featId); if (i >= 0) next.splice(i, 1); else next.push(featId);
+          u.enabled_features = next; save();
+          var sb = sbClient();
+          if (sb) { var upd = await sb.from("profiles").update({ enabled_features: next }).eq("id", id); if (upd.error) { state.error = upd.error.message; return render(); } }
+          state.msg = "Funzioni salvate."; render();
+        }
+      };
+
+      function render() {
+        try {
+          var app = document.getElementById("app");
+          if (!state.authed) {
+            var su = state.mode === "signup";
+            app.innerHTML =
+              '<div class="auth-wrap"><div class="auth-card">' +
+                '<div class="brand" style="margin-bottom:14px;"><div class="crest">AA</div><div><strong>AndromedApp</strong><div style="font-size:12px;color:#64748b;">ASD Atletica Andromeda</div></div></div>' +
+                (state.error ? '<div class="alert err">' + state.error + '</div>' : '') +
+                (state.msg ? '<div class="alert ok">' + state.msg + '</div>' : '') +
+                '<form onsubmit="appAct.auth(event)">' +
+                  (su ? '<div class="grid-2"><div class="field"><label>Nome</label><input name="first_name" required /></div><div class="field"><label>Cognome</label><input name="last_name" required /></div></div>' +
+                        '<div class="grid-2"><div class="field"><label>Data nascita</label><input name="birth_date" type="date" required /></div><div class="field"><label>Sesso</label><select name="gender" required><option value="">-</option><option value="M">M</option><option value="F">F</option><option value="X">X</option></select></div></div>' +
+                        '<div class="field"><label>Ruolo richiesto</label><select name="requested_role" required><option value="athlete">Atleta</option><option value="coach">Allenatore</option><option value="both">Entrambi</option></select></div>' : '') +
+                  '<div class="field"><label>Email</label><input name="email" type="email" autocomplete="email" required /></div>' +
+                  '<div class="field"><label>Password</label><input name="password" type="password" autocomplete="current-password" required /></div>' +
+                  '<button class="btn btn-gold" style="width:100%;" type="submit" ' + (state.busy ? "disabled" : "") + '>' + (state.busy ? "Attendere..." : (su ? "Invia richiesta" : "Accedi")) + '</button>' +
+                '</form>' +
+                '<button class="btn btn-light" style="width:100%;margin-top:10px;" onclick="appAct.switchMode()">' + (su ? "Hai gia un account? Accedi" : "Crea un nuovo account") + '</button>' +
+              '</div></div>';
+            return;
+          }
+
+          if (!isRealAdmin() && store.profile.approval_status !== "approved") {
+            app.innerHTML = '<div class="auth-wrap"><div class="auth-card"><strong>Account in attesa</strong><div class="banner" style="margin:12px 0;">Ruolo: ' + store.profile.requested_role + ' · Stato: ' + store.profile.approval_status + '</div><button class="btn btn-light" style="width:100%;" onclick="appAct.logout()">Esci</button></div></div>';
+            return;
+          }
+
+          var nav = getNav();
+          if (!nav.some(function (n) { return n.id === state.tab; })) state.tab = nav[0].id;
+          var body = "";
+          if (state.tab === "richieste" && isRealAdmin()) {
+            body = store.users.length ? store.users.map(function (u) {
+              var feats = u.enabled_features || [];
+              return '<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;"><div><strong>' + (u.full_name || u.email) + '</strong> <span class="chip">' + u.approval_status + '</span><div style="font-size:12px;color:#64748b;">' + u.email + '</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><select onchange="appAct.setUserRole(\'' + u.id + '\',this.value)" style="width:auto;"><option value="athlete" ' + (u.requested_role==="athlete"?"selected":"") + '>Atleta</option><option value="coach" ' + (u.requested_role==="coach"?"selected":"") + '>Allenatore</option><option value="both" ' + (u.requested_role==="both"?"selected":"") + '>Entrambi</option></select><button class="btn btn-ok" onclick="appAct.setUserStatus(\'' + u.id + '\',\'approved\')">Approva</button><button class="btn btn-err" onclick="appAct.setUserStatus(\'' + u.id + '\',\'rejected\')">Rifiuta</button></div></div>' +
+                '<div style="display:flex;gap:12px;flex-wrap:wrap;">' + ALL_FEATURES.map(function (f) { return '<label style="display:inline-flex;gap:6px;text-transform:none;font-size:13px;"><input type="checkbox" style="width:auto" ' + (feats.indexOf(f.id)>=0?"checked":"") + ' onchange="appAct.toggleUserFeature(\'' + u.id + '\',\'' + f.id + '\')" />' + f.label + '</label>'; }).join("") + '</div></div>';
+            }).join("") : '<div class="banner">Nessun profilo trovato.</div>';
+          } else {
+            body = '<div class="card">Sezione <strong>' + state.tab + '</strong> attiva.</div>';
+          }
+
+          var roleSwitcher = isRealAdmin()
+            ? '<div class="field" style="margin:0;"><label style="color:#94a3b8;">Vista ruolo</label><select onchange="appAct.setPreviewRole(this.value)" style="background:#161d29;color:#fff;border-color:#334155;"><option value="admin" ' + (activeViewRole()==="admin"?"selected":"") + '>Admin</option><option value="athlete" ' + (activeViewRole()==="athlete"?"selected":"") + '>Atleta</option><option value="coach" ' + (activeViewRole()==="coach"?"selected":"") + '>Allenatore</option><option value="both" ' + (activeViewRole()==="both"?"selected":"") + '>Entrambi</option></select></div>'
+            : '<div class="chip">' + (store.profile.requested_role || "athlete") + '</div>';
+
+          app.innerHTML = '<div class="shell"><aside class="
