@@ -56,16 +56,20 @@
     .cal-wrap { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: start; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
     .cal-day {
-      height: 50px; border-radius: 10px; border: 1px solid transparent; background: transparent;
+      height: 54px; border-radius: 10px; border: 1px solid transparent; background: transparent;
       font-weight: 700; cursor: pointer; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 3px;
+      align-items: center; justify-content: center; gap: 3px; padding: 2px;
     }
     .cal-day.muted { color: #94a3b8; }
     .cal-day.today { border-color: var(--gold); }
     .cal-day.avail { background: #f0fdfa; border-color: #99f6e4; }
-    .cal-day.active { background: var(--rail); color: #fff; border-color: var(--rail); }
-    .dots { display: flex; gap: 3px; justify-content: center; min-height: 6px; }
-    .dot { width: 6px; height: 6px; border-radius: 999px; display: inline-block; }
+    .cal-day.active { background: var(--rail) !important; color: #fff; border-color: var(--rail) !important; }
+    .dots { display: flex; gap: 3px; justify-content: center; min-height: 15px; flex-wrap: wrap; }
+    .dot {
+      width: 15px; height: 15px; border-radius: 999px; display: inline-flex;
+      align-items: center; justify-content: center; color: #fff; font-size: 9px;
+      font-weight: 900; line-height: 1;
+    }
     .field { display: grid; gap: 6px; margin-bottom: 12px; }
     label { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
     input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 14px; font-family: inherit; }
@@ -130,17 +134,16 @@
     (function () {
       const SUPABASE_URL = "https://eokdcoroeodimlnaullt.supabase.co";
       const SUPABASE_ANON_KEY = "sb_publishable_OtG0JVD-ipE4iYJ73VW1sg_rQcKLC9r";
-      const KEY = "andromedapp_working_v8";
+      const KEY = "andromedapp_working_v10";
 
       const COACH_TAGS = [
         "Velocità", "Mezzofondo", "Ostacoli", "Salti", "Lanci", "Forza / Palestra", "Settore Giovanile"
       ];
       const TYPE_META = {
-        pista: { label: "Pista", color: "#ea580c", bg: "#ffedd5" },
-        palestra: { label: "Palestra", color: "#2563eb", bg: "#dbeafe" },
-        gara: { label: "Gara", color: "#dc2626", bg: "#fee2e2" },
-        massaggio: { label: "Massaggio", color: "#0d9488", bg: "#ccfbf1" },
-        nutrizionista: { label: "Nutrizionista", color: "#16a34a", bg: "#dcfce7" }
+        pista: { label: "Pista", initial: "P", color: "#ea580c", soft: "rgba(234, 88, 12, 0.14)", bg: "#ffedd5" },
+        palestra: { label: "Palestra", initial: "F", color: "#2563eb", soft: "rgba(37, 99, 235, 0.14)", bg: "#dbeafe" },
+        gara: { label: "Gara", initial: "G", color: "#dc2626", soft: "rgba(220, 38, 38, 0.14)", bg: "#fee2e2" },
+        massaggio: { label: "Massaggio", initial: "M", color: "#0d9488", soft: "rgba(13, 148, 136, 0.14)", bg: "#ccfbf1" }
       };
       const AVAIL_TYPES = [
         { id: "pista", label: "Pista" },
@@ -184,6 +187,20 @@
           out.push({ iso: toLocalIso(x), label: DAY_SHORT[i], day: x.getDate(), month: x.getMonth() + 1 });
         }
         return out;
+      }
+      function availBgStyle(daySlots, isAvail) {
+        if (!Array.isArray(daySlots) || !daySlots.length) {
+          return isAvail ? "background:#f0fdfa;border-color:#99f6e4;" : "";
+        }
+        const colors = daySlots
+          .map(id => (TYPE_META[id] && TYPE_META[id].soft) || "rgba(15, 118, 110, 0.14)");
+        const border = (TYPE_META[daySlots[0]] && TYPE_META[daySlots[0]].soft.replace("0.14", "0.42")) || "#99f6e4";
+        if (colors.length === 1) {
+          return "background:" + colors[0] + ";border-color:" + border + ";";
+        }
+        const step = 100 / colors.length;
+        const stops = colors.map((c, idx) => c + " " + (idx * step) + "%, " + c + " " + ((idx + 1) * step) + "%").join(", ");
+        return "background:linear-gradient(135deg, " + stops + ");border-color:" + border + ";";
       }
 
       let store = {
@@ -331,7 +348,6 @@
         };
         const r = await c.from("profiles").update(payload).eq("id", uid);
         if (r.error) {
-          // Fallback se availability_slots non è ancora stata creata su Supabase
           await c.from("profiles").update({ availability: store.availability }).eq("id", uid);
         }
       }
@@ -872,8 +888,13 @@
             const iso = toLocalIso(d);
             const matches = store.activities.filter(x => x.date === iso && (state.filter === "all" || x.type === state.filter));
             const isAvail = avail.includes(iso);
-            const dots = matches.slice(0, 4).map(x => '<span class="dot" style="background:' + ((TYPE_META[x.type] || {}).color || "#f59e0b") + ';"></span>').join("");
-            days += '<button class="cal-day' + (d.getMonth() !== m - 1 ? " muted" : "") + (isAvail ? " avail" : "") + (iso === todayIso ? " today" : "") + (iso === state.date ? " active" : "") + '" onclick="app.pickDay(\'' + iso + '\')"><span>' + d.getDate() + '</span><span class="dots">' + dots + '</span></button>';
+            const daySlots = Array.isArray(slots[iso]) ? slots[iso] : [];
+            const bgStyle = availBgStyle(daySlots, isAvail);
+            const dots = matches.slice(0, 4).map(x => {
+              const meta = TYPE_META[x.type] || { color: "#f59e0b", initial: "•" };
+              return '<span class="dot" style="background:' + meta.color + ';" title="' + (meta.label || x.type) + '">' + (meta.initial || "•") + '</span>';
+            }).join("");
+            days += '<button class="cal-day' + (d.getMonth() !== m - 1 ? " muted" : "") + (isAvail ? " avail" : "") + (iso === todayIso ? " today" : "") + (iso === state.date ? " active" : "") + '" style="' + bgStyle + '" onclick="app.pickDay(\'' + iso + '\')"><span>' + d.getDate() + '</span><span class="dots">' + dots + '</span></button>';
           }
           const list = state.filter === "all" ? dayActs : dayActs.filter(x => x.type === state.filter);
           const weekDates = getWeekDates(state.date);
@@ -883,11 +904,11 @@
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">' +
               '<button class="btn btn-teal" onclick="app.toggleAvail()">+ Disponibilità settimana (' + weekLabel + ')</button>' +
               '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-                ["all", "pista", "palestra", "gara", "massaggio", "nutrizionista"].map(t => {
+                ["all", "pista", "palestra", "gara", "massaggio"].map(t => {
                   const active = state.filter === t;
                   const meta = TYPE_META[t];
                   const style = active && meta ? 'background:' + meta.color + ';color:#fff;' : '';
-                  return '<button class="btn ' + (active && !meta ? "btn-copper" : (active ? "" : "btn-light")) + '" style="padding:7px 11px;font-size:12px;' + style + '" onclick="app.setFilter(\'' + t + '\')">' + (t === "all" ? "Tutte" : meta.label) + '</button>';
+                  return '<button class="btn ' + (active && !meta ? "btn-copper" : (active ? "" : "btn-light")) + '" style="padding:7px 11px;font-size:12px;' + style + '" onclick="app.setFilter(\'' + t + '\')">' + (t === "all" ? "Tutte" : meta.label + ' (' + meta.initial + ')') + '</button>';
                 }).join("") +
               '</div>' +
             '</div>' +
@@ -905,7 +926,7 @@
                     weekDates.map(wd => {
                       const isAvail = avail.includes(wd.iso);
                       const daySlots = Array.isArray(slots[wd.iso]) ? slots[wd.iso] : [];
-                      return '<div class="week-col ' + (isAvail ? "active-col" : "") + '">' +
+                      return '<div class="week-col ' + (isAvail ? "active-col" : "") + '" style="' + availBgStyle(daySlots, isAvail) + '">' +
                         '<button class="day-pill ' + (isAvail ? "active" : "") + '" onclick="app.toggleAvailDate(\'' + wd.iso + '\')"><span>' + wd.label + '</span><span style="font-size:14px;">' + wd.day + '/' + wd.month + '</span></button>' +
                         AVAIL_TYPES.map(at =>
                           '<label class="slot-check"><input type="checkbox" ' + (daySlots.includes(at.id) ? "checked" : "") + ' onchange="app.toggleAvailSlot(\'' + wd.iso + '\',\'' + at.id + '\')" /> ' + at.label + '</label>'
@@ -925,7 +946,7 @@
                 (state.showForm
                   ? '<form onsubmit="app.addAct(event)" style="margin-bottom:12px;">' +
                       '<div class="field"><label>Data</label><input name="date" type="date" value="' + state.date + '" required /></div>' +
-                      '<div class="field"><label>Cosa vuoi aggiungere</label><select name="type"><option value="pista">Pista</option><option value="palestra">Palestra</option><option value="gara">Gara</option><option value="massaggio">Massaggio</option><option value="nutrizionista">Nutrizionista</option></select></div>' +
+                      '<div class="field"><label>Cosa vuoi aggiungere</label><select name="type"><option value="pista">Pista</option><option value="palestra">Palestra</option><option value="gara">Gara</option><option value="massaggio">Massaggio</option></select></div>' +
                       '<div class="field"><label>Titolo</label><input name="title" required placeholder="Es. 6x60m blocchi" /></div>' +
                       '<div class="field"><label>Note</label><textarea name="notes" rows="2"></textarea></div>' +
                       '<button class="btn btn-copper" type="submit">Salva</button>' +
