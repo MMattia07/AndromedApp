@@ -11,8 +11,6 @@
       --bg: #f4f5f7; --panel: #ffffff; --rail: #0d1117; --rail-2: #161d29;
       --gold: #f59e0b; --copper: #c2410c; --soft: #fff7ed;
       --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --r: 16px;
-      --c-pista: #ea580c; --c-palestra: #2563eb; --c-gara: #dc2626;
-      --c-massaggio: #0d9488; --c-nutrizionista: #16a34a;
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
@@ -58,13 +56,14 @@
     .cal-wrap { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: start; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
     .cal-day {
-      height: 48px; border-radius: 10px; border: 1px solid transparent; background: transparent;
+      height: 50px; border-radius: 10px; border: 1px solid transparent; background: transparent;
       font-weight: 700; cursor: pointer; display: flex; flex-direction: column;
       align-items: center; justify-content: center; gap: 3px;
     }
     .cal-day.muted { color: #94a3b8; }
     .cal-day.today { border-color: var(--gold); }
-    .cal-day.active { background: var(--rail); color: #fff; }
+    .cal-day.avail { background: #f0fdfa; border-color: #99f6e4; }
+    .cal-day.active { background: var(--rail); color: #fff; border-color: var(--rail); }
     .dots { display: flex; gap: 3px; justify-content: center; min-height: 6px; }
     .dot { width: 6px; height: 6px; border-radius: 999px; display: inline-block; }
     .field { display: grid; gap: 6px; margin-bottom: 12px; }
@@ -93,9 +92,11 @@
       width: 64px; height: 64px; border-radius: 18px; background: var(--rail); color: var(--gold);
       display: grid; place-items: center; font-weight: 900; font-size: 22px; flex-shrink: 0;
     }
+    .week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
     .day-pill {
-      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--line); background: #fff;
-      font-weight: 800; font-size: 13px; cursor: pointer;
+      padding: 10px 6px; border-radius: 12px; border: 1px solid var(--line); background: #fff;
+      font-weight: 800; font-size: 12px; cursor: pointer; display: flex; flex-direction: column;
+      align-items: center; gap: 2px;
     }
     .day-pill.active { background: #0f766e; color: #fff; border-color: #0f766e; }
     @media (max-width: 880px) {
@@ -105,6 +106,7 @@
       .nav-btn { width: auto; white-space: nowrap; }
       .main { padding: 16px; }
       .cal-wrap, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .week-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
   </style>
 </head>
@@ -115,7 +117,7 @@
     (function () {
       const SUPABASE_URL = "https://eokdcoroeodimlnaullt.supabase.co";
       const SUPABASE_ANON_KEY = "sb_publishable_OtG0JVD-ipE4iYJ73VW1sg_rQcKLC9r";
-      const KEY = "andromedapp_working_v5";
+      const KEY = "andromedapp_working_v7";
 
       const COACH_TAGS = [
         "Velocità", "Mezzofondo", "Ostacoli", "Salti", "Lanci", "Forza / Palestra", "Settore Giovanile"
@@ -127,15 +129,7 @@
         massaggio: { label: "Massaggio", color: "#0d9488", bg: "#ccfbf1" },
         nutrizionista: { label: "Nutrizionista", color: "#16a34a", bg: "#dcfce7" }
       };
-      const WEEK_DAYS = [
-        { id: "lun", label: "Lun" },
-        { id: "mar", label: "Mar" },
-        { id: "mer", label: "Mer" },
-        { id: "gio", label: "Gio" },
-        { id: "ven", label: "Ven" },
-        { id: "sab", label: "Sab" },
-        { id: "dom", label: "Dom" }
-      ];
+      const DAY_SHORT = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
       const FEATURES = [
         { id: "oggi", label: "Oggi" },
         { id: "calendario", label: "Calendario" },
@@ -150,6 +144,31 @@
         admin: ["richieste", "iscritti", "gruppi"]
       };
 
+      // Helper date LOCALI (evita lo slittamento di 1-2 giorni causato da toISOString/UTC)
+      function toLocalIso(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+      function parseLocalIso(iso) {
+        const p = String(iso).split("-").map(Number);
+        return new Date(p[0], p[1] - 1, p[2], 12, 0, 0);
+      }
+      function getWeekDates(iso) {
+        const d = parseLocalIso(iso);
+        const offset = (d.getDay() + 6) % 7; // 0 = Lun
+        const mon = new Date(d);
+        mon.setDate(d.getDate() - offset);
+        const out = [];
+        for (let i = 0; i < 7; i++) {
+          const x = new Date(mon);
+          x.setDate(mon.getDate() + i);
+          out.push({ iso: toLocalIso(x), label: DAY_SHORT[i], day: x.getDate(), month: x.getMonth() + 1 });
+        }
+        return out;
+      }
+
       let store = {
         profile: {
           id: "", email: "", full_name: "", role: "athlete",
@@ -159,7 +178,7 @@
           specialties: "100m, 200m", body_weight: "",
           height: "", birth_date: "", club_id: "", pb: "", emergency_contact: ""
         },
-        availability: ["lun", "mer", "ven"],
+        availability: [], // array di date 'YYYY-MM-DD'
         previewRole: "admin",
         users: [], groups: [], members: [],
         activities: [], diary: []
@@ -172,14 +191,14 @@
       } catch (e) {}
       function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
 
-      const todayIso = new Date().toISOString().slice(0, 10);
+      const todayIso = toLocalIso(new Date());
       const state = {
         authed: false, mode: "login", user: null, tab: "oggi",
         date: todayIso, month: todayIso.slice(0, 7), filter: "all", userFilter: "all",
         showForm: false, showAvail: false,
         error: "", msg: "", busy: false, rlsBlocked: false,
         tMode: "sw", swMs: 0, swOn: false, laps: [],
-        cdSec: 300, cdOn: false,
+        cdSec: 180, cdOn: false,
         cir: { work: 40, rest: 20, prep: 10, rounds: 15, round: 1, phase: "prep", left: 10, on: false }
       };
 
@@ -276,7 +295,7 @@
           " " + fmtSec(state.cir.left) + " (" + state.cir.round + "/" + state.cir.rounds + ")";
       }
       function fmtDate(iso) {
-        return new Date(iso + "T00:00:00").toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+        return parseLocalIso(iso).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
       }
       function fmtMonth(ym) {
         const p = ym.split("-");
@@ -306,6 +325,9 @@
             enabled_features: Array.isArray(p.data.enabled_features) && p.data.enabled_features.length
               ? p.data.enabled_features : DEFAULTS.athlete
           });
+          if (Array.isArray(p.data.availability)) {
+            store.availability = p.data.availability.filter(x => /^\d{4}-\d{2}-\d{2}$/.test(String(x)));
+          }
           if (isAdmin() && store.previewRole === "both") store.previewRole = "admin";
           if (!isAdmin() && store.profile.requested_role === "both") {
             if (store.previewRole !== "coach" && store.previewRole !== "athlete") store.previewRole = "athlete";
@@ -328,6 +350,14 @@
           store.activities = a.data.map(x => ({
             id: x.id, date: x.activity_date, type: x.activity_type,
             title: x.title, notes: x.description, done: x.status === "completed"
+          }));
+        }
+
+        const d = await c.from("athlete_diary").select("*").order("entry_date", { ascending: false });
+        if (!d.error && Array.isArray(d.data)) {
+          store.diary = d.data.map(x => ({
+            id: x.id, date: x.entry_date, rpe: x.rpe, sleep: x.sleep,
+            water: x.water, mood: x.mood, pain: x.pain, notes: x.notes
           }));
         }
         save();
@@ -388,6 +418,25 @@
           if (c) { try { await c.auth.signOut(); } catch (e) {} }
           state.authed = false; state.user = null; state.error = ""; render();
         },
+        exportBackup: () => {
+          const payload = {
+            exported_at: new Date().toISOString(),
+            users: store.users,
+            groups: store.groups,
+            members: store.members,
+            activities: store.activities,
+            diary: store.diary
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "andromedapp-backup-" + toLocalIso(new Date()) + ".json";
+          a.click();
+          URL.revokeObjectURL(url);
+          state.msg = "Backup JSON scaricato con successo.";
+          render();
+        },
         setTab: (t) => { state.tab = t; render(); },
         setPreview: (r) => {
           store.previewRole = r;
@@ -397,8 +446,11 @@
         },
         setUserFilter: (f) => { state.userFilter = f; render(); },
         shiftDay: (n) => {
-          const d = new Date(state.date + "T00:00:00"); d.setDate(d.getDate() + n);
-          state.date = d.toISOString().slice(0, 10); state.month = state.date.slice(0, 7); render();
+          const d = parseLocalIso(state.date);
+          d.setDate(d.getDate() + n);
+          state.date = toLocalIso(d);
+          state.month = state.date.slice(0, 7);
+          render();
         },
         goToday: () => {
           state.date = todayIso;
@@ -407,20 +459,26 @@
         },
         shiftMonth: (n) => {
           const p = state.month.split("-");
-          const d = new Date(Number(p[0]), Number(p[1]) - 1 + n, 1);
-          state.month = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); render();
+          const d = new Date(Number(p[0]), Number(p[1]) - 1 + n, 1, 12, 0, 0);
+          state.month = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+          render();
         },
-        pickDay: (iso) => { state.date = iso; render(); },
+        pickDay: (iso) => { state.date = iso; state.month = iso.slice(0, 7); render(); },
         setFilter: (f) => { state.filter = f; render(); },
         toggleForm: () => { state.showForm = !state.showForm; render(); },
         toggleAvail: () => { state.showAvail = !state.showAvail; render(); },
-        toggleAvailDay: (dayId) => {
+        toggleAvailDate: async (iso) => {
           const arr = Array.isArray(store.availability) ? store.availability.slice() : [];
-          const i = arr.indexOf(dayId);
-          if (i >= 0) arr.splice(i, 1); else arr.push(dayId);
+          const i = arr.indexOf(iso);
+          if (i >= 0) arr.splice(i, 1); else arr.push(iso);
           store.availability = arr;
           save();
-          state.msg = "Disponibilità settimanale aggiornata.";
+          const c = sb();
+          if (c && state.user) {
+            const r = await c.from("profiles").update({ availability: arr }).eq("id", state.user.id);
+            if (r.error) state.error = "Errore salvataggio disponibilità: " + r.error.message;
+          }
+          state.msg = "Disponibilità salvata.";
           render();
         },
         addAct: async (e) => {
@@ -444,10 +502,9 @@
           if (c && state.user) { try { await c.from("activities").update({ status: it.done ? "completed" : "todo" }).eq("id", id); } catch (e) {} }
           save(); render();
         },
-        addDiary: (e) => {
+        addDiary: async (e) => {
           e.preventDefault(); const f = e.target;
-          store.diary.unshift({
-            id: Date.now(),
+          const entry = {
             date: f.date.value,
             rpe: Number(f.rpe.value),
             sleep: Number(f.sleep.value),
@@ -455,8 +512,26 @@
             water: f.water.value,
             pain: f.pain.value.trim(),
             notes: f.notes.value.trim()
-          });
-          save(); state.msg = "Voce di diario salvata."; render();
+          };
+          const c = sb();
+          if (c && state.user) {
+            const ins = await c.from("athlete_diary").insert({
+              athlete_id: state.user.id,
+              entry_date: entry.date,
+              rpe: entry.rpe,
+              sleep: entry.sleep,
+              water: entry.water,
+              mood: entry.mood,
+              pain: entry.pain,
+              notes: entry.notes
+            });
+            if (ins.error) { state.error = "Errore salvataggio diario: " + ins.error.message; return render(); }
+            await syncDb();
+          } else {
+            store.diary.unshift(Object.assign({ id: Date.now() }, entry));
+            save();
+          }
+          state.msg = "Voce di diario salvata."; render();
         },
         tMode: (m) => { state.tMode = m; render(); },
         swToggle: () => { state.swOn = !state.swOn; render(); },
@@ -489,12 +564,18 @@
           save();
           const c = sb();
           if (c && state.user) {
-            try {
-              await c.from("profiles").update({
-                full_name: store.profile.full_name,
-                gender: store.profile.gender
-              }).eq("id", state.user.id);
-            } catch (e) {}
+            const r = await c.from("profiles").update({
+              full_name: store.profile.full_name,
+              gender: store.profile.gender,
+              birth_date: store.profile.birth_date,
+              club_id: store.profile.club_id,
+              specialties: store.profile.specialties,
+              pb: store.profile.pb,
+              height: store.profile.height,
+              body_weight: store.profile.body_weight,
+              emergency_contact: store.profile.emergency_contact
+            }).eq("id", state.user.id);
+            if (r.error) state.error = "Errore salvataggio profilo: " + r.error.message;
           }
           state.msg = "Profilo salvato."; render();
         },
@@ -718,21 +799,26 @@
               '</div>';
         } else if (state.tab === "calendario") {
           const p = state.month.split("-"), y = Number(p[0]), m = Number(p[1]);
-          const off = (new Date(y, m - 1, 1).getDay() + 6) % 7;
-          const start = new Date(y, m - 1, 1 - off);
+          const off = (new Date(y, m - 1, 1, 12, 0, 0).getDay() + 6) % 7;
+          const start = new Date(y, m - 1, 1 - off, 12, 0, 0);
+          const avail = Array.isArray(store.availability) ? store.availability : [];
           let days = "";
           for (let i = 0; i < 42; i++) {
-            const d = new Date(start); d.setDate(start.getDate() + i);
-            const iso = d.toISOString().slice(0, 10);
+            const d = new Date(start);
+            d.setDate(start.getDate() + i);
+            const iso = toLocalIso(d);
             const matches = store.activities.filter(x => x.date === iso && (state.filter === "all" || x.type === state.filter));
+            const isAvail = avail.includes(iso);
             const dots = matches.slice(0, 4).map(x => '<span class="dot" style="background:' + ((TYPE_META[x.type] || {}).color || "#f59e0b") + ';"></span>').join("");
-            days += '<button class="cal-day' + (d.getMonth() !== m - 1 ? " muted" : "") + (iso === todayIso ? " today" : "") + (iso === state.date ? " active" : "") + '" onclick="app.pickDay(\'' + iso + '\')"><span>' + d.getDate() + '</span><span class="dots">' + dots + '</span></button>';
+            days += '<button class="cal-day' + (d.getMonth() !== m - 1 ? " muted" : "") + (isAvail ? " avail" : "") + (iso === todayIso ? " today" : "") + (iso === state.date ? " active" : "") + '" onclick="app.pickDay(\'' + iso + '\')"><span>' + d.getDate() + '</span><span class="dots">' + dots + '</span></button>';
           }
           const list = state.filter === "all" ? dayActs : dayActs.filter(x => x.type === state.filter);
-          const avail = Array.isArray(store.availability) ? store.availability : [];
+          const weekDates = getWeekDates(state.date);
+          const weekLabel = weekDates[0].day + "/" + weekDates[0].month + " – " + weekDates[6].day + "/" + weekDates[6].month;
+
           body =
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">' +
-              '<button class="btn btn-teal" onclick="app.toggleAvail()">+ Aggiungi disponibilità settimanale</button>' +
+              '<button class="btn btn-teal" onclick="app.toggleAvail()">+ Disponibilità settimana (' + weekLabel + ')</button>' +
               '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
                 ["all", "pista", "palestra", "gara", "massaggio", "nutrizionista"].map(t => {
                   const active = state.filter === t;
@@ -744,9 +830,16 @@
             '</div>' +
             (state.showAvail
               ? '<div class="card" style="border-left:4px solid #0f766e;">' +
-                  '<div class="row" style="border:0;padding:0;margin-bottom:10px;"><strong>Giorni in cui sei disponibile per allenarti</strong><button class="btn btn-light" style="padding:6px 10px;font-size:12px;" onclick="app.toggleAvail()">Chiudi</button></div>' +
-                  '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-                    WEEK_DAYS.map(wd => '<button class="day-pill ' + (avail.includes(wd.id) ? "active" : "") + '" onclick="app.toggleAvailDay(\'' + wd.id + '\')">' + wd.label + '</button>').join("") +
+                  '<div class="row" style="border:0;padding:0;margin-bottom:10px;">' +
+                    '<strong>Disponibilità per la settimana ' + weekLabel + '</strong>' +
+                    '<div style="display:flex;gap:6px;">' +
+                      '<button class="btn btn-light" style="padding:6px 10px;font-size:12px;" onclick="app.shiftDay(-7)">&lt; Sett.</button>' +
+                      '<button class="btn btn-light" style="padding:6px 10px;font-size:12px;" onclick="app.shiftDay(7)">Sett. &gt;</button>' +
+                      '<button class="btn btn-light" style="padding:6px 10px;font-size:12px;" onclick="app.toggleAvail()">Chiudi</button>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="week-strip">' +
+                    weekDates.map(wd => '<button class="day-pill ' + (avail.includes(wd.iso) ? "active" : "") + '" onclick="app.toggleAvailDate(\'' + wd.iso + '\')"><span>' + wd.label + '</span><span style="font-size:15px;">' + wd.day + '/' + wd.month + '</span></button>').join("") +
                   '</div>' +
                 '</div>'
               : '') +
@@ -806,19 +899,30 @@
         } else if (state.tab === "timer") {
           const curMin = Math.floor(state.cdSec / 60);
           const curSec = state.cdSec % 60;
+          const presets = [
+            { label: "1 min", sec: 60 },
+            { label: "2:30", sec: 150 },
+            { label: "3 min", sec: 180 },
+            { label: "6 min", sec: 360 },
+            { label: "8 min", sec: 480 }
+          ];
           body = '<div class="tabs"><button class="tab-btn ' + (state.tMode === "sw" ? "active" : "") + '" onclick="app.tMode(\'sw\')">Cronometro</button><button class="tab-btn ' + (state.tMode === "cd" ? "active" : "") + '" onclick="app.tMode(\'cd\')">Timer</button><button class="tab-btn ' + (state.tMode === "cir" ? "active" : "") + '" onclick="app.tMode(\'cir\')">Circuiti</button></div><div class="card"><div id="clock" class="clock">' + clockText() + '</div>' +
             (state.tMode === "sw"
-              ? '<div style="display:flex;gap:10px;justify-content:center;margin-bottom:12px;"><button class="btn btn-light" onclick="app.swReset()">Azzera</button><button class="btn btn-copper" onclick="app.swToggle()">' + (state.swOn ? "Pausa" : "Avvia") + '</button><button class="btn btn-light" onclick="app.swLap()">Giro</button></div>' + state.laps.map((l, i) => '<div class="row"><span>Giro ' + (state.laps.length - i) + '</span><strong>' + l + '</strong></div>').join("")
+              ? '<div style="display:flex;gap:10px;justify-content:center;margin-bottom:12px;">' +
+                  '<button class="btn btn-light" onclick="app.swReset()">Reset</button>' +
+                  '<button class="btn btn-copper" onclick="app.swToggle()">' + (state.swOn ? "Pausa" : "Start") + '</button>' +
+                  '<button class="btn btn-light" onclick="app.swLap()">Lap</button>' +
+                '</div>' + state.laps.map((l, i) => '<div class="row"><span>Lap ' + (state.laps.length - i) + '</span><strong>' + l + '</strong></div>').join("")
               : state.tMode === "cd"
                 ? '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;">' +
-                    [60, 180, 300, 600].map(s => '<button class="btn ' + (state.cdSec === s ? "btn-copper" : "btn-light") + '" onclick="app.cdPreset(' + s + ')">' + (s / 60) + ' min</button>').join("") +
+                    presets.map(p => '<button class="btn ' + (state.cdSec === p.sec ? "btn-copper" : "btn-light") + '" onclick="app.cdPreset(' + p.sec + ')">' + p.label + '</button>').join("") +
                   '</div>' +
                   '<div class="grid-2" style="max-width:300px;margin:0 auto 14px;">' +
                     '<div class="field" style="margin:0;"><label style="text-align:center;">Minuti</label><input id="cdMin" type="number" min="0" max="180" value="' + curMin + '" oninput="app.cdSetMinSec(this.value, document.getElementById(\'cdSec\').value)" style="text-align:center;font-weight:800;font-size:18px;" /></div>' +
                     '<div class="field" style="margin:0;"><label style="text-align:center;">Secondi</label><input id="cdSec" type="number" min="0" max="59" value="' + curSec + '" oninput="app.cdSetMinSec(document.getElementById(\'cdMin\').value, this.value)" style="text-align:center;font-weight:800;font-size:18px;" /></div>' +
                   '</div>' +
-                  '<div style="display:flex;gap:10px;justify-content:center;"><button class="btn btn-copper" onclick="app.cdToggle()">' + (state.cdOn ? "Pausa" : "Avvia") + '</button></div>'
-                : '<div class="grid-3"><div class="field"><label>Lavoro</label><input type="number" value="' + state.cir.work + '" onchange="app.cirSet(\'work\',this.value)" /></div><div class="field"><label>Recupero</label><input type="number" value="' + state.cir.rest + '" onchange="app.cirSet(\'rest\',this.value)" /></div><div class="field"><label>Prep</label><input type="number" value="' + state.cir.prep + '" onchange="app.cirSet(\'prep\',this.value)" /></div></div><div style="display:flex;gap:10px;justify-content:center;align-items:center;"><button class="btn btn-light" onclick="app.cirStep(-1)">-1</button><strong>' + state.cir.rounds + ' serie</strong><button class="btn btn-light" onclick="app.cirStep(1)">+1</button><button class="btn btn-copper" onclick="app.cirToggle()">' + (state.cir.on ? "Pausa" : "Avvia") + '</button></div>') + '</div>';
+                  '<div style="display:flex;gap:10px;justify-content:center;"><button class="btn btn-copper" onclick="app.cdToggle()">' + (state.cdOn ? "Pausa" : "Start") + '</button></div>'
+                : '<div class="grid-3"><div class="field"><label>Lavoro</label><input type="number" value="' + state.cir.work + '" onchange="app.cirSet(\'work\',this.value)" /></div><div class="field"><label>Recupero</label><input type="number" value="' + state.cir.rest + '" onchange="app.cirSet(\'rest\',this.value)" /></div><div class="field"><label>Prep</label><input type="number" value="' + state.cir.prep + '" onchange="app.cirSet(\'prep\',this.value)" /></div></div><div style="display:flex;gap:10px;justify-content:center;align-items:center;"><button class="btn btn-light" onclick="app.cirStep(-1)">-1</button><strong>' + state.cir.rounds + ' serie</strong><button class="btn btn-light" onclick="app.cirStep(1)">+1</button><button class="btn btn-copper" onclick="app.cirToggle()">' + (state.cir.on ? "Pausa" : "Start") + '</button></div>') + '</div>';
         } else if (state.tab === "profilo") {
           const initials = (store.profile.full_name || store.profile.email || "AA").trim().split(/\s+/).map(s => s[0]).join("").slice(0, 2).toUpperCase();
           body =
@@ -878,7 +982,10 @@
             '<div class="brand"><div class="crest">AA</div><div><strong>AndromedApp</strong><div style="font-size:11px;color:#cbd5e1;">Atletica Andromeda</div></div></div>' +
             switcher +
             '<nav class="nav">' + nav.map(n => '<button class="nav-btn ' + (state.tab === n.id ? "active" : "") + '" onclick="app.setTab(\'' + n.id + '\')">' + n.label + '</button>').join("") + '</nav>' +
-            '<div style="margin-top:auto;"><button class="btn btn-dark" style="width:100%;" onclick="app.logout()">Esci</button></div>' +
+            '<div style="margin-top:auto;display:grid;gap:8px;">' +
+              (isAdmin() ? '<button class="btn btn-gold" style="width:100%;justify-content:center;" onclick="app.exportBackup()">Esporta Backup JSON</button>' : '') +
+              '<button class="btn btn-dark" style="width:100%;justify-content:center;" onclick="app.logout()">Esci</button>' +
+            '</div>' +
           '</aside><main class="main">' +
             (state.error ? '<div class="alert err">' + state.error + '</div>' : '') +
             (state.msg ? '<div class="alert ok">' + state.msg + '</div>' : '') +
