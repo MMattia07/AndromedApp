@@ -92,7 +92,7 @@
     (function () {
       const SUPABASE_URL = "https://eokdcoroeodimlnaullt.supabase.co";
       const SUPABASE_ANON_KEY = "sb_publishable_OtG0JVD-ipE4iYJ73VW1sg_rQcKLC9r";
-      const KEY = "andromedapp_working_v3";
+      const KEY = "andromedapp_working_v4";
 
       const COACH_TAGS = [
         "Velocità", "Mezzofondo", "Ostacoli", "Salti", "Lanci", "Forza / Palestra", "Settore Giovanile"
@@ -108,7 +108,7 @@
         athlete: ["oggi", "calendario", "diario", "timer", "profilo"],
         coach: ["oggi", "calendario", "timer", "profilo"],
         both: ["oggi", "calendario", "diario", "timer", "profilo"],
-        admin: ["richieste", "iscritti", "gruppi", "oggi", "calendario", "diario", "timer", "profilo"]
+        admin: ["richieste", "iscritti", "gruppi"]
       };
 
       let store = {
@@ -174,8 +174,13 @@
       function isAdmin() { return store.profile.role === "admin"; }
       function isBoth() { return store.profile.requested_role === "both"; }
       function viewRole() {
-        if (isAdmin()) return store.previewRole || "admin";
-        if (isBoth()) return (store.previewRole === "coach" || store.previewRole === "athlete") ? store.previewRole : "athlete";
+        if (isAdmin()) {
+          return (store.previewRole === "athlete" || store.previewRole === "coach" || store.previewRole === "admin")
+            ? store.previewRole : "admin";
+        }
+        if (isBoth()) {
+          return (store.previewRole === "coach" || store.previewRole === "athlete") ? store.previewRole : "athlete";
+        }
         return store.profile.requested_role || "athlete";
       }
       function navItems() {
@@ -184,7 +189,11 @@
             { id: "richieste", label: "Richieste" },
             { id: "iscritti", label: "Iscritti" },
             { id: "gruppi", label: "Gruppi" }
-          ].concat(FEATURES);
+          ];
+        }
+        if (isAdmin()) {
+          const base = viewRole() === "coach" ? DEFAULTS.coach : DEFAULTS.athlete;
+          return FEATURES.filter(x => base.includes(x.id));
         }
         const f = Array.isArray(store.profile.enabled_features) && store.profile.enabled_features.length
           ? store.profile.enabled_features : DEFAULTS.athlete;
@@ -251,6 +260,7 @@
             enabled_features: Array.isArray(p.data.enabled_features) && p.data.enabled_features.length
               ? p.data.enabled_features : DEFAULTS.athlete
           });
+          if (isAdmin() && store.previewRole === "both") store.previewRole = "admin";
           if (!isAdmin() && store.profile.requested_role === "both") {
             if (store.previewRole !== "coach" && store.previewRole !== "athlete") store.previewRole = "athlete";
           }
@@ -295,7 +305,7 @@
             state.user = res.data.user;
             state.authed = true;
             await syncDb();
-            state.tab = isAdmin() ? "richieste" : "oggi";
+            state.tab = (isAdmin() && viewRole() === "admin") ? "richieste" : "oggi";
             render();
           } else {
             const fn = String(fd.get("first_name") || "").trim();
@@ -336,7 +346,9 @@
         setPreview: (r) => {
           store.previewRole = r;
           save();
-          if (r !== "admin" && (state.tab === "richieste" || state.tab === "iscritti" || state.tab === "gruppi")) {
+          if (r === "admin") {
+            state.tab = "richieste";
+          } else {
             state.tab = "oggi";
           }
           render();
@@ -657,7 +669,6 @@
             '<option value="admin" ' + (viewRole() === "admin" ? "selected" : "") + '>Admin</option>' +
             '<option value="athlete" ' + (viewRole() === "athlete" ? "selected" : "") + '>' + tRole("athlete", myGender) + '</option>' +
             '<option value="coach" ' + (viewRole() === "coach" ? "selected" : "") + '>' + tRole("coach", myGender) + '</option>' +
-            '<option value="both" ' + (viewRole() === "both" ? "selected" : "") + '>' + tRole("both", myGender) + '</option>' +
           '</select></div>';
         } else if (isBoth()) {
           switcher = '<div class="field" style="margin:0;"><label style="color:#94a3b8;">Modalità</label><select onchange="app.setPreview(this.value)" style="background:#161d29;color:#fff;border-color:#334155;">' +
@@ -691,7 +702,7 @@
             state.user = res.data.session.user;
             state.authed = true;
             await syncDb();
-            state.tab = isAdmin() ? "richieste" : "oggi";
+            state.tab = (isAdmin() && viewRole() === "admin") ? "richieste" : "oggi";
             render();
           }
         }).catch(function () {});
