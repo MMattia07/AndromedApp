@@ -61,6 +61,7 @@
     input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 14px; font-family: inherit; }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; }
     .chip { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #fef3c7; color: #92400e; text-transform: uppercase; }
+    .chip-blue { background: #dbeafe; color: #1e40af; }
     .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 14px; }
     .tab-btn { padding: 10px; border: 0; border-radius: 9px; background: transparent; font-weight: 800; cursor: pointer; }
     .tab-btn.active { background: #fff; }
@@ -91,8 +92,11 @@
     (function () {
       const SUPABASE_URL = "https://eokdcoroeodimlnaullt.supabase.co";
       const SUPABASE_ANON_KEY = "sb_publishable_OtG0JVD-ipE4iYJ73VW1sg_rQcKLC9r";
-      const KEY = "andromedapp_working_v2";
+      const KEY = "andromedapp_working_v3";
 
+      const COACH_TAGS = [
+        "Velocità", "Mezzofondo", "Ostacoli", "Salti", "Lanci", "Forza / Palestra", "Settore Giovanile"
+      ];
       const FEATURES = [
         { id: "oggi", label: "Oggi" },
         { id: "calendario", label: "Calendario" },
@@ -104,14 +108,14 @@
         athlete: ["oggi", "calendario", "diario", "timer", "profilo"],
         coach: ["oggi", "calendario", "timer", "profilo"],
         both: ["oggi", "calendario", "diario", "timer", "profilo"],
-        admin: ["admin", "oggi", "calendario", "diario", "timer", "profilo"]
+        admin: ["richieste", "iscritti", "gruppi", "oggi", "calendario", "diario", "timer", "profilo"]
       };
 
       let store = {
         profile: {
           id: "", email: "", full_name: "", role: "athlete",
           requested_role: "athlete", approval_status: "pending",
-          gender: "M",
+          gender: "M", coach_tag: "",
           enabled_features: DEFAULTS.athlete.slice(),
           specialties: "100m, 200m", body_weight: ""
         },
@@ -130,7 +134,7 @@
       const todayIso = new Date().toISOString().slice(0, 10);
       const state = {
         authed: false, mode: "login", user: null, tab: "oggi",
-        date: todayIso, month: todayIso.slice(0, 7), filter: "all", showForm: false,
+        date: todayIso, month: todayIso.slice(0, 7), filter: "all", userFilter: "all", showForm: false,
         error: "", msg: "", busy: false, rlsBlocked: false,
         tMode: "sw", swMs: 0, swOn: false, laps: [], cdSec: 300, cdOn: false,
         cir: { work: 40, rest: 20, prep: 10, rounds: 15, round: 1, phase: "prep", left: 10, on: false }
@@ -147,7 +151,6 @@
         return sbClient;
       }
 
-      // Helper genere ('M' | 'F')
       function normGender(g) { return g === "F" ? "F" : "M"; }
       function tRole(role, g) {
         const f = normGender(g) === "F";
@@ -169,11 +172,19 @@
       }
 
       function isAdmin() { return store.profile.role === "admin"; }
-      function viewRole() { return isAdmin() ? (store.previewRole || "admin") : (store.profile.requested_role || "athlete"); }
+      function isBoth() { return store.profile.requested_role === "both"; }
+      function viewRole() {
+        if (isAdmin()) return store.previewRole || "admin";
+        if (isBoth()) return (store.previewRole === "coach" || store.previewRole === "athlete") ? store.previewRole : "athlete";
+        return store.profile.requested_role || "athlete";
+      }
       function navItems() {
-        if (isAdmin()) {
-          if (viewRole() === "admin") return [{ id: "admin", label: "Admin" }].concat(FEATURES);
-          return [{ id: "admin", label: "Admin" }].concat(FEATURES);
+        if (isAdmin() && viewRole() === "admin") {
+          return [
+            { id: "richieste", label: "Richieste" },
+            { id: "iscritti", label: "Iscritti" },
+            { id: "gruppi", label: "Gruppi" }
+          ].concat(FEATURES);
         }
         const f = Array.isArray(store.profile.enabled_features) && store.profile.enabled_features.length
           ? store.profile.enabled_features : DEFAULTS.athlete;
@@ -235,10 +246,14 @@
             role: p.data.role || "athlete",
             requested_role: p.data.requested_role || "athlete",
             gender: normGender(p.data.gender || (state.user.user_metadata && state.user.user_metadata.gender)),
+            coach_tag: p.data.coach_tag || "",
             approval_status: p.data.approval_status || (p.data.role === "admin" ? "approved" : "pending"),
             enabled_features: Array.isArray(p.data.enabled_features) && p.data.enabled_features.length
               ? p.data.enabled_features : DEFAULTS.athlete
           });
+          if (!isAdmin() && store.profile.requested_role === "both") {
+            if (store.previewRole !== "coach" && store.previewRole !== "athlete") store.previewRole = "athlete";
+          }
         }
 
         if (isAdmin()) {
@@ -280,7 +295,7 @@
             state.user = res.data.user;
             state.authed = true;
             await syncDb();
-            state.tab = isAdmin() ? "admin" : "oggi";
+            state.tab = isAdmin() ? "richieste" : "oggi";
             render();
           } else {
             const fn = String(fd.get("first_name") || "").trim();
@@ -302,6 +317,7 @@
                 role: "athlete",
                 requested_role: reqRole,
                 gender: gender,
+                coach_tag: "",
                 approval_status: "pending",
                 enabled_features: (DEFAULTS[reqRole] || DEFAULTS.athlete).slice()
               }, { onConflict: "id" });
@@ -320,9 +336,12 @@
         setPreview: (r) => {
           store.previewRole = r;
           save();
-          if (r !== "admin" && state.tab === "admin") state.tab = "oggi";
+          if (r !== "admin" && (state.tab === "richieste" || state.tab === "iscritti" || state.tab === "gruppi")) {
+            state.tab = "oggi";
+          }
           render();
         },
+        setUserFilter: (f) => { state.userFilter = f; render(); },
         shiftDay: (n) => {
           const d = new Date(state.date + "T00:00:00"); d.setDate(d.getDate() + n);
           state.date = d.toISOString().slice(0, 10); state.month = state.date.slice(0, 7); render();
@@ -389,16 +408,53 @@
           }
           state.msg = "Profilo salvato."; render();
         },
-        setStatus: async (id, st) => {
-          const u = store.users.find(x => x.id === id); if (!u) return; u.approval_status = st; save();
-          const c = sb(); if (c) { const r = await c.from("profiles").update({ approval_status: st }).eq("id", id); if (r.error) state.error = r.error.message; }
-          state.msg = "Stato aggiornato: " + tStatus(st, u.gender) + "."; render();
+        approveUser: async (id) => {
+          const u = store.users.find(x => x.id === id); if (!u) return;
+          u.approval_status = "approved";
+          save();
+          const c = sb();
+          if (c) {
+            const r = await c.from("profiles").update({ approval_status: "approved" }).eq("id", id);
+            if (r.error) state.error = r.error.message;
+          }
+          state.msg = (u.full_name || u.email) + " " + tStatus("approved", u.gender) + " e spostato in Iscritti.";
+          render();
+        },
+        rejectUser: async (id) => {
+          const u = store.users.find(x => x.id === id); if (!u) return;
+          store.users = store.users.filter(x => x.id !== id);
+          store.members = store.members.filter(m => String(m.user_id) !== String(id));
+          save();
+          const c = sb();
+          if (c) {
+            const d = await c.from("profiles").delete().eq("id", id);
+            if (d.error) state.error = d.error.message;
+          }
+          state.msg = "Richiesta eliminata: la persona può riprovare a fare il login.";
+          render();
         },
         setRole: async (id, reqRole) => {
           const u = store.users.find(x => x.id === id); if (!u) return;
-          u.requested_role = reqRole; u.enabled_features = (DEFAULTS[reqRole] || DEFAULTS.athlete).slice(); save();
-          const c = sb(); if (c) { const r = await c.from("profiles").update({ requested_role: reqRole, enabled_features: u.enabled_features }).eq("id", id); if (r.error) state.error = r.error.message; }
+          u.requested_role = reqRole;
+          u.enabled_features = (DEFAULTS[reqRole] || DEFAULTS.athlete).slice();
+          save();
+          const c = sb();
+          if (c) {
+            const r = await c.from("profiles").update({ requested_role: reqRole, enabled_features: u.enabled_features }).eq("id", id);
+            if (r.error) state.error = r.error.message;
+          }
           state.msg = "Ruolo aggiornato: " + tRole(reqRole, u.gender) + "."; render();
+        },
+        setCoachTag: async (id, tag) => {
+          const u = store.users.find(x => x.id === id); if (!u) return;
+          u.coach_tag = tag;
+          save();
+          const c = sb();
+          if (c) {
+            const r = await c.from("profiles").update({ coach_tag: tag }).eq("id", id);
+            if (r.error) state.error = r.error.message;
+          }
+          state.msg = "Tag aggiornato: " + (tag || "nessuno") + "."; render();
         },
         toggleFeat: async (id, feat) => {
           const u = store.users.find(x => x.id === id); if (!u) return;
@@ -433,6 +489,49 @@
           save(); render();
         }
       };
+
+      function renderUserCard(u, isPending) {
+        const ug = normGender(u.gender);
+        const feats = Array.isArray(u.enabled_features) ? u.enabled_features : [];
+        const userGroups = store.members.filter(m => String(m.user_id) === String(u.id)).map(m => String(m.group_id));
+        const showTag = u.requested_role === "coach" || u.requested_role === "both";
+        return '<div class="card">' +
+          '<div class="row" style="border:0;padding:0;margin-bottom:10px;">' +
+            '<div>' +
+              '<strong>' + (u.full_name || u.email) + '</strong> ' +
+              '<span class="chip">' + tRole(u.requested_role, ug) + '</span> ' +
+              (u.coach_tag ? '<span class="chip chip-blue">' + u.coach_tag + '</span> ' : '') +
+              '<span class="chip" style="background:#e2e8f0;color:#0f172a;">' + (ug === "F" ? "Femmina" : "Maschio") + '</span>' +
+              '<div style="font-size:12px;color:#64748b;margin-top:2px;">' + u.email + '</div>' +
+            '</div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+              '<select onchange="app.setRole(\'' + u.id + '\',this.value)" style="width:auto;">' +
+                '<option value="athlete" ' + (u.requested_role === "athlete" ? "selected" : "") + '>' + tRole("athlete", ug) + '</option>' +
+                '<option value="coach" ' + (u.requested_role === "coach" ? "selected" : "") + '>' + tRole("coach", ug) + '</option>' +
+                '<option value="both" ' + (u.requested_role === "both" ? "selected" : "") + '>' + tRole("both", ug) + '</option>' +
+              '</select>' +
+              (showTag
+                ? '<select onchange="app.setCoachTag(\'' + u.id + '\',this.value)" style="width:auto;">' +
+                    '<option value="">-- Tag --</option>' +
+                    COACH_TAGS.map(t => '<option value="' + t + '" ' + (u.coach_tag === t ? "selected" : "") + '>' + t + '</option>').join("") +
+                  '</select>'
+                : '') +
+              (isPending
+                ? '<button class="btn btn-ok" onclick="app.approveUser(\'' + u.id + '\')">Approva</button>' +
+                  '<button class="btn btn-err" onclick="app.rejectUser(\'' + u.id + '\')">Rifiuta</button>'
+                : '<button class="btn btn-err" style="padding:8px 12px;font-size:12px;" onclick="app.rejectUser(\'' + u.id + '\')">Rimuovi</button>') +
+            '</div>' +
+          '</div>' +
+          '<div class="check-row" style="margin-bottom:10px;"><strong style="font-size:12px;">Funzioni:</strong>' +
+            FEATURES.map(f => '<label><input type="checkbox" ' + (feats.includes(f.id) ? "checked" : "") + ' onchange="app.toggleFeat(\'' + u.id + '\',\'' + f.id + '\')" /> ' + f.label + '</label>').join("") +
+          '</div>' +
+          (store.groups.length
+            ? '<div class="check-row"><strong style="font-size:12px;">Gruppi:</strong>' +
+                store.groups.map(g => '<label><input type="checkbox" ' + (userGroups.includes(String(g.id)) ? "checked" : "") + ' onchange="app.toggleMember(\'' + g.id + '\',\'' + u.id + '\',\'' + (u.requested_role || "athlete") + '\')" /> ' + g.name + '</label>').join("") +
+              '</div>'
+            : '') +
+        '</div>';
+      }
 
       function render() {
         const app = document.getElementById("app");
@@ -481,36 +580,27 @@
         const dayActs = store.activities.filter(x => x.date === state.date);
         let body = "";
 
-        if (state.tab === "admin" && isAdmin()) {
-          const usersHtml = store.users.length ? store.users.map(u => {
-            const ug = normGender(u.gender);
-            const feats = Array.isArray(u.enabled_features) ? u.enabled_features : [];
-            const userGroups = store.members.filter(m => String(m.user_id) === String(u.id)).map(m => String(m.group_id));
-            return '<div class="card">' +
-              '<div class="row" style="border:0;padding:0;margin-bottom:10px;">' +
-                '<div><strong>' + (u.full_name || u.email) + '</strong> <span class="chip">' + tStatus(u.approval_status || "pending", ug) + '</span> <span class="chip" style="background:#e2e8f0;color:#0f172a;">' + (ug === "F" ? "Femmina" : "Maschio") + '</span><div style="font-size:12px;color:#64748b;">' + u.email + '</div></div>' +
-                '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-                  '<select onchange="app.setRole(\'' + u.id + '\',this.value)" style="width:auto;">' +
-                    '<option value="athlete" ' + (u.requested_role === "athlete" ? "selected" : "") + '>' + tRole("athlete", ug) + '</option>' +
-                    '<option value="coach" ' + (u.requested_role === "coach" ? "selected" : "") + '>' + tRole("coach", ug) + '</option>' +
-                    '<option value="both" ' + (u.requested_role === "both" ? "selected" : "") + '>' + tRole("both", ug) + '</option>' +
-                  '</select>' +
-                  '<button class="btn btn-ok" onclick="app.setStatus(\'' + u.id + '\',\'approved\')">Approva</button>' +
-                  '<button class="btn btn-err" onclick="app.setStatus(\'' + u.id + '\',\'rejected\')">Rifiuta</button>' +
-                '</div>' +
-              '</div>' +
-              '<div class="check-row" style="margin-bottom:10px;"><strong style="font-size:12px;">Funzioni:</strong>' +
-                FEATURES.map(f => '<label><input type="checkbox" ' + (feats.includes(f.id) ? "checked" : "") + ' onchange="app.toggleFeat(\'' + u.id + '\',\'' + f.id + '\')" /> ' + f.label + '</label>').join("") +
-              '</div>' +
-              (store.groups.length
-                ? '<div class="check-row"><strong style="font-size:12px;">Gruppi:</strong>' +
-                    store.groups.map(g => '<label><input type="checkbox" ' + (userGroups.includes(String(g.id)) ? "checked" : "") + ' onchange="app.toggleMember(\'' + g.id + '\',\'' + u.id + '\',\'' + (u.requested_role || "athlete") + '\')" /> ' + g.name + '</label>').join("") +
-                  '</div>'
-                : '') +
-            '</div>';
-          }).join("") : '<div class="banner">Nessun utente trovato.</div>';
-
-          const groupsHtml =
+        if (state.tab === "richieste" && isAdmin()) {
+          const pending = store.users.filter(u => u.role !== "admin" && (u.approval_status || "pending") === "pending");
+          body = pending.length
+            ? pending.map(u => renderUserCard(u, true)).join("")
+            : '<div class="banner">Nessuna richiesta in attesa.</div>';
+        } else if (state.tab === "iscritti" && isAdmin()) {
+          const approved = store.users.filter(u => u.role !== "admin" && u.approval_status === "approved");
+          const filtered = state.userFilter === "all" ? approved : approved.filter(u => u.requested_role === state.userFilter);
+          body =
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">' +
+              ["all", "athlete", "coach", "both"].map(f =>
+                '<button class="btn ' + (state.userFilter === f ? "btn-copper" : "btn-light") + '" onclick="app.setUserFilter(\'' + f + '\')">' +
+                  (f === "all" ? "Tutti (" + approved.length + ")" : tRole(f, "M")) +
+                '</button>'
+              ).join("") +
+            '</div>' +
+            (filtered.length
+              ? filtered.map(u => renderUserCard(u, false)).join("")
+              : '<div class="banner">Nessun iscritto in questa categoria.</div>');
+        } else if (state.tab === "gruppi" && isAdmin()) {
+          body =
             '<form class="card" onsubmit="app.createGroup(event)">' +
               '<h2 class="sec-title">Crea nuovo gruppo</h2>' +
               '<div class="grid-2">' +
@@ -522,9 +612,6 @@
             (store.groups.length
               ? store.groups.map(g => '<div class="card"><strong>' + g.name + '</strong> <span class="chip">' + (g.category || "Gruppo") + '</span><div style="font-size:13px;color:#64748b;margin-top:6px;">Membri assegnati: ' + store.members.filter(m => String(m.group_id) === String(g.id)).length + '</div></div>').join("")
               : '<div class="banner">Nessun gruppo creato.</div>');
-
-          body = '<h2 class="sec-title">Gestione utenti, ruoli e funzioni</h2>' + usersHtml +
-                 '<h2 class="sec-title" style="margin-top:22px;">Gruppi di allenamento</h2>' + groupsHtml;
         } else if (state.tab === "oggi") {
           body = dayActs.length ? dayActs.map(a => '<div class="row"><div><span class="chip">' + a.type + '</span> <strong style="margin-left:8px;">' + a.title + '</strong></div><button class="btn btn-light" onclick="app.toggleDone(\'' + a.id + '\')">' + tDone(a.done, myGender) + '</button></div>').join("")
             : '<div class="banner"><h2 style="margin:0 0 6px;">' + tWelcome(myGender) + ' — nessun allenamento</h2><button class="btn btn-copper" onclick="app.setTab(\'calendario\');app.toggleForm()">+ Aggiungi allenamento</button></div>';
@@ -564,14 +651,22 @@
           '</form>';
         }
 
-        const switcher = isAdmin()
-          ? '<div class="field" style="margin:0;"><label style="color:#94a3b8;">Vista ruolo</label><select onchange="app.setPreview(this.value)" style="background:#161d29;color:#fff;border-color:#334155;">' +
-              '<option value="admin" ' + (viewRole() === "admin" ? "selected" : "") + '>Admin</option>' +
-              '<option value="athlete" ' + (viewRole() === "athlete" ? "selected" : "") + '>' + tRole("athlete", myGender) + '</option>' +
-              '<option value="coach" ' + (viewRole() === "coach" ? "selected" : "") + '>' + tRole("coach", myGender) + '</option>' +
-              '<option value="both" ' + (viewRole() === "both" ? "selected" : "") + '>' + tRole("both", myGender) + '</option>' +
-            '</select></div>'
-          : '<div class="chip">' + tRole(store.profile.requested_role, myGender) + '</div>';
+        let switcher = "";
+        if (isAdmin()) {
+          switcher = '<div class="field" style="margin:0;"><label style="color:#94a3b8;">Vista ruolo</label><select onchange="app.setPreview(this.value)" style="background:#161d29;color:#fff;border-color:#334155;">' +
+            '<option value="admin" ' + (viewRole() === "admin" ? "selected" : "") + '>Admin</option>' +
+            '<option value="athlete" ' + (viewRole() === "athlete" ? "selected" : "") + '>' + tRole("athlete", myGender) + '</option>' +
+            '<option value="coach" ' + (viewRole() === "coach" ? "selected" : "") + '>' + tRole("coach", myGender) + '</option>' +
+            '<option value="both" ' + (viewRole() === "both" ? "selected" : "") + '>' + tRole("both", myGender) + '</option>' +
+          '</select></div>';
+        } else if (isBoth()) {
+          switcher = '<div class="field" style="margin:0;"><label style="color:#94a3b8;">Modalità</label><select onchange="app.setPreview(this.value)" style="background:#161d29;color:#fff;border-color:#334155;">' +
+            '<option value="athlete" ' + (viewRole() === "athlete" ? "selected" : "") + '>' + tRole("athlete", myGender) + '</option>' +
+            '<option value="coach" ' + (viewRole() === "coach" ? "selected" : "") + '>' + tRole("coach", myGender) + '</option>' +
+          '</select></div>';
+        } else {
+          switcher = '<div class="chip">' + tRole(store.profile.requested_role, myGender) + (store.profile.coach_tag ? ' · ' + store.profile.coach_tag : '') + '</div>';
+        }
 
         app.innerHTML =
           '<div class="shell"><aside class="rail">' +
@@ -596,7 +691,7 @@
             state.user = res.data.session.user;
             state.authed = true;
             await syncDb();
-            state.tab = isAdmin() ? "admin" : "oggi";
+            state.tab = isAdmin() ? "richieste" : "oggi";
             render();
           }
         }).catch(function () {});
