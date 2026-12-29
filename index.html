@@ -11,6 +11,8 @@
       --bg: #f4f5f7; --panel: #ffffff; --rail: #0d1117; --rail-2: #161d29;
       --gold: #f59e0b; --copper: #c2410c; --soft: #fff7ed;
       --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --r: 16px;
+      --c-pista: #ea580c; --c-palestra: #2563eb; --c-gara: #dc2626;
+      --c-massaggio: #0d9488; --c-nutrizionista: #16a34a;
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
@@ -45,17 +47,26 @@
     }
     .btn-gold { background: var(--gold); color: var(--rail); }
     .btn-copper { background: var(--copper); color: #fff; }
+    .btn-teal { background: #0f766e; color: #fff; }
     .btn-light { background: #fff; color: var(--ink); border-color: var(--line); }
     .btn-dark { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.2); }
     .btn-ok { background: #15803d; color: #fff; }
     .btn-err { background: #b91c1c; color: #fff; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
     .cal-wrap { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: start; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
-    .cal-day { height: 40px; border-radius: 10px; border: 0; background: transparent; font-weight: 700; cursor: pointer; }
+    .cal-day {
+      height: 48px; border-radius: 10px; border: 1px solid transparent; background: transparent;
+      font-weight: 700; cursor: pointer; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 3px;
+    }
     .cal-day.muted { color: #94a3b8; }
+    .cal-day.today { border-color: var(--gold); }
     .cal-day.active { background: var(--rail); color: #fff; }
+    .dots { display: flex; gap: 3px; justify-content: center; min-height: 6px; }
+    .dot { width: 6px; height: 6px; border-radius: 999px; display: inline-block; }
     .field { display: grid; gap: 6px; margin-bottom: 12px; }
     label { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
     input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 14px; font-family: inherit; }
@@ -75,13 +86,25 @@
     .check-row label { display: inline-flex; align-items: center; gap: 6px; text-transform: none; font-size: 13px; color: var(--ink); cursor: pointer; }
     .check-row input[type="checkbox"] { width: auto; }
     .sec-title { margin: 0 0 12px; font-size: 17px; font-weight: 800; }
+    .stat-card { background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; text-align: center; }
+    .stat-val { font-size: 22px; font-weight: 900; color: var(--ink); }
+    .stat-lbl { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+    .avatar-lg {
+      width: 64px; height: 64px; border-radius: 18px; background: var(--rail); color: var(--gold);
+      display: grid; place-items: center; font-weight: 900; font-size: 22px; flex-shrink: 0;
+    }
+    .day-pill {
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--line); background: #fff;
+      font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .day-pill.active { background: #0f766e; color: #fff; border-color: #0f766e; }
     @media (max-width: 880px) {
       .shell { flex-direction: column; }
       .rail { width: 100%; height: auto; position: static; border-right: 0; border-bottom: 3px solid var(--gold); }
       .nav { flex-direction: row; overflow-x: auto; }
       .nav-btn { width: auto; white-space: nowrap; }
       .main { padding: 16px; }
-      .cal-wrap, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .cal-wrap, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -92,10 +115,26 @@
     (function () {
       const SUPABASE_URL = "https://eokdcoroeodimlnaullt.supabase.co";
       const SUPABASE_ANON_KEY = "sb_publishable_OtG0JVD-ipE4iYJ73VW1sg_rQcKLC9r";
-      const KEY = "andromedapp_working_v4";
+      const KEY = "andromedapp_working_v5";
 
       const COACH_TAGS = [
         "Velocità", "Mezzofondo", "Ostacoli", "Salti", "Lanci", "Forza / Palestra", "Settore Giovanile"
+      ];
+      const TYPE_META = {
+        pista: { label: "Pista", color: "#ea580c", bg: "#ffedd5" },
+        palestra: { label: "Palestra", color: "#2563eb", bg: "#dbeafe" },
+        gara: { label: "Gara", color: "#dc2626", bg: "#fee2e2" },
+        massaggio: { label: "Massaggio", color: "#0d9488", bg: "#ccfbf1" },
+        nutrizionista: { label: "Nutrizionista", color: "#16a34a", bg: "#dcfce7" }
+      };
+      const WEEK_DAYS = [
+        { id: "lun", label: "Lun" },
+        { id: "mar", label: "Mar" },
+        { id: "mer", label: "Mer" },
+        { id: "gio", label: "Gio" },
+        { id: "ven", label: "Ven" },
+        { id: "sab", label: "Sab" },
+        { id: "dom", label: "Dom" }
       ];
       const FEATURES = [
         { id: "oggi", label: "Oggi" },
@@ -117,8 +156,10 @@
           requested_role: "athlete", approval_status: "pending",
           gender: "M", coach_tag: "",
           enabled_features: DEFAULTS.athlete.slice(),
-          specialties: "100m, 200m", body_weight: ""
+          specialties: "100m, 200m", body_weight: "",
+          height: "", birth_date: "", club_id: "", pb: "", emergency_contact: ""
         },
+        availability: ["lun", "mer", "ven"],
         previewRole: "admin",
         users: [], groups: [], members: [],
         activities: [], diary: []
@@ -134,9 +175,11 @@
       const todayIso = new Date().toISOString().slice(0, 10);
       const state = {
         authed: false, mode: "login", user: null, tab: "oggi",
-        date: todayIso, month: todayIso.slice(0, 7), filter: "all", userFilter: "all", showForm: false,
+        date: todayIso, month: todayIso.slice(0, 7), filter: "all", userFilter: "all",
+        showForm: false, showAvail: false,
         error: "", msg: "", busy: false, rlsBlocked: false,
-        tMode: "sw", swMs: 0, swOn: false, laps: [], cdSec: 300, cdOn: false,
+        tMode: "sw", swMs: 0, swOn: false, laps: [],
+        cdSec: 300, cdOn: false,
         cir: { work: 40, rest: 20, prep: 10, rounds: 15, round: 1, phase: "prep", left: 10, on: false }
       };
 
@@ -165,10 +208,13 @@
         if (status === "rejected") return f ? "Rifiutata" : "Rifiutato";
         return "In attesa";
       }
-      function tWelcome(g) { return normGender(g) === "F" ? "Benvenuta" : "Benvenuto"; }
       function tDone(done, g) {
         const f = normGender(g) === "F";
         return done ? (f ? "Completata" : "Completato") : "Completa";
+      }
+      function typeBadge(type) {
+        const meta = TYPE_META[type] || { label: type, color: "#92400e", bg: "#fef3c7" };
+        return '<span class="chip" style="background:' + meta.bg + ';color:' + meta.color + ';">' + meta.label + '</span>';
       }
 
       function isAdmin() { return store.profile.role === "admin"; }
@@ -346,17 +392,18 @@
         setPreview: (r) => {
           store.previewRole = r;
           save();
-          if (r === "admin") {
-            state.tab = "richieste";
-          } else {
-            state.tab = "oggi";
-          }
+          state.tab = (r === "admin") ? "richieste" : "oggi";
           render();
         },
         setUserFilter: (f) => { state.userFilter = f; render(); },
         shiftDay: (n) => {
           const d = new Date(state.date + "T00:00:00"); d.setDate(d.getDate() + n);
           state.date = d.toISOString().slice(0, 10); state.month = state.date.slice(0, 7); render();
+        },
+        goToday: () => {
+          state.date = todayIso;
+          state.month = todayIso.slice(0, 7);
+          render();
         },
         shiftMonth: (n) => {
           const p = state.month.split("-");
@@ -366,6 +413,16 @@
         pickDay: (iso) => { state.date = iso; render(); },
         setFilter: (f) => { state.filter = f; render(); },
         toggleForm: () => { state.showForm = !state.showForm; render(); },
+        toggleAvail: () => { state.showAvail = !state.showAvail; render(); },
+        toggleAvailDay: (dayId) => {
+          const arr = Array.isArray(store.availability) ? store.availability.slice() : [];
+          const i = arr.indexOf(dayId);
+          if (i >= 0) arr.splice(i, 1); else arr.push(dayId);
+          store.availability = arr;
+          save();
+          state.msg = "Disponibilità settimanale aggiornata.";
+          render();
+        },
         addAct: async (e) => {
           e.preventDefault(); const f = e.target;
           const item = { id: Date.now(), date: f.date.value, type: f.type.value, title: f.title.value.trim(), notes: f.notes.value.trim(), done: false };
@@ -378,7 +435,7 @@
             if (ins.error) { state.error = ins.error.message; return render(); }
             await syncDb();
           } else { store.activities.unshift(item); save(); }
-          state.showForm = false; render();
+          state.showForm = false; state.msg = "Attività salvata."; render();
         },
         toggleDone: async (id) => {
           const it = store.activities.find(x => String(x.id) === String(id)); if (!it) return;
@@ -389,15 +446,31 @@
         },
         addDiary: (e) => {
           e.preventDefault(); const f = e.target;
-          store.diary.unshift({ id: Date.now(), date: f.date.value, rpe: f.rpe.value, sleep: f.sleep.value, notes: f.notes.value.trim() });
-          save(); render();
+          store.diary.unshift({
+            id: Date.now(),
+            date: f.date.value,
+            rpe: Number(f.rpe.value),
+            sleep: Number(f.sleep.value),
+            mood: f.mood.value,
+            water: f.water.value,
+            pain: f.pain.value.trim(),
+            notes: f.notes.value.trim()
+          });
+          save(); state.msg = "Voce di diario salvata."; render();
         },
         tMode: (m) => { state.tMode = m; render(); },
         swToggle: () => { state.swOn = !state.swOn; render(); },
         swReset: () => { state.swOn = false; state.swMs = 0; state.laps = []; render(); },
         swLap: () => { state.laps.unshift(fmtSw(state.swMs)); render(); },
-        cdPreset: (s) => { state.cdSec = s; render(); },
-        cdStep: (d) => { state.cdSec = Math.max(10, state.cdSec + d); render(); },
+        cdPreset: (s) => { state.cdOn = false; state.cdSec = s; render(); },
+        cdSetMinSec: (mins, secs) => {
+          const m = Math.max(0, Number(mins) || 0);
+          const s = Math.max(0, Math.min(59, Number(secs) || 0));
+          state.cdOn = false;
+          state.cdSec = Math.max(1, m * 60 + s);
+          const el = document.getElementById("clock");
+          if (el) el.textContent = clockText();
+        },
         cdToggle: () => { state.cdOn = !state.cdOn; render(); },
         cirSet: (k, v) => { state.cir[k] = Number(v); if (k === "work") state.cir.left = Number(v); render(); },
         cirStep: (d) => { state.cir.rounds = Math.max(1, state.cir.rounds + d); render(); },
@@ -406,8 +479,13 @@
           e.preventDefault(); const f = e.target;
           store.profile.full_name = f.full_name.value.trim();
           store.profile.gender = normGender(f.gender.value);
+          store.profile.birth_date = f.birth_date.value;
+          store.profile.club_id = f.club_id.value.trim();
           store.profile.specialties = f.specialties.value.trim();
+          store.profile.pb = f.pb.value.trim();
+          store.profile.height = f.height.value.trim();
           store.profile.body_weight = f.body_weight.value.trim();
+          store.profile.emergency_contact = f.emergency_contact.value.trim();
           save();
           const c = sb();
           if (c && state.user) {
@@ -625,8 +703,19 @@
               ? store.groups.map(g => '<div class="card"><strong>' + g.name + '</strong> <span class="chip">' + (g.category || "Gruppo") + '</span><div style="font-size:13px;color:#64748b;margin-top:6px;">Membri assegnati: ' + store.members.filter(m => String(m.group_id) === String(g.id)).length + '</div></div>').join("")
               : '<div class="banner">Nessun gruppo creato.</div>');
         } else if (state.tab === "oggi") {
-          body = dayActs.length ? dayActs.map(a => '<div class="row"><div><span class="chip">' + a.type + '</span> <strong style="margin-left:8px;">' + a.title + '</strong></div><button class="btn btn-light" onclick="app.toggleDone(\'' + a.id + '\')">' + tDone(a.done, myGender) + '</button></div>').join("")
-            : '<div class="banner"><h2 style="margin:0 0 6px;">' + tWelcome(myGender) + ' — nessun allenamento</h2><button class="btn btn-copper" onclick="app.setTab(\'calendario\');app.toggleForm()">+ Aggiungi allenamento</button></div>';
+          body = dayActs.length
+            ? dayActs.map(a =>
+                '<div class="row" style="border-left:4px solid ' + ((TYPE_META[a.type] || {}).color || "#c2410c") + ';">' +
+                  '<div>' + typeBadge(a.type) + ' <strong style="margin-left:8px;">' + a.title + '</strong>' +
+                    (a.notes ? '<div style="font-size:12px;color:#64748b;margin-top:4px;">' + a.notes + '</div>' : '') +
+                  '</div>' +
+                  '<button class="btn btn-light" onclick="app.toggleDone(\'' + a.id + '\')">' + tDone(a.done, myGender) + '</button>' +
+                '</div>'
+              ).join("")
+            : '<div class="banner" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">' +
+                '<strong>Nessun allenamento per oggi</strong>' +
+                '<button class="btn btn-copper" onclick="app.setTab(\'calendario\');state.showForm=true;render();">+ Aggiungi allenamento non pianificato</button>' +
+              '</div>';
         } else if (state.tab === "calendario") {
           const p = state.month.split("-"), y = Number(p[0]), m = Number(p[1]);
           const off = (new Date(y, m - 1, 1).getDay() + 6) % 7;
@@ -635,32 +724,137 @@
           for (let i = 0; i < 42; i++) {
             const d = new Date(start); d.setDate(start.getDate() + i);
             const iso = d.toISOString().slice(0, 10);
-            days += '<button class="cal-day' + (d.getMonth() !== m - 1 ? " muted" : "") + (iso === state.date ? " active" : "") + '" onclick="app.pickDay(\'' + iso + '\')">' + d.getDate() + '</button>';
+            const matches = store.activities.filter(x => x.date === iso && (state.filter === "all" || x.type === state.filter));
+            const dots = matches.slice(0, 4).map(x => '<span class="dot" style="background:' + ((TYPE_META[x.type] || {}).color || "#f59e0b") + ';"></span>').join("");
+            days += '<button class="cal-day' + (d.getMonth() !== m - 1 ? " muted" : "") + (iso === todayIso ? " today" : "") + (iso === state.date ? " active" : "") + '" onclick="app.pickDay(\'' + iso + '\')"><span>' + d.getDate() + '</span><span class="dots">' + dots + '</span></button>';
           }
           const list = state.filter === "all" ? dayActs : dayActs.filter(x => x.type === state.filter);
-          body = '<div class="cal-wrap"><div class="card"><div class="row" style="border:0;padding:0;margin-bottom:10px;"><strong>' + fmtMonth(state.month) + '</strong><div><button class="btn btn-light" onclick="app.shiftMonth(-1)">&lt;</button> <button class="btn btn-light" onclick="app.shiftMonth(1)">&gt;</button></div></div><div class="cal-grid"><div>L</div><div>M</div><div>M</div><div>G</div><div>V</div><div>S</div><div>D</div>' + days + '</div></div><div class="card"><div class="row" style="border:0;padding:0;margin-bottom:10px;"><strong>' + fmtDate(state.date) + '</strong><button class="btn btn-gold" onclick="app.toggleForm()">+ Aggiungi</button></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">' + ["all","pista","palestra","gara","massaggio","nutrizionista"].map(t => '<button class="btn ' + (state.filter === t ? "btn-copper" : "btn-light") + '" style="padding:6px 10px;font-size:12px;" onclick="app.setFilter(\'' + t + '\')">' + (t === "all" ? "Tutte" : t) + '</button>').join("") + '</div>' +
-            (state.showForm ? '<form onsubmit="app.addAct(event)" style="margin-bottom:12px;"><div class="field"><label>Data</label><input name="date" type="date" value="' + state.date + '" required /></div><div class="field"><label>Tipo</label><select name="type"><option value="pista">Pista</option><option value="palestra">Palestra</option><option value="gara">Gara</option><option value="massaggio">Massaggio</option><option value="nutrizionista">Nutrizionista</option></select></div><div class="field"><label>Titolo</label><input name="title" required /></div><div class="field"><label>Note</label><textarea name="notes" rows="2"></textarea></div><button class="btn btn-copper" type="submit">Salva</button></form>' : '') +
-            (list.length ? list.map(a => '<div class="row"><div><span class="chip">' + a.type + '</span> <strong style="margin-left:6px;">' + a.title + '</strong></div><button class="btn btn-light" onclick="app.toggleDone(\'' + a.id + '\')">' + tDone(a.done, myGender) + '</button></div>').join("") : '<div class="banner">Nessun allenamento.</div>') + '</div></div>';
+          const avail = Array.isArray(store.availability) ? store.availability : [];
+          body =
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">' +
+              '<button class="btn btn-teal" onclick="app.toggleAvail()">+ Aggiungi disponibilità settimanale</button>' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                ["all", "pista", "palestra", "gara", "massaggio", "nutrizionista"].map(t => {
+                  const active = state.filter === t;
+                  const meta = TYPE_META[t];
+                  const style = active && meta ? 'background:' + meta.color + ';color:#fff;' : '';
+                  return '<button class="btn ' + (active && !meta ? "btn-copper" : (active ? "" : "btn-light")) + '" style="padding:7px 11px;font-size:12px;' + style + '" onclick="app.setFilter(\'' + t + '\')">' + (t === "all" ? "Tutte" : meta.label) + '</button>';
+                }).join("") +
+              '</div>' +
+            '</div>' +
+            (state.showAvail
+              ? '<div class="card" style="border-left:4px solid #0f766e;">' +
+                  '<div class="row" style="border:0;padding:0;margin-bottom:10px;"><strong>Giorni in cui sei disponibile per allenarti</strong><button class="btn btn-light" style="padding:6px 10px;font-size:12px;" onclick="app.toggleAvail()">Chiudi</button></div>' +
+                  '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+                    WEEK_DAYS.map(wd => '<button class="day-pill ' + (avail.includes(wd.id) ? "active" : "") + '" onclick="app.toggleAvailDay(\'' + wd.id + '\')">' + wd.label + '</button>').join("") +
+                  '</div>' +
+                '</div>'
+              : '') +
+            '<div class="cal-wrap">' +
+              '<div class="card">' +
+                '<div class="row" style="border:0;padding:0;margin-bottom:10px;"><strong>' + fmtMonth(state.month) + '</strong><div><button class="btn btn-light" onclick="app.shiftMonth(-1)">&lt;</button> <button class="btn btn-light" onclick="app.shiftMonth(1)">&gt;</button></div></div>' +
+                '<div class="cal-grid"><div>L</div><div>M</div><div>M</div><div>G</div><div>V</div><div>S</div><div>D</div>' + days + '</div>' +
+              '</div>' +
+              '<div class="card">' +
+                '<div class="row" style="border:0;padding:0;margin-bottom:10px;"><strong>' + fmtDate(state.date) + '</strong><button class="btn btn-gold" onclick="app.toggleForm()">+ Proponi aggiunta</button></div>' +
+                (state.showForm
+                  ? '<form onsubmit="app.addAct(event)" style="margin-bottom:12px;">' +
+                      '<div class="field"><label>Data</label><input name="date" type="date" value="' + state.date + '" required /></div>' +
+                      '<div class="field"><label>Cosa vuoi aggiungere</label><select name="type"><option value="pista">Pista</option><option value="palestra">Palestra</option><option value="gara">Gara</option><option value="massaggio">Massaggio</option><option value="nutrizionista">Nutrizionista</option></select></div>' +
+                      '<div class="field"><label>Titolo</label><input name="title" required placeholder="Es. 6x60m blocchi" /></div>' +
+                      '<div class="field"><label>Note</label><textarea name="notes" rows="2"></textarea></div>' +
+                      '<button class="btn btn-copper" type="submit">Salva</button>' +
+                    '</form>'
+                  : '') +
+                (list.length
+                  ? list.map(a => '<div class="row" style="border-left:4px solid ' + ((TYPE_META[a.type] || {}).color || "#c2410c") + ';"><div>' + typeBadge(a.type) + ' <strong style="margin-left:6px;">' + a.title + '</strong></div><button class="btn btn-light" onclick="app.toggleDone(\'' + a.id + '\')">' + tDone(a.done, myGender) + '</button></div>').join("")
+                  : '<div class="banner">Nessun elemento per questa data.</div>') +
+              '</div>' +
+            '</div>';
         } else if (state.tab === "diario") {
-          body = '<form class="card" onsubmit="app.addDiary(event)"><div class="grid-3"><div class="field"><label>Data</label><input name="date" type="date" value="' + state.date + '" required /></div><div class="field"><label>RPE</label><input name="rpe" type="number" min="1" max="10" value="7" required /></div><div class="field"><label>Sonno</label><input name="sleep" type="number" step="0.5" value="8" required /></div></div><div class="field"><label>Note</label><textarea name="notes" rows="2"></textarea></div><button class="btn btn-copper" type="submit">Salva nota</button></form>' +
-            store.diary.map(d => '<div class="card"><strong>' + d.date + '</strong> - RPE ' + d.rpe + '/10 - Sonno ' + d.sleep + 'h<p style="margin:6px 0 0;color:#475569;">' + (d.notes || "") + '</p></div>').join("");
+          const avgRpe = store.diary.length ? (store.diary.reduce((s, d) => s + Number(d.rpe || 0), 0) / store.diary.length).toFixed(1) : "—";
+          const avgSleep = store.diary.length ? (store.diary.reduce((s, d) => s + Number(d.sleep || 0), 0) / store.diary.length).toFixed(1) : "—";
+          body =
+            '<div class="grid-3" style="margin-bottom:14px;">' +
+              '<div class="stat-card"><div class="stat-val">' + store.diary.length + '</div><div class="stat-lbl">Voci registrate</div></div>' +
+              '<div class="stat-card"><div class="stat-val">' + avgRpe + '</div><div class="stat-lbl">RPE medio</div></div>' +
+              '<div class="stat-card"><div class="stat-val">' + avgSleep + (avgSleep !== "—" ? "h" : "") + '</div><div class="stat-lbl">Sonno medio</div></div>' +
+            '</div>' +
+            '<form class="card" onsubmit="app.addDiary(event)">' +
+              '<div class="grid-4">' +
+                '<div class="field"><label>Data</label><input name="date" type="date" value="' + state.date + '" required /></div>' +
+                '<div class="field"><label>Sforzo (RPE 1-10)</label><input name="rpe" type="number" min="1" max="10" value="7" required /></div>' +
+                '<div class="field"><label>Sonno (ore)</label><input name="sleep" type="number" step="0.5" value="8" required /></div>' +
+                '<div class="field"><label>Idratazione (L)</label><input name="water" type="number" step="0.1" value="2.0" /></div>' +
+              '</div>' +
+              '<div class="grid-2">' +
+                '<div class="field"><label>Energie / Umore</label><select name="mood"><option value="Ottimo">Ottimo</option><option value="Buono" selected>Buono</option><option value="Normale">Normale</option><option value="Stanco">Stanco / Affaticato</option></select></div>' +
+                '<div class="field"><label>Dolori / Fastidi</label><input name="pain" placeholder="Es. nessun dolore, polpaccio sx..." /></div>' +
+              '</div>' +
+              '<div class="field"><label>Note e sensazioni</label><textarea name="notes" rows="2" placeholder="Come ti sei sentito/a in allenamento?"></textarea></div>' +
+              '<button class="btn btn-copper" type="submit">Salva nel diario</button>' +
+            '</form>' +
+            (store.diary.length
+              ? store.diary.map(d =>
+                  '<div class="card">' +
+                    '<div class="row" style="border:0;padding:0;margin-bottom:6px;"><strong>' + d.date + '</strong><div style="display:flex;gap:6px;flex-wrap:wrap;"><span class="chip">RPE ' + d.rpe + '/10</span><span class="chip chip-blue">' + d.sleep + 'h sonno</span>' + (d.mood ? '<span class="chip" style="background:#dcfce7;color:#15803d;">' + d.mood + '</span>' : '') + '</div></div>' +
+                    (d.pain ? '<div style="font-size:13px;color:#b91c1c;margin-bottom:4px;"><strong>Fastidi:</strong> ' + d.pain + '</div>' : '') +
+                    '<p style="margin:4px 0 0;color:#475569;font-size:14px;">' + (d.notes || "") + '</p>' +
+                  '</div>'
+                ).join("")
+              : '<div class="banner">Nessuna nota ancora registrata nel diario.</div>');
         } else if (state.tab === "timer") {
+          const curMin = Math.floor(state.cdSec / 60);
+          const curSec = state.cdSec % 60;
           body = '<div class="tabs"><button class="tab-btn ' + (state.tMode === "sw" ? "active" : "") + '" onclick="app.tMode(\'sw\')">Cronometro</button><button class="tab-btn ' + (state.tMode === "cd" ? "active" : "") + '" onclick="app.tMode(\'cd\')">Timer</button><button class="tab-btn ' + (state.tMode === "cir" ? "active" : "") + '" onclick="app.tMode(\'cir\')">Circuiti</button></div><div class="card"><div id="clock" class="clock">' + clockText() + '</div>' +
-            (state.tMode === "sw" ? '<div style="display:flex;gap:10px;justify-content:center;margin-bottom:12px;"><button class="btn btn-light" onclick="app.swReset()">Azzera</button><button class="btn btn-copper" onclick="app.swToggle()">' + (state.swOn ? "Pausa" : "Avvia") + '</button><button class="btn btn-light" onclick="app.swLap()">Giro</button></div>' + state.laps.map((l, i) => '<div class="row"><span>Giro ' + (state.laps.length - i) + '</span><strong>' + l + '</strong></div>').join("")
-             : state.tMode === "cd" ? '<div style="display:flex;gap:8px;justify-content:center;margin-bottom:12px;">' + [60,180,300,600].map(s => '<button class="btn ' + (state.cdSec === s ? "btn-copper" : "btn-light") + '" onclick="app.cdPreset(' + s + ')">' + (s / 60) + ' min</button>').join("") + '</div><div style="display:flex;gap:10px;justify-content:center;"><button class="btn btn-light" onclick="app.cdStep(-30)">-30s</button><button class="btn btn-copper" onclick="app.cdToggle()">' + (state.cdOn ? "Pausa" : "Avvia") + '</button><button class="btn btn-light" onclick="app.cdStep(30)">+30s</button></div>'
-             : '<div class="grid-3"><div class="field"><label>Lavoro</label><input type="number" value="' + state.cir.work + '" onchange="app.cirSet(\'work\',this.value)" /></div><div class="field"><label>Recupero</label><input type="number" value="' + state.cir.rest + '" onchange="app.cirSet(\'rest\',this.value)" /></div><div class="field"><label>Prep</label><input type="number" value="' + state.cir.prep + '" onchange="app.cirSet(\'prep\',this.value)" /></div></div><div style="display:flex;gap:10px;justify-content:center;align-items:center;"><button class="btn btn-light" onclick="app.cirStep(-1)">-1</button><strong>' + state.cir.rounds + ' serie</strong><button class="btn btn-light" onclick="app.cirStep(1)">+1</button><button class="btn btn-copper" onclick="app.cirToggle()">' + (state.cir.on ? "Pausa" : "Avvia") + '</button></div>') + '</div>';
+            (state.tMode === "sw"
+              ? '<div style="display:flex;gap:10px;justify-content:center;margin-bottom:12px;"><button class="btn btn-light" onclick="app.swReset()">Azzera</button><button class="btn btn-copper" onclick="app.swToggle()">' + (state.swOn ? "Pausa" : "Avvia") + '</button><button class="btn btn-light" onclick="app.swLap()">Giro</button></div>' + state.laps.map((l, i) => '<div class="row"><span>Giro ' + (state.laps.length - i) + '</span><strong>' + l + '</strong></div>').join("")
+              : state.tMode === "cd"
+                ? '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;">' +
+                    [60, 180, 300, 600].map(s => '<button class="btn ' + (state.cdSec === s ? "btn-copper" : "btn-light") + '" onclick="app.cdPreset(' + s + ')">' + (s / 60) + ' min</button>').join("") +
+                  '</div>' +
+                  '<div class="grid-2" style="max-width:300px;margin:0 auto 14px;">' +
+                    '<div class="field" style="margin:0;"><label style="text-align:center;">Minuti</label><input id="cdMin" type="number" min="0" max="180" value="' + curMin + '" oninput="app.cdSetMinSec(this.value, document.getElementById(\'cdSec\').value)" style="text-align:center;font-weight:800;font-size:18px;" /></div>' +
+                    '<div class="field" style="margin:0;"><label style="text-align:center;">Secondi</label><input id="cdSec" type="number" min="0" max="59" value="' + curSec + '" oninput="app.cdSetMinSec(document.getElementById(\'cdMin\').value, this.value)" style="text-align:center;font-weight:800;font-size:18px;" /></div>' +
+                  '</div>' +
+                  '<div style="display:flex;gap:10px;justify-content:center;"><button class="btn btn-copper" onclick="app.cdToggle()">' + (state.cdOn ? "Pausa" : "Avvia") + '</button></div>'
+                : '<div class="grid-3"><div class="field"><label>Lavoro</label><input type="number" value="' + state.cir.work + '" onchange="app.cirSet(\'work\',this.value)" /></div><div class="field"><label>Recupero</label><input type="number" value="' + state.cir.rest + '" onchange="app.cirSet(\'rest\',this.value)" /></div><div class="field"><label>Prep</label><input type="number" value="' + state.cir.prep + '" onchange="app.cirSet(\'prep\',this.value)" /></div></div><div style="display:flex;gap:10px;justify-content:center;align-items:center;"><button class="btn btn-light" onclick="app.cirStep(-1)">-1</button><strong>' + state.cir.rounds + ' serie</strong><button class="btn btn-light" onclick="app.cirStep(1)">+1</button><button class="btn btn-copper" onclick="app.cirToggle()">' + (state.cir.on ? "Pausa" : "Avvia") + '</button></div>') + '</div>';
         } else if (state.tab === "profilo") {
-          body = '<form class="card" onsubmit="app.saveProfile(event)">' +
-            '<div class="grid-2">' +
-              '<div class="field"><label>Nome completo</label><input name="full_name" value="' + (store.profile.full_name || "") + '" /></div>' +
-              '<div class="field"><label>Sesso</label><select name="gender"><option value="M" ' + (myGender === "M" ? "selected" : "") + '>Maschio</option><option value="F" ' + (myGender === "F" ? "selected" : "") + '>Femmina</option></select></div>' +
+          const initials = (store.profile.full_name || store.profile.email || "AA").trim().split(/\s+/).map(s => s[0]).join("").slice(0, 2).toUpperCase();
+          body =
+            '<div class="card" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">' +
+              '<div class="avatar-lg">' + initials + '</div>' +
+              '<div style="flex:1;">' +
+                '<h2 style="margin:0 0 4px;">' + (store.profile.full_name || "Atleta Andromeda") + '</h2>' +
+                '<div style="color:#64748b;font-size:13px;margin-bottom:8px;">' + (store.profile.email || "") + '</div>' +
+                '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                  '<span class="chip">' + tRole(store.profile.requested_role, myGender) + '</span>' +
+                  '<span class="chip chip-blue">' + (myGender === "F" ? "Femmina" : "Maschio") + '</span>' +
+                  (store.profile.coach_tag ? '<span class="chip" style="background:#dcfce7;color:#15803d;">' + store.profile.coach_tag + '</span>' : '') +
+                '</div>' +
+              '</div>' +
             '</div>' +
-            '<div class="grid-2">' +
-              '<div class="field"><label>Specialita</label><input name="specialties" value="' + (store.profile.specialties || "") + '" /></div>' +
-              '<div class="field"><label>Peso (kg)</label><input name="body_weight" value="' + (store.profile.body_weight || "") + '" /></div>' +
-            '</div>' +
-            '<button class="btn btn-copper" type="submit">Salva profilo</button>' +
-          '</form>';
+            '<form class="card" onsubmit="app.saveProfile(event)">' +
+              '<h3 class="sec-title">Dati anagrafici e sportivi</h3>' +
+              '<div class="grid-2">' +
+                '<div class="field"><label>Nome completo</label><input name="full_name" value="' + (store.profile.full_name || "") + '" /></div>' +
+                '<div class="field"><label>Sesso</label><select name="gender"><option value="M" ' + (myGender === "M" ? "selected" : "") + '>Maschio</option><option value="F" ' + (myGender === "F" ? "selected" : "") + '>Femmina</option></select></div>' +
+              '</div>' +
+              '<div class="grid-2">' +
+                '<div class="field"><label>Data di nascita</label><input name="birth_date" type="date" value="' + (store.profile.birth_date || "") + '" /></div>' +
+                '<div class="field"><label>Tessera FIDAL / Codice</label><input name="club_id" value="' + (store.profile.club_id || "") + '" placeholder="Es. SO123456" /></div>' +
+              '</div>' +
+              '<div class="grid-2">' +
+                '<div class="field"><label>Specialità</label><input name="specialties" value="' + (store.profile.specialties || "") + '" placeholder="Es. 100m, 200m, lungo" /></div>' +
+                '<div class="field"><label>Primati personali (PB)</label><input name="pb" value="' + (store.profile.pb || "") + '" placeholder="Es. 100m: 11.12" /></div>' +
+              '</div>' +
+              '<div class="grid-3">' +
+                '<div class="field"><label>Altezza (cm)</label><input name="height" value="' + (store.profile.height || "") + '" placeholder="Es. 178" /></div>' +
+                '<div class="field"><label>Peso (kg)</label><input name="body_weight" value="' + (store.profile.body_weight || "") + '" placeholder="Es. 68" /></div>' +
+                '<div class="field"><label>Contatto emergenza</label><input name="emergency_contact" value="' + (store.profile.emergency_contact || "") + '" placeholder="Nome e telefono" /></div>' +
+              '</div>' +
+              '<button class="btn btn-copper" type="submit">Salva profilo</button>' +
+            '</form>';
         }
 
         let switcher = "";
@@ -688,7 +882,13 @@
           '</aside><main class="main">' +
             (state.error ? '<div class="alert err">' + state.error + '</div>' : '') +
             (state.msg ? '<div class="alert ok">' + state.msg + '</div>' : '') +
-            '<div class="hero"><div><h1 style="margin:0;font-size:26px;">' + (nav.find(x => x.id === state.tab) || nav[0]).label + '</h1><div style="font-size:13px;color:#64748b;">' + fmtDate(state.date) + '</div></div><div><button class="btn btn-light" onclick="app.shiftDay(-1)">&lt;</button> <button class="btn btn-light" onclick="app.shiftDay(1)">&gt;</button></div></div>' +
+            '<div class="hero"><div><h1 style="margin:0;font-size:26px;">' + (nav.find(x => x.id === state.tab) || nav[0]).label + '</h1><div style="font-size:13px;color:#64748b;">' + fmtDate(state.date) + '</div></div>' +
+              '<div style="display:flex;gap:6px;align-items:center;">' +
+                '<button class="btn btn-light" onclick="app.shiftDay(-1)">&lt;</button>' +
+                '<button class="btn btn-gold" onclick="app.goToday()">Oggi</button>' +
+                '<button class="btn btn-light" onclick="app.shiftDay(1)">&gt;</button>' +
+              '</div>' +
+            '</div>' +
             body +
           '</main></div>';
       }
