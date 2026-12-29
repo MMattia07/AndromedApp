@@ -16,7 +16,7 @@
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
     .shell { display: flex; min-height: 100vh; }
     .rail {
-      width: 255px; flex-shrink: 0; background: linear-gradient(180deg, var(--rail), var(--rail-2));
+      width: 260px; flex-shrink: 0; background: linear-gradient(180deg, var(--rail), var(--rail-2));
       color: #fff; padding: 20px 16px; display: flex; flex-direction: column; gap: 14px;
       border-right: 3px solid var(--gold); position: sticky; top: 0; height: 100vh;
     }
@@ -73,6 +73,7 @@
     .check-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
     .check-row label { display: inline-flex; align-items: center; gap: 6px; text-transform: none; font-size: 13px; color: var(--ink); cursor: pointer; }
     .check-row input[type="checkbox"] { width: auto; }
+    .sec-title { margin: 0 0 12px; font-size: 17px; font-weight: 800; }
     @media (max-width: 880px) {
       .shell { flex-direction: column; }
       .rail { width: 100%; height: auto; position: static; border-right: 0; border-bottom: 3px solid var(--gold); }
@@ -90,7 +91,7 @@
     (function () {
       const SUPABASE_URL = "https://eokdcoroeodimlnaullt.supabase.co";
       const SUPABASE_ANON_KEY = "sb_publishable_OtG0JVD-ipE4iYJ73VW1sg_rQcKLC9r";
-      const KEY = "andromedapp_working_v1";
+      const KEY = "andromedapp_working_v2";
 
       const FEATURES = [
         { id: "oggi", label: "Oggi" },
@@ -103,13 +104,14 @@
         athlete: ["oggi", "calendario", "diario", "timer", "profilo"],
         coach: ["oggi", "calendario", "timer", "profilo"],
         both: ["oggi", "calendario", "diario", "timer", "profilo"],
-        admin: ["richieste", "gruppi", "oggi", "calendario", "diario", "timer", "profilo"]
+        admin: ["admin", "oggi", "calendario", "diario", "timer", "profilo"]
       };
 
       let store = {
         profile: {
           id: "", email: "", full_name: "", role: "athlete",
           requested_role: "athlete", approval_status: "pending",
+          gender: "M",
           enabled_features: DEFAULTS.athlete.slice(),
           specialties: "100m, 200m", body_weight: ""
         },
@@ -145,11 +147,33 @@
         return sbClient;
       }
 
+      // Helper genere ('M' | 'F')
+      function normGender(g) { return g === "F" ? "F" : "M"; }
+      function tRole(role, g) {
+        const f = normGender(g) === "F";
+        if (role === "admin") return "Admin";
+        if (role === "coach") return f ? "Allenatrice" : "Allenatore";
+        if (role === "both") return f ? "Entrambe" : "Entrambi";
+        return "Atleta";
+      }
+      function tStatus(status, g) {
+        const f = normGender(g) === "F";
+        if (status === "approved") return f ? "Approvata" : "Approvato";
+        if (status === "rejected") return f ? "Rifiutata" : "Rifiutato";
+        return "In attesa";
+      }
+      function tWelcome(g) { return normGender(g) === "F" ? "Benvenuta" : "Benvenuto"; }
+      function tDone(done, g) {
+        const f = normGender(g) === "F";
+        return done ? (f ? "Completata" : "Completato") : "Completa";
+      }
+
       function isAdmin() { return store.profile.role === "admin"; }
       function viewRole() { return isAdmin() ? (store.previewRole || "admin") : (store.profile.requested_role || "athlete"); }
       function navItems() {
-        if (isAdmin() && viewRole() === "admin") {
-          return [{ id: "richieste", label: "Richieste" }, { id: "gruppi", label: "Gruppi" }].concat(FEATURES);
+        if (isAdmin()) {
+          if (viewRole() === "admin") return [{ id: "admin", label: "Admin" }].concat(FEATURES);
+          return [{ id: "admin", label: "Admin" }].concat(FEATURES);
         }
         const f = Array.isArray(store.profile.enabled_features) && store.profile.enabled_features.length
           ? store.profile.enabled_features : DEFAULTS.athlete;
@@ -210,6 +234,7 @@
             email: p.data.email || email,
             role: p.data.role || "athlete",
             requested_role: p.data.requested_role || "athlete",
+            gender: normGender(p.data.gender || (state.user.user_metadata && state.user.user_metadata.gender)),
             approval_status: p.data.approval_status || (p.data.role === "admin" ? "approved" : "pending"),
             enabled_features: Array.isArray(p.data.enabled_features) && p.data.enabled_features.length
               ? p.data.enabled_features : DEFAULTS.athlete
@@ -255,16 +280,32 @@
             state.user = res.data.user;
             state.authed = true;
             await syncDb();
-            state.tab = isAdmin() ? "richieste" : "oggi";
+            state.tab = isAdmin() ? "admin" : "oggi";
             render();
           } else {
             const fn = String(fd.get("first_name") || "").trim();
             const ln = String(fd.get("last_name") || "").trim();
             const reqRole = String(fd.get("requested_role") || "athlete");
+            const gender = normGender(String(fd.get("gender") || "M"));
             const full = (fn + " " + ln).trim();
-            const res = await c.auth.signUp({ email, password, options: { data: { full_name: full, requested_role: reqRole } } });
+            const res = await c.auth.signUp({
+              email, password,
+              options: { data: { full_name: full, requested_role: reqRole, gender: gender } }
+            });
             state.busy = false;
             if (res.error) { state.error = res.error.message; return render(); }
+            if (res.data.user && res.data.user.id) {
+              await c.from("profiles").upsert({
+                id: res.data.user.id,
+                email: email,
+                full_name: full,
+                role: "athlete",
+                requested_role: reqRole,
+                gender: gender,
+                approval_status: "pending",
+                enabled_features: (DEFAULTS[reqRole] || DEFAULTS.athlete).slice()
+              }, { onConflict: "id" });
+            }
             state.msg = "Registrazione inviata. Controlla l'email e attendi l'approvazione.";
             state.mode = "login";
             render();
@@ -276,7 +317,12 @@
           state.authed = false; state.user = null; state.error = ""; render();
         },
         setTab: (t) => { state.tab = t; render(); },
-        setPreview: (r) => { store.previewRole = r; save(); render(); },
+        setPreview: (r) => {
+          store.previewRole = r;
+          save();
+          if (r !== "admin" && state.tab === "admin") state.tab = "oggi";
+          render();
+        },
         shiftDay: (n) => {
           const d = new Date(state.date + "T00:00:00"); d.setDate(d.getDate() + n);
           state.date = d.toISOString().slice(0, 10); state.month = state.date.slice(0, 7); render();
@@ -328,23 +374,31 @@
         saveProfile: async (e) => {
           e.preventDefault(); const f = e.target;
           store.profile.full_name = f.full_name.value.trim();
+          store.profile.gender = normGender(f.gender.value);
           store.profile.specialties = f.specialties.value.trim();
           store.profile.body_weight = f.body_weight.value.trim();
           save();
           const c = sb();
-          if (c && state.user) { try { await c.from("profiles").update({ full_name: store.profile.full_name }).eq("id", state.user.id); } catch (e) {} }
+          if (c && state.user) {
+            try {
+              await c.from("profiles").update({
+                full_name: store.profile.full_name,
+                gender: store.profile.gender
+              }).eq("id", state.user.id);
+            } catch (e) {}
+          }
           state.msg = "Profilo salvato."; render();
         },
         setStatus: async (id, st) => {
           const u = store.users.find(x => x.id === id); if (!u) return; u.approval_status = st; save();
           const c = sb(); if (c) { const r = await c.from("profiles").update({ approval_status: st }).eq("id", id); if (r.error) state.error = r.error.message; }
-          render();
+          state.msg = "Stato aggiornato: " + tStatus(st, u.gender) + "."; render();
         },
         setRole: async (id, reqRole) => {
           const u = store.users.find(x => x.id === id); if (!u) return;
           u.requested_role = reqRole; u.enabled_features = (DEFAULTS[reqRole] || DEFAULTS.athlete).slice(); save();
           const c = sb(); if (c) { const r = await c.from("profiles").update({ requested_role: reqRole, enabled_features: u.enabled_features }).eq("id", id); if (r.error) state.error = r.error.message; }
-          render();
+          state.msg = "Ruolo aggiornato: " + tRole(reqRole, u.gender) + "."; render();
         },
         toggleFeat: async (id, feat) => {
           const u = store.users.find(x => x.id === id); if (!u) return;
@@ -357,10 +411,11 @@
         createGroup: async (e) => {
           e.preventDefault(); const f = e.target;
           const name = f.name.value.trim(), category = f.category.value.trim();
+          if (!name) return;
           const c = sb();
           if (c) {
             const r = await c.from("training_groups").insert({ name, category }).select().single();
-            if (!r.error && r.data) { store.groups.unshift(r.data); f.reset(); save(); return render(); }
+            if (!r.error && r.data) { store.groups.unshift(r.data); f.reset(); save(); state.msg = "Gruppo creato."; return render(); }
           }
           store.groups.unshift({ id: String(Date.now()), name, category }); f.reset(); save(); render();
         },
@@ -391,8 +446,16 @@
               (state.error ? '<div class="alert err">' + state.error + '</div>' : '') +
               (state.msg ? '<div class="alert ok">' + state.msg + '</div>' : '') +
               '<form onsubmit="app.auth(event)">' +
-                (su ? '<div class="grid-2"><div class="field"><label>Nome</label><input name="first_name" required /></div><div class="field"><label>Cognome</label><input name="last_name" required /></div></div>' +
-                      '<div class="field"><label>Ruolo richiesto</label><select name="requested_role"><option value="athlete">Atleta</option><option value="coach">Allenatore</option><option value="both">Entrambi</option></select></div>' : '') +
+                (su
+                  ? '<div class="grid-2">' +
+                      '<div class="field"><label>Nome</label><input name="first_name" required /></div>' +
+                      '<div class="field"><label>Cognome</label><input name="last_name" required /></div>' +
+                    '</div>' +
+                    '<div class="grid-2">' +
+                      '<div class="field"><label>Sesso</label><select name="gender" required><option value="M">Maschio</option><option value="F">Femmina</option></select></div>' +
+                      '<div class="field"><label>Ruolo richiesto</label><select name="requested_role"><option value="athlete">Atleta</option><option value="coach">Allenatore / Allenatrice</option><option value="both">Entrambi / Entrambe</option></select></div>' +
+                    '</div>'
+                  : '') +
                 '<div class="field"><label>Email</label><input name="email" type="email" autocomplete="email" required /></div>' +
                 '<div class="field"><label>Password</label><input name="password" type="password" autocomplete="current-password" required /></div>' +
                 '<button class="btn btn-gold" style="width:100%;" type="submit" ' + (state.busy ? "disabled" : "") + '>' + (state.busy ? "Attendere..." : (su ? "Invia richiesta" : "Accedi")) + '</button>' +
@@ -402,11 +465,12 @@
           return;
         }
 
+        const myGender = normGender(store.profile.gender);
         if (!isAdmin() && !state.rlsBlocked && store.profile.approval_status !== "approved") {
           app.innerHTML =
             '<div class="auth-wrap"><div class="auth-card">' +
               '<strong>Account in attesa</strong>' +
-              '<div class="banner" style="margin:12px 0;">Ruolo: ' + (store.profile.requested_role || "athlete") + ' · Stato: ' + store.profile.approval_status + '</div>' +
+              '<div class="banner" style="margin:12px 0;">Ruolo: ' + tRole(store.profile.requested_role, myGender) + ' · Stato: ' + tStatus(store.profile.approval_status, myGender) + '</div>' +
               '<button class="btn btn-light" style="width:100%;" onclick="app.logout()">Esci</button>' +
             '</div></div>';
           return;
@@ -417,20 +481,53 @@
         const dayActs = store.activities.filter(x => x.date === state.date);
         let body = "";
 
-        if (state.tab === "richieste" && isAdmin()) {
-          body = store.users.length ? store.users.map(u => {
+        if (state.tab === "admin" && isAdmin()) {
+          const usersHtml = store.users.length ? store.users.map(u => {
+            const ug = normGender(u.gender);
             const feats = Array.isArray(u.enabled_features) ? u.enabled_features : [];
-            const ug = store.members.filter(m => String(m.user_id) === String(u.id)).map(m => String(m.group_id));
-            return '<div class="card"><div class="row" style="border:0;padding:0;margin-bottom:10px;"><div><strong>' + (u.full_name || u.email) + '</strong> <span class="chip">' + (u.approval_status || "pending") + '</span><div style="font-size:12px;color:#64748b;">' + u.email + '</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><select onchange="app.setRole(\'' + u.id + '\',this.value)" style="width:auto;"><option value="athlete" ' + (u.requested_role==="athlete"?"selected":"") + '>Atleta</option><option value="coach" ' + (u.requested_role==="coach"?"selected":"") + '>Allenatore</option><option value="both" ' + (u.requested_role==="both"?"selected":"") + '>Entrambi</option></select><button class="btn btn-ok" onclick="app.setStatus(\'' + u.id + '\',\'approved\')">Approva</button><button class="btn btn-err" onclick="app.setStatus(\'' + u.id + '\',\'rejected\')">Rifiuta</button></div></div>' +
-              '<div class="check-row" style="margin-bottom:10px;">' + FEATURES.map(f => '<label><input type="checkbox" ' + (feats.includes(f.id) ? "checked" : "") + ' onchange="app.toggleFeat(\'' + u.id + '\',\'' + f.id + '\')" /> ' + f.label + '</label>').join("") + '</div>' +
-              (store.groups.length ? '<div class="check-row"><strong style="font-size:12px;">Gruppi:</strong>' + store.groups.map(g => '<label><input type="checkbox" ' + (ug.includes(String(g.id)) ? "checked" : "") + ' onchange="app.toggleMember(\'' + g.id + '\',\'' + u.id + '\',\'' + (u.requested_role || "athlete") + '\')" /> ' + g.name + '</label>').join("") + '</div>' : '') + '</div>';
+            const userGroups = store.members.filter(m => String(m.user_id) === String(u.id)).map(m => String(m.group_id));
+            return '<div class="card">' +
+              '<div class="row" style="border:0;padding:0;margin-bottom:10px;">' +
+                '<div><strong>' + (u.full_name || u.email) + '</strong> <span class="chip">' + tStatus(u.approval_status || "pending", ug) + '</span> <span class="chip" style="background:#e2e8f0;color:#0f172a;">' + (ug === "F" ? "Femmina" : "Maschio") + '</span><div style="font-size:12px;color:#64748b;">' + u.email + '</div></div>' +
+                '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+                  '<select onchange="app.setRole(\'' + u.id + '\',this.value)" style="width:auto;">' +
+                    '<option value="athlete" ' + (u.requested_role === "athlete" ? "selected" : "") + '>' + tRole("athlete", ug) + '</option>' +
+                    '<option value="coach" ' + (u.requested_role === "coach" ? "selected" : "") + '>' + tRole("coach", ug) + '</option>' +
+                    '<option value="both" ' + (u.requested_role === "both" ? "selected" : "") + '>' + tRole("both", ug) + '</option>' +
+                  '</select>' +
+                  '<button class="btn btn-ok" onclick="app.setStatus(\'' + u.id + '\',\'approved\')">Approva</button>' +
+                  '<button class="btn btn-err" onclick="app.setStatus(\'' + u.id + '\',\'rejected\')">Rifiuta</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="check-row" style="margin-bottom:10px;"><strong style="font-size:12px;">Funzioni:</strong>' +
+                FEATURES.map(f => '<label><input type="checkbox" ' + (feats.includes(f.id) ? "checked" : "") + ' onchange="app.toggleFeat(\'' + u.id + '\',\'' + f.id + '\')" /> ' + f.label + '</label>').join("") +
+              '</div>' +
+              (store.groups.length
+                ? '<div class="check-row"><strong style="font-size:12px;">Gruppi:</strong>' +
+                    store.groups.map(g => '<label><input type="checkbox" ' + (userGroups.includes(String(g.id)) ? "checked" : "") + ' onchange="app.toggleMember(\'' + g.id + '\',\'' + u.id + '\',\'' + (u.requested_role || "athlete") + '\')" /> ' + g.name + '</label>').join("") +
+                  '</div>'
+                : '') +
+            '</div>';
           }).join("") : '<div class="banner">Nessun utente trovato.</div>';
-        } else if (state.tab === "gruppi" && isAdmin()) {
-          body = '<form class="card" onsubmit="app.createGroup(event)"><div class="grid-2"><div class="field"><label>Nome gruppo</label><input name="name" required /></div><div class="field"><label>Categoria</label><input name="category" /></div></div><button class="btn btn-gold" type="submit">+ Crea gruppo</button></form>' +
-            store.groups.map(g => '<div class="card"><strong>' + g.name + '</strong> <span class="chip">' + (g.category || "Gruppo") + '</span><div style="font-size:13px;color:#64748b;margin-top:6px;">Membri: ' + store.members.filter(m => String(m.group_id) === String(g.id)).length + '</div></div>').join("");
+
+          const groupsHtml =
+            '<form class="card" onsubmit="app.createGroup(event)">' +
+              '<h2 class="sec-title">Crea nuovo gruppo</h2>' +
+              '<div class="grid-2">' +
+                '<div class="field"><label>Nome gruppo</label><input name="name" required placeholder="Es. Velocita Assoluti" /></div>' +
+                '<div class="field"><label>Categoria / Note</label><input name="category" placeholder="Es. 100/200m" /></div>' +
+              '</div>' +
+              '<button class="btn btn-gold" type="submit">+ Crea gruppo</button>' +
+            '</form>' +
+            (store.groups.length
+              ? store.groups.map(g => '<div class="card"><strong>' + g.name + '</strong> <span class="chip">' + (g.category || "Gruppo") + '</span><div style="font-size:13px;color:#64748b;margin-top:6px;">Membri assegnati: ' + store.members.filter(m => String(m.group_id) === String(g.id)).length + '</div></div>').join("")
+              : '<div class="banner">Nessun gruppo creato.</div>');
+
+          body = '<h2 class="sec-title">Gestione utenti, ruoli e funzioni</h2>' + usersHtml +
+                 '<h2 class="sec-title" style="margin-top:22px;">Gruppi di allenamento</h2>' + groupsHtml;
         } else if (state.tab === "oggi") {
-          body = dayActs.length ? dayActs.map(a => '<div class="row"><div><span class="chip">' + a.type + '</span> <strong style="margin-left:8px;">' + a.title + '</strong></div><button class="btn btn-light" onclick="app.toggleDone(\'' + a.id + '\')">' + (a.done ? "Completata" : "Completa") + '</button></div>').join("")
-            : '<div class="banner"><h2 style="margin:0 0 6px;">Nessun allenamento</h2><button class="btn btn-copper" onclick="app.setTab(\'calendario\');app.toggleForm()">+ Aggiungi allenamento</button></div>';
+          body = dayActs.length ? dayActs.map(a => '<div class="row"><div><span class="chip">' + a.type + '</span> <strong style="margin-left:8px;">' + a.title + '</strong></div><button class="btn btn-light" onclick="app.toggleDone(\'' + a.id + '\')">' + tDone(a.done, myGender) + '</button></div>').join("")
+            : '<div class="banner"><h2 style="margin:0 0 6px;">' + tWelcome(myGender) + ' — nessun allenamento</h2><button class="btn btn-copper" onclick="app.setTab(\'calendario\');app.toggleForm()">+ Aggiungi allenamento</button></div>';
         } else if (state.tab === "calendario") {
           const p = state.month.split("-"), y = Number(p[0]), m = Number(p[1]);
           const off = (new Date(y, m - 1, 1).getDay() + 6) % 7;
@@ -444,7 +541,7 @@
           const list = state.filter === "all" ? dayActs : dayActs.filter(x => x.type === state.filter);
           body = '<div class="cal-wrap"><div class="card"><div class="row" style="border:0;padding:0;margin-bottom:10px;"><strong>' + fmtMonth(state.month) + '</strong><div><button class="btn btn-light" onclick="app.shiftMonth(-1)">&lt;</button> <button class="btn btn-light" onclick="app.shiftMonth(1)">&gt;</button></div></div><div class="cal-grid"><div>L</div><div>M</div><div>M</div><div>G</div><div>V</div><div>S</div><div>D</div>' + days + '</div></div><div class="card"><div class="row" style="border:0;padding:0;margin-bottom:10px;"><strong>' + fmtDate(state.date) + '</strong><button class="btn btn-gold" onclick="app.toggleForm()">+ Aggiungi</button></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">' + ["all","pista","palestra","gara","massaggio","nutrizionista"].map(t => '<button class="btn ' + (state.filter === t ? "btn-copper" : "btn-light") + '" style="padding:6px 10px;font-size:12px;" onclick="app.setFilter(\'' + t + '\')">' + (t === "all" ? "Tutte" : t) + '</button>').join("") + '</div>' +
             (state.showForm ? '<form onsubmit="app.addAct(event)" style="margin-bottom:12px;"><div class="field"><label>Data</label><input name="date" type="date" value="' + state.date + '" required /></div><div class="field"><label>Tipo</label><select name="type"><option value="pista">Pista</option><option value="palestra">Palestra</option><option value="gara">Gara</option><option value="massaggio">Massaggio</option><option value="nutrizionista">Nutrizionista</option></select></div><div class="field"><label>Titolo</label><input name="title" required /></div><div class="field"><label>Note</label><textarea name="notes" rows="2"></textarea></div><button class="btn btn-copper" type="submit">Salva</button></form>' : '') +
-            (list.length ? list.map(a => '<div class="row"><div><span class="chip">' + a.type + '</span> <strong style="margin-left:6px;">' + a.title + '</strong></div><button class="btn btn-light" onclick="app.toggleDone(\'' + a.id + '\')">' + (a.done ? "OK" : "Fatto") + '</button></div>').join("") : '<div class="banner">Nessun allenamento.</div>') + '</div></div>';
+            (list.length ? list.map(a => '<div class="row"><div><span class="chip">' + a.type + '</span> <strong style="margin-left:6px;">' + a.title + '</strong></div><button class="btn btn-light" onclick="app.toggleDone(\'' + a.id + '\')">' + tDone(a.done, myGender) + '</button></div>').join("") : '<div class="banner">Nessun allenamento.</div>') + '</div></div>';
         } else if (state.tab === "diario") {
           body = '<form class="card" onsubmit="app.addDiary(event)"><div class="grid-3"><div class="field"><label>Data</label><input name="date" type="date" value="' + state.date + '" required /></div><div class="field"><label>RPE</label><input name="rpe" type="number" min="1" max="10" value="7" required /></div><div class="field"><label>Sonno</label><input name="sleep" type="number" step="0.5" value="8" required /></div></div><div class="field"><label>Note</label><textarea name="notes" rows="2"></textarea></div><button class="btn btn-copper" type="submit">Salva nota</button></form>' +
             store.diary.map(d => '<div class="card"><strong>' + d.date + '</strong> - RPE ' + d.rpe + '/10 - Sonno ' + d.sleep + 'h<p style="margin:6px 0 0;color:#475569;">' + (d.notes || "") + '</p></div>').join("");
@@ -454,12 +551,27 @@
              : state.tMode === "cd" ? '<div style="display:flex;gap:8px;justify-content:center;margin-bottom:12px;">' + [60,180,300,600].map(s => '<button class="btn ' + (state.cdSec === s ? "btn-copper" : "btn-light") + '" onclick="app.cdPreset(' + s + ')">' + (s / 60) + ' min</button>').join("") + '</div><div style="display:flex;gap:10px;justify-content:center;"><button class="btn btn-light" onclick="app.cdStep(-30)">-30s</button><button class="btn btn-copper" onclick="app.cdToggle()">' + (state.cdOn ? "Pausa" : "Avvia") + '</button><button class="btn btn-light" onclick="app.cdStep(30)">+30s</button></div>'
              : '<div class="grid-3"><div class="field"><label>Lavoro</label><input type="number" value="' + state.cir.work + '" onchange="app.cirSet(\'work\',this.value)" /></div><div class="field"><label>Recupero</label><input type="number" value="' + state.cir.rest + '" onchange="app.cirSet(\'rest\',this.value)" /></div><div class="field"><label>Prep</label><input type="number" value="' + state.cir.prep + '" onchange="app.cirSet(\'prep\',this.value)" /></div></div><div style="display:flex;gap:10px;justify-content:center;align-items:center;"><button class="btn btn-light" onclick="app.cirStep(-1)">-1</button><strong>' + state.cir.rounds + ' serie</strong><button class="btn btn-light" onclick="app.cirStep(1)">+1</button><button class="btn btn-copper" onclick="app.cirToggle()">' + (state.cir.on ? "Pausa" : "Avvia") + '</button></div>') + '</div>';
         } else if (state.tab === "profilo") {
-          body = '<form class="card" onsubmit="app.saveProfile(event)"><div class="grid-2"><div class="field"><label>Nome completo</label><input name="full_name" value="' + (store.profile.full_name || "") + '" /></div><div class="field"><label>Specialita</label><input name="specialties" value="' + (store.profile.specialties || "") + '" /></div></div><div class="field"><label>Peso (kg)</label><input name="body_weight" value="' + (store.profile.body_weight || "") + '" /></div><button class="btn btn-copper" type="submit">Salva profilo</button></form>';
+          body = '<form class="card" onsubmit="app.saveProfile(event)">' +
+            '<div class="grid-2">' +
+              '<div class="field"><label>Nome completo</label><input name="full_name" value="' + (store.profile.full_name || "") + '" /></div>' +
+              '<div class="field"><label>Sesso</label><select name="gender"><option value="M" ' + (myGender === "M" ? "selected" : "") + '>Maschio</option><option value="F" ' + (myGender === "F" ? "selected" : "") + '>Femmina</option></select></div>' +
+            '</div>' +
+            '<div class="grid-2">' +
+              '<div class="field"><label>Specialita</label><input name="specialties" value="' + (store.profile.specialties || "") + '" /></div>' +
+              '<div class="field"><label>Peso (kg)</label><input name="body_weight" value="' + (store.profile.body_weight || "") + '" /></div>' +
+            '</div>' +
+            '<button class="btn btn-copper" type="submit">Salva profilo</button>' +
+          '</form>';
         }
 
         const switcher = isAdmin()
-          ? '<div class="field" style="margin:0;"><label style="color:#94a3b8;">Vista ruolo</label><select onchange="app.setPreview(this.value)" style="background:#161d29;color:#fff;border-color:#334155;"><option value="admin" ' + (viewRole() === "admin" ? "selected" : "") + '>Admin</option><option value="athlete" ' + (viewRole() === "athlete" ? "selected" : "") + '>Atleta</option><option value="coach" ' + (viewRole() === "coach" ? "selected" : "") + '>Allenatore</option><option value="both" ' + (viewRole() === "both" ? "selected" : "") + '>Entrambi</option></select></div>'
-          : '<div class="chip">' + (store.profile.requested_role || "athlete") + '</div>';
+          ? '<div class="field" style="margin:0;"><label style="color:#94a3b8;">Vista ruolo</label><select onchange="app.setPreview(this.value)" style="background:#161d29;color:#fff;border-color:#334155;">' +
+              '<option value="admin" ' + (viewRole() === "admin" ? "selected" : "") + '>Admin</option>' +
+              '<option value="athlete" ' + (viewRole() === "athlete" ? "selected" : "") + '>' + tRole("athlete", myGender) + '</option>' +
+              '<option value="coach" ' + (viewRole() === "coach" ? "selected" : "") + '>' + tRole("coach", myGender) + '</option>' +
+              '<option value="both" ' + (viewRole() === "both" ? "selected" : "") + '>' + tRole("both", myGender) + '</option>' +
+            '</select></div>'
+          : '<div class="chip">' + tRole(store.profile.requested_role, myGender) + '</div>';
 
         app.innerHTML =
           '<div class="shell"><aside class="rail">' +
@@ -484,7 +596,7 @@
             state.user = res.data.session.user;
             state.authed = true;
             await syncDb();
-            state.tab = isAdmin() ? "richieste" : "oggi";
+            state.tab = isAdmin() ? "admin" : "oggi";
             render();
           }
         }).catch(function () {});
