@@ -92,13 +92,26 @@
       width: 64px; height: 64px; border-radius: 18px; background: var(--rail); color: var(--gold);
       display: grid; place-items: center; font-weight: 900; font-size: 22px; flex-shrink: 0;
     }
-    .week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+    .week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: start; }
+    .week-col {
+      border: 1px solid var(--line); border-radius: 12px; background: #f8fafc; padding: 8px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .week-col.active-col { border-color: #0f766e; background: #f0fdfa; }
     .day-pill {
-      padding: 10px 6px; border-radius: 12px; border: 1px solid var(--line); background: #fff;
+      width: 100%; padding: 8px 6px; border-radius: 10px; border: 1px solid var(--line); background: #fff;
       font-weight: 800; font-size: 12px; cursor: pointer; display: flex; flex-direction: column;
       align-items: center; gap: 2px;
     }
     .day-pill.active { background: #0f766e; color: #fff; border-color: #0f766e; }
+    .slot-check {
+      display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700;
+      text-transform: none; color: var(--ink); cursor: pointer; padding: 2px 0;
+    }
+    .slot-check input[type="checkbox"] { width: auto; margin: 0; }
+    @media (max-width: 1040px) {
+      .week-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
     @media (max-width: 880px) {
       .shell { flex-direction: column; }
       .rail { width: 100%; height: auto; position: static; border-right: 0; border-bottom: 3px solid var(--gold); }
@@ -106,7 +119,7 @@
       .nav-btn { width: auto; white-space: nowrap; }
       .main { padding: 16px; }
       .cal-wrap, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
-      .week-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .week-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
 </head>
@@ -117,7 +130,7 @@
     (function () {
       const SUPABASE_URL = "https://eokdcoroeodimlnaullt.supabase.co";
       const SUPABASE_ANON_KEY = "sb_publishable_OtG0JVD-ipE4iYJ73VW1sg_rQcKLC9r";
-      const KEY = "andromedapp_working_v7";
+      const KEY = "andromedapp_working_v8";
 
       const COACH_TAGS = [
         "Velocità", "Mezzofondo", "Ostacoli", "Salti", "Lanci", "Forza / Palestra", "Settore Giovanile"
@@ -129,6 +142,11 @@
         massaggio: { label: "Massaggio", color: "#0d9488", bg: "#ccfbf1" },
         nutrizionista: { label: "Nutrizionista", color: "#16a34a", bg: "#dcfce7" }
       };
+      const AVAIL_TYPES = [
+        { id: "pista", label: "Pista" },
+        { id: "palestra", label: "Palestra / Tabelle" },
+        { id: "gara", label: "Gara" }
+      ];
       const DAY_SHORT = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
       const FEATURES = [
         { id: "oggi", label: "Oggi" },
@@ -144,7 +162,6 @@
         admin: ["richieste", "iscritti", "gruppi"]
       };
 
-      // Helper date LOCALI (evita lo slittamento di 1-2 giorni causato da toISOString/UTC)
       function toLocalIso(d) {
         const y = d.getFullYear();
         const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -157,7 +174,7 @@
       }
       function getWeekDates(iso) {
         const d = parseLocalIso(iso);
-        const offset = (d.getDay() + 6) % 7; // 0 = Lun
+        const offset = (d.getDay() + 6) % 7;
         const mon = new Date(d);
         mon.setDate(d.getDate() - offset);
         const out = [];
@@ -178,7 +195,8 @@
           specialties: "100m, 200m", body_weight: "",
           height: "", birth_date: "", club_id: "", pb: "", emergency_contact: ""
         },
-        availability: [], // array di date 'YYYY-MM-DD'
+        availability: [],
+        availabilitySlots: {},
         previewRole: "admin",
         users: [], groups: [], members: [],
         activities: [], diary: []
@@ -186,7 +204,10 @@
       try {
         const raw = JSON.parse(localStorage.getItem(KEY) || "null");
         if (raw && typeof raw === "object") {
-          store = Object.assign(store, raw, { profile: Object.assign(store.profile, raw.profile || {}) });
+          store = Object.assign(store, raw, {
+            profile: Object.assign(store.profile, raw.profile || {}),
+            availabilitySlots: (raw.availabilitySlots && typeof raw.availabilitySlots === "object") ? raw.availabilitySlots : {}
+          });
         }
       } catch (e) {}
       function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
@@ -302,6 +323,19 @@
         return new Date(Number(p[0]), Number(p[1]) - 1, 1).toLocaleDateString("it-IT", { month: "long", year: "numeric" });
       }
 
+      async function persistAvailability(c, uid) {
+        if (!c || !uid) return;
+        const payload = {
+          availability: store.availability,
+          availability_slots: store.availabilitySlots
+        };
+        const r = await c.from("profiles").update(payload).eq("id", uid);
+        if (r.error) {
+          // Fallback se availability_slots non è ancora stata creata su Supabase
+          await c.from("profiles").update({ availability: store.availability }).eq("id", uid);
+        }
+      }
+
       async function syncDb() {
         const c = sb();
         if (!c || !state.user) return;
@@ -327,6 +361,9 @@
           });
           if (Array.isArray(p.data.availability)) {
             store.availability = p.data.availability.filter(x => /^\d{4}-\d{2}-\d{2}$/.test(String(x)));
+          }
+          if (p.data.availability_slots && typeof p.data.availability_slots === "object") {
+            store.availabilitySlots = p.data.availability_slots;
           }
           if (isAdmin() && store.previewRole === "both") store.previewRole = "admin";
           if (!isAdmin() && store.profile.requested_role === "both") {
@@ -425,7 +462,9 @@
             groups: store.groups,
             members: store.members,
             activities: store.activities,
-            diary: store.diary
+            diary: store.diary,
+            availability: store.availability,
+            availability_slots: store.availabilitySlots
           };
           const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
           const url = URL.createObjectURL(blob);
@@ -470,15 +509,38 @@
         toggleAvailDate: async (iso) => {
           const arr = Array.isArray(store.availability) ? store.availability.slice() : [];
           const i = arr.indexOf(iso);
-          if (i >= 0) arr.splice(i, 1); else arr.push(iso);
+          if (i >= 0) {
+            arr.splice(i, 1);
+            delete store.availabilitySlots[iso];
+          } else {
+            arr.push(iso);
+            if (!Array.isArray(store.availabilitySlots[iso])) {
+              store.availabilitySlots[iso] = ["pista"];
+            }
+          }
           store.availability = arr;
           save();
-          const c = sb();
-          if (c && state.user) {
-            const r = await c.from("profiles").update({ availability: arr }).eq("id", state.user.id);
-            if (r.error) state.error = "Errore salvataggio disponibilità: " + r.error.message;
+          await persistAvailability(sb(), state.user && state.user.id);
+          state.msg = "Disponibilità aggiornata.";
+          render();
+        },
+        toggleAvailSlot: async (iso, slotId) => {
+          const arr = Array.isArray(store.availability) ? store.availability.slice() : [];
+          if (!arr.includes(iso)) arr.push(iso);
+          store.availability = arr;
+
+          const cur = Array.isArray(store.availabilitySlots[iso]) ? store.availabilitySlots[iso].slice() : [];
+          const idx = cur.indexOf(slotId);
+          if (idx >= 0) cur.splice(idx, 1); else cur.push(slotId);
+          if (cur.length) {
+            store.availabilitySlots[iso] = cur;
+          } else {
+            delete store.availabilitySlots[iso];
+            store.availability = store.availability.filter(x => x !== iso);
           }
-          state.msg = "Disponibilità salvata.";
+          save();
+          await persistAvailability(sb(), state.user && state.user.id);
+          state.msg = "Attività disponibili aggiornate per " + iso + ".";
           render();
         },
         addAct: async (e) => {
@@ -802,6 +864,7 @@
           const off = (new Date(y, m - 1, 1, 12, 0, 0).getDay() + 6) % 7;
           const start = new Date(y, m - 1, 1 - off, 12, 0, 0);
           const avail = Array.isArray(store.availability) ? store.availability : [];
+          const slots = store.availabilitySlots || {};
           let days = "";
           for (let i = 0; i < 42; i++) {
             const d = new Date(start);
@@ -831,7 +894,7 @@
             (state.showAvail
               ? '<div class="card" style="border-left:4px solid #0f766e;">' +
                   '<div class="row" style="border:0;padding:0;margin-bottom:10px;">' +
-                    '<strong>Disponibilità per la settimana ' + weekLabel + '</strong>' +
+                    '<strong>Disponibilità e attività per la settimana ' + weekLabel + '</strong>' +
                     '<div style="display:flex;gap:6px;">' +
                       '<button class="btn btn-light" style="padding:6px 10px;font-size:12px;" onclick="app.shiftDay(-7)">&lt; Sett.</button>' +
                       '<button class="btn btn-light" style="padding:6px 10px;font-size:12px;" onclick="app.shiftDay(7)">Sett. &gt;</button>' +
@@ -839,7 +902,16 @@
                     '</div>' +
                   '</div>' +
                   '<div class="week-strip">' +
-                    weekDates.map(wd => '<button class="day-pill ' + (avail.includes(wd.iso) ? "active" : "") + '" onclick="app.toggleAvailDate(\'' + wd.iso + '\')"><span>' + wd.label + '</span><span style="font-size:15px;">' + wd.day + '/' + wd.month + '</span></button>').join("") +
+                    weekDates.map(wd => {
+                      const isAvail = avail.includes(wd.iso);
+                      const daySlots = Array.isArray(slots[wd.iso]) ? slots[wd.iso] : [];
+                      return '<div class="week-col ' + (isAvail ? "active-col" : "") + '">' +
+                        '<button class="day-pill ' + (isAvail ? "active" : "") + '" onclick="app.toggleAvailDate(\'' + wd.iso + '\')"><span>' + wd.label + '</span><span style="font-size:14px;">' + wd.day + '/' + wd.month + '</span></button>' +
+                        AVAIL_TYPES.map(at =>
+                          '<label class="slot-check"><input type="checkbox" ' + (daySlots.includes(at.id) ? "checked" : "") + ' onchange="app.toggleAvailSlot(\'' + wd.iso + '\',\'' + at.id + '\')" /> ' + at.label + '</label>'
+                        ).join("") +
+                      '</div>';
+                    }).join("") +
                   '</div>' +
                 '</div>'
               : '') +
