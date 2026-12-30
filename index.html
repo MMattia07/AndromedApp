@@ -88,6 +88,9 @@
     .check-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
     .check-row label { display: inline-flex; align-items: center; gap: 6px; text-transform: none; font-size: 13px; color: var(--ink); cursor: pointer; }
     .check-row input[type="checkbox"] { width: auto; }
+    .remember-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .remember-row input[type="checkbox"] { width: auto; margin: 0; cursor: pointer; }
+    .remember-row label { margin: 0; text-transform: none; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer; }
     .sec-title { margin: 0 0 12px; font-size: 17px; font-weight: 800; }
     .stat-card { background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; text-align: center; }
     .stat-val { font-size: 22px; font-weight: 900; color: var(--ink); }
@@ -129,12 +132,21 @@
 </head>
 <body>
   <div id="app"></div>
+  <input id="backupInput" type="file" accept="application/json" style="display:none;" onchange="app.importBackupFile(event)" />
 
   <script>
     (function () {
       const SUPABASE_URL = "https://eokdcoroeodimlnaullt.supabase.co";
       const SUPABASE_ANON_KEY = "sb_publishable_OtG0JVD-ipE4iYJ73VW1sg_rQcKLC9r";
-      const KEY = "andromedapp_working_v10";
+      const KEY = "andromedapp_store_v1";
+      const LEGACY_KEYS = [
+        "andromedapp_working_v10",
+        "andromedapp_working_v9",
+        "andromedapp_working_v8",
+        "andromedapp_working_v7",
+        "andromedapp_working_v6"
+      ];
+      const REMEMBER_KEY = "andromedapp_remember_session";
 
       const COACH_TAGS = [
         "Velocità", "Mezzofondo", "Ostacoli", "Salti", "Lanci", "Forza / Palestra", "Settore Giovanile"
@@ -218,20 +230,40 @@
         users: [], groups: [], members: [],
         activities: [], diary: []
       };
-      try {
-        const raw = JSON.parse(localStorage.getItem(KEY) || "null");
-        if (raw && typeof raw === "object") {
-          store = Object.assign(store, raw, {
-            profile: Object.assign(store.profile, raw.profile || {}),
-            availabilitySlots: (raw.availabilitySlots && typeof raw.availabilitySlots === "object") ? raw.availabilitySlots : {}
-          });
+
+      function loadStoreWithMigration() {
+        const keysToTry = [KEY].concat(LEGACY_KEYS);
+        for (let i = 0; i < keysToTry.length; i++) {
+          try {
+            const raw = JSON.parse(localStorage.getItem(keysToTry[i]) || "null");
+            if (raw && typeof raw === "object") {
+              store = Object.assign(store, raw, {
+                profile: Object.assign({}, store.profile, raw.profile || {}),
+                availabilitySlots: (raw.availabilitySlots && typeof raw.availabilitySlots === "object") ? raw.availabilitySlots : {}
+              });
+              if (i > 0) save();
+              break;
+            }
+          } catch (e) {}
         }
-      } catch (e) {}
+      }
       function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+      loadStoreWithMigration();
+
+      function getRememberPref() {
+        try {
+          const v = localStorage.getItem(REMEMBER_KEY);
+          return v === null ? true : v === "1";
+        } catch (e) { return true; }
+      }
+      function setRememberPref(val) {
+        try { localStorage.setItem(REMEMBER_KEY, val ? "1" : "0"); } catch (e) {}
+      }
 
       const todayIso = toLocalIso(new Date());
       const state = {
         authed: false, mode: "login", user: null, tab: "oggi",
+        rememberSession: getRememberPref(),
         date: todayIso, month: todayIso.slice(0, 7), filter: "all", userFilter: "all",
         showForm: false, showAvail: false,
         error: "", msg: "", busy: false, rlsBlocked: false,
@@ -364,7 +396,7 @@
           state.rlsBlocked = true;
           state.error = "Supabase profiles (" + (p.error.code || "403") + "): " + p.error.message;
         } else if (p.data) {
-          store.profile = Object.assign(store.profile, p.data, {
+          store.profile = Object.assign({}, store.profile, p.data, {
             id: uid,
             email: p.data.email || email,
             role: p.data.role || "athlete",
@@ -418,6 +450,10 @@
 
       window.app = {
         toggleMode: () => { state.mode = state.mode === "login" ? "signup" : "login"; state.error = ""; render(); },
+        toggleRemember: (checked) => {
+          state.rememberSession = Boolean(checked);
+          setRememberPref(state.rememberSession);
+        },
         auth: async (e) => {
           e.preventDefault();
           state.error = ""; state.msg = ""; state.busy = true; render();
@@ -428,6 +464,10 @@
           const password = String(fd.get("password") || "");
 
           if (state.mode === "login") {
+            const remember = fd.get("remember_session") === "on";
+            state.rememberSession = remember;
+            setRememberPref(remember);
+
             const res = await c.auth.signInWithPassword({ email, password });
             state.busy = false;
             if (res.error) { state.error = res.error.message; return render(); }
@@ -474,6 +514,7 @@
         exportBackup: () => {
           const payload = {
             exported_at: new Date().toISOString(),
+            profile: store.profile,
             users: store.users,
             groups: store.groups,
             members: store.members,
@@ -490,6 +531,60 @@
           a.click();
           URL.revokeObjectURL(url);
           state.msg = "Backup JSON scaricato con successo.";
+          render();
+        },
+        triggerImportBackup: () => {
+          const el = document.getElementById("backupInput");
+          if (el) { el.value = ""; el.click(); }
+        },
+        importBackupFile: async (e) => {
+          const file = e.target && e.target.files && e.target.files[0];
+          if (!file) return;
+          try {
+            const text = await file.text();
+            const data = JSON.parse(text);
+            if (!data || typeof data !== "object") throw new Error("JSON non valido.");
+
+            if (Array.isArray(data.activities)) {
+              store.activities = data.activities.map(x => ({
+                id: x.id || Date.now() + Math.random(),
+                date: x.date || x.activity_date,
+                type: x.type || x.activity_type || "pista",
+                title: x.title || "",
+                notes: x.notes || x.description || "",
+                done: Boolean(x.done || x.status === "completed")
+              }));
+            }
+            if (Array.isArray(data.diary)) {
+              store.diary = data.diary.map(x => ({
+                id: x.id || Date.now() + Math.random(),
+                date: x.date || x.entry_date,
+                rpe: Number(x.rpe || 7),
+                sleep: Number(x.sleep || 8),
+                water: x.water || "2.0",
+                mood: x.mood || "Buono",
+                pain: x.pain || "",
+                notes: x.notes || ""
+              }));
+            }
+            if (Array.isArray(data.availability)) store.availability = data.availability;
+            if (data.availability_slots && typeof data.availability_slots === "object") {
+              store.availabilitySlots = data.availability_slots;
+            }
+            if (Array.isArray(data.groups)) store.groups = data.groups;
+            if (Array.isArray(data.members)) store.members = data.members;
+            if (Array.isArray(data.users)) store.users = data.users;
+            save();
+
+            const c = sb();
+            if (c && state.user) {
+              await persistAvailability(c, state.user.id);
+            }
+            state.error = "";
+            state.msg = "Backup ripristinato in locale e sincronizzato.";
+          } catch (err) {
+            state.error = "Errore importazione backup: " + (err && err.message ? err.message : "file non valido");
+          }
           render();
         },
         setTab: (t) => { state.tab = t; render(); },
@@ -806,6 +901,9 @@
                   : '') +
                 '<div class="field"><label>Email</label><input name="email" type="email" autocomplete="email" required /></div>' +
                 '<div class="field"><label>Password</label><input name="password" type="password" autocomplete="current-password" required /></div>' +
+                (!su
+                  ? '<div class="remember-row"><input id="rememberCheck" name="remember_session" type="checkbox" ' + (state.rememberSession ? "checked" : "") + ' onchange="app.toggleRemember(this.checked)" /><label for="rememberCheck">Rimani connesso</label></div>'
+                  : '') +
                 '<button class="btn btn-gold" style="width:100%;" type="submit" ' + (state.busy ? "disabled" : "") + '>' + (state.busy ? "Attendere..." : (su ? "Invia richiesta" : "Accedi")) + '</button>' +
               '</form>' +
               '<button class="btn btn-light" style="width:100%;margin-top:10px;" onclick="app.toggleMode()">' + (su ? "Hai gia un account? Accedi" : "Crea un nuovo account") + '</button>' +
@@ -1076,7 +1174,10 @@
             switcher +
             '<nav class="nav">' + nav.map(n => '<button class="nav-btn ' + (state.tab === n.id ? "active" : "") + '" onclick="app.setTab(\'' + n.id + '\')">' + n.label + '</button>').join("") + '</nav>' +
             '<div style="margin-top:auto;display:grid;gap:8px;">' +
-              (isAdmin() ? '<button class="btn btn-gold" style="width:100%;justify-content:center;" onclick="app.exportBackup()">Esporta Backup JSON</button>' : '') +
+              (isAdmin()
+                ? '<button class="btn btn-gold" style="width:100%;justify-content:center;" onclick="app.exportBackup()">Esporta Backup JSON</button>' +
+                  '<button class="btn btn-light" style="width:100%;justify-content:center;" onclick="app.triggerImportBackup()">Ripristina Backup JSON</button>'
+                : '') +
               '<button class="btn btn-dark" style="width:100%;justify-content:center;" onclick="app.logout()">Esci</button>' +
             '</div>' +
           '</aside><main class="main">' +
@@ -1096,16 +1197,35 @@
       render();
 
       const c = sb();
-      if (c && c.auth && c.auth.getSession) {
-        c.auth.getSession().then(async function (res) {
-          if (res && res.data && res.data.session && res.data.session.user) {
-            state.user = res.data.session.user;
-            state.authed = true;
-            await syncDb();
-            state.tab = (isAdmin() && viewRole() === "admin") ? "richieste" : "oggi";
-            render();
-          }
-        }).catch(function () {});
+      if (c && c.auth) {
+        if (c.auth.onAuthStateChange) {
+          c.auth.onAuthStateChange(async function (event, session) {
+            if (session && session.user) {
+              state.user = session.user;
+              state.authed = true;
+              if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
+                await syncDb();
+                if (state.tab === "oggi" && isAdmin() && viewRole() === "admin") state.tab = "richieste";
+              }
+              render();
+            } else if (event === "SIGNED_OUT") {
+              state.authed = false;
+              state.user = null;
+              render();
+            }
+          });
+        }
+        if (c.auth.getSession) {
+          c.auth.getSession().then(async function (res) {
+            if (res && res.data && res.data.session && res.data.session.user) {
+              state.user = res.data.session.user;
+              state.authed = true;
+              await syncDb();
+              state.tab = (isAdmin() && viewRole() === "admin") ? "richieste" : "oggi";
+              render();
+            }
+          }).catch(function () {});
+        }
       }
     })();
   </script>
