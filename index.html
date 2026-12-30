@@ -13,7 +13,7 @@
       --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --r: 16px;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
+    body { margin: 0; font-family: "Inter", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
     .shell { display: flex; min-height: 100vh; }
     .rail {
       width: 260px; flex-shrink: 0; background: linear-gradient(180deg, var(--rail), var(--rail-2));
@@ -32,7 +32,10 @@
     }
     .nav-btn.active { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.45); color: var(--gold); }
     .main { flex: 1; padding: 24px 30px; max-width: 1160px; }
-    .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; margin-bottom: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; margin-bottom: 16px; transition: background 0.25s ease, border-color 0.25s ease; }
+    .card.cir-card-prep { background: #fffbeb; border-color: #fcd34d; }
+    .card.cir-card-work { background: #fff7ed; border-color: #fdba74; }
+    .card.cir-card-rest { background: #f0fdfa; border-color: #5eead4; }
     .hero {
       background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--copper);
       border-radius: var(--r); padding: 18px 22px; display: flex; justify-content: space-between;
@@ -81,28 +84,39 @@
     .tab-btn.active { background: #fff; }
     .clock {
       font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
-      font-size: 54px; font-weight: 800; text-align: center; padding: 16px 0;
+      font-size: 56px; font-weight: 800; text-align: center; padding: 14px 0;
       font-variant-numeric: tabular-nums; letter-spacing: 0.02em; white-space: nowrap;
       width: 100%; display: block;
     }
-    .cir-phase {
-      text-align: center; font-size: 13px; font-weight: 900; text-transform: uppercase;
-      letter-spacing: 0.08em; margin-bottom: 2px; color: var(--muted);
+    .cir-banner {
+      display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 6px;
     }
-    .cir-phase.work { color: var(--copper); }
-    .cir-phase.rest { color: #0f766e; }
-    .cir-phase.prep { color: #b45309; }
+    .cir-badge {
+      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 900;
+      text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .cir-badge.prep { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+    .cir-badge.work { background: #ffedd5; color: #9a3412; border: 1px solid #ea580c; }
+    .cir-badge.rest { background: #ccfbf1; color: #115e59; border: 1px solid #0d9488; }
+    .cir-bar {
+      height: 8px; border-radius: 999px; background: rgba(15,23,42,0.08);
+      overflow: hidden; margin: 0 auto 16px; max-width: 440px;
+    }
+    .cir-bar-fill { height: 100%; transition: width 0.08s linear; border-radius: 999px; }
+    .cir-bar-fill.prep { background: #f59e0b; }
+    .cir-bar-fill.work { background: #c2410c; }
+    .cir-bar-fill.rest { background: #0d9488; }
     .lap-row {
-      display: grid; grid-template-columns: 1fr auto auto auto; gap: 12px; align-items: center;
-      padding: 11px 14px; border-bottom: 1px solid var(--line);
+      display: grid; grid-template-columns: 1fr auto auto; gap: 18px; align-items: center;
+      padding: 13px 16px; border-bottom: 1px solid var(--line);
       font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-      font-variant-numeric: tabular-nums; font-size: 14px;
+      font-variant-numeric: tabular-nums;
     }
     .lap-row:last-child { border-bottom: 0; }
-    .lap-meta { color: var(--muted); font-size: 12px; font-weight: 600; }
-    .delta-pos { color: #b91c1c; font-weight: 700; font-size: 12px; }
-    .delta-neg { color: #15803d; font-weight: 700; font-size: 12px; }
-    .delta-eq { color: var(--muted); font-weight: 700; font-size: 12px; }
+    .lap-name { font-family: "Inter", system-ui, sans-serif; font-weight: 700; font-size: 14px; }
+    .lap-total { color: #475569; font-size: 15px; font-weight: 600; }
+    .lap-split { color: var(--ink); font-size: 18px; font-weight: 900; }
     .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: linear-gradient(160deg, #0d1117, #1e293b); }
     .auth-card { width: 100%; max-width: 450px; background: #fff; border-radius: 18px; padding: 26px; border-top: 5px solid var(--gold); }
     .alert { padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-bottom: 12px; white-space: pre-wrap; }
@@ -150,7 +164,7 @@
       .main { padding: 16px; }
       .cal-wrap, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
       .week-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .lap-row { grid-template-columns: 1fr auto; }
+      .lap-row { grid-template-columns: 1fr auto; gap: 8px; }
       .clock { font-size: 44px; }
     }
   </style>
@@ -377,6 +391,11 @@
         if (p === "work") return "Lavoro";
         return "Recupero";
       }
+      function cirPhaseDurationMs(p) {
+        if (p === "prep") return Math.max(1, state.cir.prep) * 1000;
+        if (p === "work") return Math.max(1, state.cir.work) * 1000;
+        return Math.max(1, state.cir.rest) * 1000;
+      }
       function cirStepDown(elapsedMs) {
         let left = state.cir.leftMs - elapsedMs;
         let phase = state.cir.phase;
@@ -425,12 +444,6 @@
         const min = Math.floor(totalSec / 60);
         return min + ":" + String(sec).padStart(2, "0") + "," + String(cs).padStart(2, "0");
       }
-      function fmtDelta(diffMs) {
-        const sign = diffMs > 0 ? "+" : diffMs < 0 ? "-" : "±";
-        const abs = Math.abs(diffMs);
-        if (abs >= 60000) return sign + fmtSw(abs);
-        return sign + (abs / 1000).toFixed(2).replace(".", ",") + "s";
-      }
       function clockText() {
         if (state.tMode === "sw") return fmtSw(currentSwMs());
         if (state.tMode === "cd") return fmtSw(currentCdMs());
@@ -438,11 +451,28 @@
         return fmtSw(cv.leftMs);
       }
 
+      function syncCirDom(cv) {
+        const card = document.getElementById("cirCard");
+        if (card) card.className = "card cir-card-" + cv.phase;
+        const ph = document.getElementById("cirBadge");
+        if (ph) {
+          ph.className = "cir-badge " + cv.phase;
+          ph.textContent = cirPhaseLabel(cv.phase);
+        }
+        const rd = document.getElementById("cirRound");
+        if (rd) rd.textContent = "Serie " + cv.round + " / " + state.cir.rounds;
+        const fill = document.getElementById("cirBarFill");
+        if (fill) {
+          const total = cirPhaseDurationMs(cv.phase);
+          const pct = Math.max(0, Math.min(100, (cv.leftMs / total) * 100));
+          fill.className = "cir-bar-fill " + cv.phase;
+          fill.style.width = pct.toFixed(1) + "%";
+        }
+      }
+
       function tickTimers(now) {
         let updated = false;
-        if (state.swOn) {
-          updated = true;
-        }
+        if (state.swOn) updated = true;
         if (state.cdOn) {
           const left = currentCdMs();
           if (left <= 0) {
@@ -464,13 +494,7 @@
         if (updated && state.tab === "timer") {
           const el = document.getElementById("clock");
           if (el) el.textContent = clockText();
-          if (state.tMode === "cir") {
-            const ph = document.getElementById("cirPhase");
-            if (ph) {
-              ph.className = "cir-phase " + state.cir.phase;
-              ph.textContent = cirPhaseLabel(state.cir.phase) + " · Serie " + state.cir.round + "/" + state.cir.rounds;
-            }
-          }
+          if (state.tMode === "cir") syncCirDom(currentCirView());
         }
         requestAnimationFrame(tickTimers);
       }
@@ -842,9 +866,7 @@
           const splitMs = Math.max(0, totalMs - state.swLastLapMs);
           state.swLastLapMs = totalMs;
           const lapNumber = state.laps.length + 1;
-          const prevLap = state.laps.length ? state.laps[0] : null;
-          const deltaMs = prevLap ? (splitMs - prevLap.splitMs) : null;
-          state.laps.unshift({ num: lapNumber, totalMs, splitMs, deltaMs });
+          state.laps.unshift({ num: lapNumber, totalMs, splitMs });
           render();
         },
         cdPreset: (s) => {
@@ -1074,21 +1096,14 @@
 
       function renderLaps() {
         if (!state.laps.length) return "";
-        return '<div style="margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;">' +
-          state.laps.map(l => {
-            let deltaHtml = '<span class="delta-eq">—</span>';
-            if (l.deltaMs !== null) {
-              if (l.deltaMs > 0) deltaHtml = '<span class="delta-pos">' + fmtDelta(l.deltaMs) + '</span>';
-              else if (l.deltaMs < 0) deltaHtml = '<span class="delta-neg">' + fmtDelta(l.deltaMs) + '</span>';
-              else deltaHtml = '<span class="delta-eq">±0,00s</span>';
-            }
-            return '<div class="lap-row">' +
-              '<div><strong>Giro ' + l.num + '</strong></div>' +
-              '<div>' + deltaHtml + '</div>' +
-              '<div class="lap-meta">' + fmtSw(l.totalMs) + '</div>' +
-              '<div style="font-weight:800;">' + fmtSw(l.splitMs) + '</div>' +
-            '</div>';
-          }).join("") +
+        return '<div style="margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;">' +
+          state.laps.map(l =>
+            '<div class="lap-row">' +
+              '<div class="lap-name">Giro ' + l.num + '</div>' +
+              '<div class="lap-total">' + fmtSw(l.totalMs) + '</div>' +
+              '<div class="lap-split">' + fmtSw(l.splitMs) + '</div>' +
+            '</div>'
+          ).join("") +
         '</div>';
       }
 
@@ -1314,12 +1329,19 @@
             { label: "8 min", sec: 480 }
           ];
           const cv = currentCirView();
+          const cirPct = Math.max(0, Math.min(100, (cv.leftMs / cirPhaseDurationMs(cv.phase)) * 100));
           body = '<div class="tabs"><button class="tab-btn ' + (state.tMode === "sw" ? "active" : "") + '" onclick="app.tMode(\'sw\')">Cronometro</button><button class="tab-btn ' + (state.tMode === "cd" ? "active" : "") + '" onclick="app.tMode(\'cd\')">Timer</button><button class="tab-btn ' + (state.tMode === "cir" ? "active" : "") + '" onclick="app.tMode(\'cir\')">Circuiti</button></div>' +
-            '<div class="card">' +
+            '<div id="cirCard" class="card ' + (state.tMode === "cir" ? ("cir-card-" + cv.phase) : "") + '">' +
               (state.tMode === "cir"
-                ? '<div id="cirPhase" class="cir-phase ' + cv.phase + '">' + cirPhaseLabel(cv.phase) + ' · Serie ' + cv.round + '/' + state.cir.rounds + '</div>'
+                ? '<div class="cir-banner">' +
+                    '<span id="cirBadge" class="cir-badge ' + cv.phase + '">' + cirPhaseLabel(cv.phase) + '</span>' +
+                    '<span id="cirRound" class="chip">Serie ' + cv.round + ' / ' + state.cir.rounds + '</span>' +
+                  '</div>'
                 : '') +
               '<div id="clock" class="clock">' + clockText() + '</div>' +
+              (state.tMode === "cir"
+                ? '<div class="cir-bar"><div id="cirBarFill" class="cir-bar-fill ' + cv.phase + '" style="width:' + cirPct.toFixed(1) + '%;"></div></div>'
+                : '') +
               (state.tMode === "sw"
                 ? '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;">' +
                     '<button class="btn btn-light" onclick="app.swReset()">Azzera</button>' +
