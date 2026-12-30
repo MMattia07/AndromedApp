@@ -8,49 +8,51 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #f4f5f7; --panel: #ffffff; --rail: #0d1117; --rail-2: #161d29;
-      --gold: #f59e0b; --copper: #c2410c; --soft: #fff7ed;
-      --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --r: 16px;
+      --bg: #f6f4f6; --panel: #ffffff; --rail: #141416; --rail-2: #222024;
+      --rose: #db2777; --rose-soft: #fdf2f8; --rose-line: #fbcfe8;
+      --ink: #18181b; --muted: #64748b; --line: #e4e4e7; --r: 16px;
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: "Inter", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
     .shell { display: flex; min-height: 100vh; }
     .rail {
-      width: 260px; flex-shrink: 0; background: linear-gradient(180deg, var(--rail), var(--rail-2));
+      width: 268px; flex-shrink: 0; background: linear-gradient(180deg, var(--rail), var(--rail-2));
       color: #fff; padding: 20px 16px; display: flex; flex-direction: column; gap: 14px;
-      border-right: 3px solid var(--gold); position: sticky; top: 0; height: 100vh;
+      border-right: 3px solid var(--rose-line); position: sticky; top: 0; height: 100vh;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
-    .crest {
-      width: 40px; height: 40px; border-radius: 12px; background: var(--gold); color: var(--rail);
-      display: grid; place-items: center; font-weight: 900;
+    .logo-box {
+      width: 58px; height: 46px; border-radius: 12px; background: #ffffff;
+      display: grid; place-items: center; padding: 4px 6px; flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.18);
     }
+    .logo-box svg { width: 100%; height: 100%; display: block; }
     .nav { display: flex; flex-direction: column; gap: 6px; }
     .nav-btn {
       width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid transparent;
-      background: transparent; color: #cbd5e1; font-weight: 700; text-align: left; cursor: pointer;
+      background: transparent; color: #d4d4d8; font-weight: 700; text-align: left; cursor: pointer;
     }
-    .nav-btn.active { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.45); color: var(--gold); }
+    .nav-btn.active { background: rgba(244,114,182,0.18); border-color: rgba(244,114,182,0.5); color: #fbcfe8; }
     .main { flex: 1; padding: 24px 30px; max-width: 1160px; }
     .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; margin-bottom: 16px; transition: background 0.25s ease, border-color 0.25s ease; }
-    .card.cir-card-prep { background: #fffbeb; border-color: #fcd34d; }
-    .card.cir-card-work { background: #fff7ed; border-color: #fdba74; }
-    .card.cir-card-rest { background: #f0fdfa; border-color: #5eead4; }
+    .card.cir-card-prep { background: #fefce8; border-color: #facc15; }
+    .card.cir-card-work { background: #f0fdf4; border-color: #4ade80; }
+    .card.cir-card-rest { background: #fef2f2; border-color: #f87171; }
     .hero {
-      background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--copper);
+      background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--ink);
       border-radius: var(--r); padding: 18px 22px; display: flex; justify-content: space-between;
       align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
     }
-    .banner { background: var(--soft); border: 1px solid #fed7aa; border-radius: var(--r); padding: 22px; }
+    .banner { background: var(--rose-soft); border: 1px solid var(--rose-line); border-radius: var(--r); padding: 22px; }
     .btn {
       padding: 10px 15px; border-radius: 12px; border: 1px solid transparent;
       font-weight: 800; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     }
-    .btn-gold { background: var(--gold); color: var(--rail); }
-    .btn-copper { background: var(--copper); color: #fff; }
+    .btn-rose { background: var(--rose); color: #fff; }
+    .btn-ink { background: var(--ink); color: #fff; }
     .btn-teal { background: #0f766e; color: #fff; }
     .btn-light { background: #fff; color: var(--ink); border-color: var(--line); }
-    .btn-dark { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.2); }
+    .btn-dark { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.22); }
     .btn-ok { background: #15803d; color: #fff; }
     .btn-err { background: #b91c1c; color: #fff; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -64,8 +66,8 @@
       align-items: center; justify-content: center; gap: 3px; padding: 2px;
     }
     .cal-day.muted { color: #94a3b8; }
-    .cal-day.today { border-color: var(--gold); }
-    .cal-day.avail { background: #f0fdfa; border-color: #99f6e4; }
+    .cal-day.today { border-color: var(--rose); }
+    .cal-day.avail { background: #fdf2f8; border-color: #f9a8d4; }
     .cal-day.active { background: var(--rail) !important; color: #fff; border-color: var(--rail) !important; }
     .dots { display: flex; gap: 3px; justify-content: center; min-height: 15px; flex-wrap: wrap; }
     .dot {
@@ -77,9 +79,9 @@
     label { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
     input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 14px; font-family: inherit; }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; }
-    .chip { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #fef3c7; color: #92400e; text-transform: uppercase; }
-    .chip-blue { background: #dbeafe; color: #1e40af; }
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 14px; }
+    .chip { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #fce7f3; color: #9d174d; text-transform: uppercase; }
+    .chip-blue { background: #e4e4e7; color: #18181b; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #e4e4e7; padding: 4px; border-radius: 12px; margin-bottom: 14px; }
     .tab-btn { padding: 10px; border: 0; border-radius: 9px; background: transparent; font-weight: 800; cursor: pointer; }
     .tab-btn.active { background: #fff; }
     .clock {
@@ -88,25 +90,22 @@
       font-variant-numeric: tabular-nums; letter-spacing: 0.02em; white-space: nowrap;
       width: 100%; display: block;
     }
-    .cir-banner {
-      display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap;
-      margin-bottom: 6px;
-    }
+    .cir-banner { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
     .cir-badge {
       padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 900;
       text-transform: uppercase; letter-spacing: 0.08em;
     }
-    .cir-badge.prep { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
-    .cir-badge.work { background: #ffedd5; color: #9a3412; border: 1px solid #ea580c; }
-    .cir-badge.rest { background: #ccfbf1; color: #115e59; border: 1px solid #0d9488; }
+    .cir-badge.prep { background: #fef08a; color: #854d0e; border: 1px solid #eab308; }
+    .cir-badge.work { background: #bbf7d0; color: #166534; border: 1px solid #16a34a; }
+    .cir-badge.rest { background: #fecaca; color: #991b1b; border: 1px solid #dc2626; }
     .cir-bar {
-      height: 8px; border-radius: 999px; background: rgba(15,23,42,0.08);
+      height: 8px; border-radius: 999px; background: rgba(24,24,27,0.1);
       overflow: hidden; margin: 0 auto 16px; max-width: 440px;
     }
     .cir-bar-fill { height: 100%; transition: width 0.08s linear; border-radius: 999px; }
-    .cir-bar-fill.prep { background: #f59e0b; }
-    .cir-bar-fill.work { background: #c2410c; }
-    .cir-bar-fill.rest { background: #0d9488; }
+    .cir-bar-fill.prep { background: #eab308; }
+    .cir-bar-fill.work { background: #16a34a; }
+    .cir-bar-fill.rest { background: #dc2626; }
     .lap-row {
       display: grid; grid-template-columns: 1fr auto auto; gap: 18px; align-items: center;
       padding: 13px 16px; border-bottom: 1px solid var(--line);
@@ -115,10 +114,10 @@
     }
     .lap-row:last-child { border-bottom: 0; }
     .lap-name { font-family: "Inter", system-ui, sans-serif; font-weight: 700; font-size: 14px; }
-    .lap-total { color: #475569; font-size: 15px; font-weight: 600; }
+    .lap-total { color: #52525b; font-size: 15px; font-weight: 600; }
     .lap-split { color: var(--ink); font-size: 18px; font-weight: 900; }
-    .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: linear-gradient(160deg, #0d1117, #1e293b); }
-    .auth-card { width: 100%; max-width: 450px; background: #fff; border-radius: 18px; padding: 26px; border-top: 5px solid var(--gold); }
+    .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: radial-gradient(circle at top, #fce7f3 0%, #f4f4f5 52%, #18181b 100%); }
+    .auth-card { width: 100%; max-width: 450px; background: #fff; border-radius: 18px; padding: 26px; border-top: 5px solid var(--ink); box-shadow: 0 20px 45px rgba(0,0,0,0.14); }
     .alert { padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-bottom: 12px; white-space: pre-wrap; }
     .err { background: #fee2e2; color: #b91c1c; }
     .ok { background: #dcfce7; color: #15803d; }
@@ -129,36 +128,34 @@
     .remember-row input[type="checkbox"] { width: auto; margin: 0; cursor: pointer; }
     .remember-row label { margin: 0; text-transform: none; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer; }
     .sec-title { margin: 0 0 12px; font-size: 17px; font-weight: 800; }
-    .stat-card { background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; text-align: center; }
+    .stat-card { background: #fafafa; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; text-align: center; }
     .stat-val { font-size: 22px; font-weight: 900; color: var(--ink); }
     .stat-lbl { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
     .avatar-lg {
-      width: 64px; height: 64px; border-radius: 18px; background: var(--rail); color: var(--gold);
+      width: 64px; height: 64px; border-radius: 18px; background: var(--rail); color: #fbcfe8;
       display: grid; place-items: center; font-weight: 900; font-size: 22px; flex-shrink: 0;
     }
     .week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: start; }
     .week-col {
-      border: 1px solid var(--line); border-radius: 12px; background: #f8fafc; padding: 8px;
+      border: 1px solid var(--line); border-radius: 12px; background: #fafafa; padding: 8px;
       display: flex; flex-direction: column; gap: 6px;
     }
-    .week-col.active-col { border-color: #0f766e; background: #f0fdfa; }
+    .week-col.active-col { border-color: var(--rose); background: #fdf2f8; }
     .day-pill {
       width: 100%; padding: 8px 6px; border-radius: 10px; border: 1px solid var(--line); background: #fff;
       font-weight: 800; font-size: 12px; cursor: pointer; display: flex; flex-direction: column;
       align-items: center; gap: 2px;
     }
-    .day-pill.active { background: #0f766e; color: #fff; border-color: #0f766e; }
+    .day-pill.active { background: var(--rail); color: #fff; border-color: var(--rail); }
     .slot-check {
       display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700;
       text-transform: none; color: var(--ink); cursor: pointer; padding: 2px 0;
     }
     .slot-check input[type="checkbox"] { width: auto; margin: 0; }
-    @media (max-width: 1040px) {
-      .week-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    }
+    @media (max-width: 1040px) { .week-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     @media (max-width: 880px) {
       .shell { flex-direction: column; }
-      .rail { width: 100%; height: auto; position: static; border-right: 0; border-bottom: 3px solid var(--gold); }
+      .rail { width: 100%; height: auto; position: static; border-right: 0; border-bottom: 3px solid var(--rose-line); }
       .nav { flex-direction: row; overflow-x: auto; }
       .nav-btn { width: auto; white-space: nowrap; }
       .main { padding: 16px; }
@@ -187,14 +184,21 @@
       ];
       const REMEMBER_KEY = "andromedapp_remember_session";
 
+      const LOGO_SVG =
+        '<svg viewBox="0 0 220 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Atletica Andromeda">' +
+          '<path d="M18 28C26 42 42 46 68 42C52 34 44 26 40 16C48 26 62 34 86 35C76 28 73 21 75 14C83 24 98 30 124 27C112 21 109 15 112 10C122 19 140 22 162 24C144 28 134 34 134 42C146 37 156 37 166 43C150 43 141 47 139 54C152 51 163 54 171 61C154 59 142 63 137 72C151 69 162 72 170 80C151 77 138 82 132 94C116 99 96 98 78 90C60 82 44 74 30 78C44 70 50 63 45 55C34 57 25 54 20 47C32 49 39 46 41 41C29 41 21 36 18 28Z" fill="#18181b"/>' +
+          '<path d="M126 24C148 16 178 20 194 34L204 22H214L198 96H176L180 79C168 92 150 98 130 96C108 94 98 78 104 56C110 38 118 29 126 24ZM144 77C162 79 178 68 182 52C185 40 176 33 158 34C140 35 129 46 127 59C125 70 132 76 144 77Z" fill="#18181b"/>' +
+          '<circle cx="155" cy="56" r="14" fill="#ffffff"/>' +
+        '</svg>';
+
       const COACH_TAGS = [
         "Velocità", "Mezzofondo", "Ostacoli", "Salti", "Lanci", "Forza / Palestra", "Settore Giovanile"
       ];
       const TYPE_META = {
-        pista: { label: "Pista", initial: "P", color: "#ea580c", soft: "rgba(234, 88, 12, 0.14)", bg: "#ffedd5" },
-        palestra: { label: "Palestra", initial: "F", color: "#2563eb", soft: "rgba(37, 99, 235, 0.14)", bg: "#dbeafe" },
-        gara: { label: "Gara", initial: "G", color: "#dc2626", soft: "rgba(220, 38, 38, 0.14)", bg: "#fee2e2" },
-        massaggio: { label: "Massaggio", initial: "M", color: "#0d9488", soft: "rgba(13, 148, 136, 0.14)", bg: "#ccfbf1" }
+        pista: { label: "Pista", initial: "P", color: "#db2777", soft: "rgba(219, 39, 119, 0.12)", bg: "#fce7f3" },
+        palestra: { label: "Palestra", initial: "F", color: "#18181b", soft: "rgba(24, 24, 27, 0.10)", bg: "#e4e4e7" },
+        gara: { label: "Gara", initial: "G", color: "#dc2626", soft: "rgba(220, 38, 38, 0.12)", bg: "#fee2e2" },
+        massaggio: { label: "Massaggio", initial: "M", color: "#0f766e", soft: "rgba(15, 118, 110, 0.12)", bg: "#ccfbf1" }
       };
       const AVAIL_TYPES = [
         { id: "pista", label: "Pista" },
@@ -241,11 +245,11 @@
       }
       function availBgStyle(daySlots, isAvail) {
         if (!Array.isArray(daySlots) || !daySlots.length) {
-          return isAvail ? "background:#f0fdfa;border-color:#99f6e4;" : "";
+          return isAvail ? "background:#fdf2f8;border-color:#f9a8d4;" : "";
         }
         const colors = daySlots
-          .map(id => (TYPE_META[id] && TYPE_META[id].soft) || "rgba(15, 118, 110, 0.14)");
-        const border = (TYPE_META[daySlots[0]] && TYPE_META[daySlots[0]].soft.replace("0.14", "0.42")) || "#99f6e4";
+          .map(id => (TYPE_META[id] && TYPE_META[id].soft) || "rgba(219, 39, 119, 0.12)");
+        const border = (TYPE_META[daySlots[0]] && TYPE_META[daySlots[0]].soft.replace("0.12", "0.38")) || "#f9a8d4";
         if (colors.length === 1) {
           return "background:" + colors[0] + ";border-color:" + border + ";";
         }
@@ -345,7 +349,7 @@
         return done ? (f ? "Completata" : "Completato") : "Completa";
       }
       function typeBadge(type) {
-        const meta = TYPE_META[type] || { label: type, color: "#92400e", bg: "#fef3c7" };
+        const meta = TYPE_META[type] || { label: type, color: "#9d174d", bg: "#fce7f3" };
         return '<span class="chip" style="background:' + meta.bg + ';color:' + meta.color + ';">' + meta.label + '</span>';
       }
 
@@ -475,10 +479,7 @@
         if (state.swOn) updated = true;
         if (state.cdOn) {
           const left = currentCdMs();
-          if (left <= 0) {
-            state.cdMs = 0;
-            state.cdOn = false;
-          }
+          if (left <= 0) { state.cdMs = 0; state.cdOn = false; }
           updated = true;
         }
         if (state.cir.on) {
@@ -510,14 +511,9 @@
 
       async function persistAvailability(c, uid) {
         if (!c || !uid) return;
-        const payload = {
-          availability: store.availability,
-          availability_slots: store.availabilitySlots
-        };
+        const payload = { availability: store.availability, availability_slots: store.availabilitySlots };
         const r = await c.from("profiles").update(payload).eq("id", uid);
-        if (r.error) {
-          await c.from("profiles").update({ availability: store.availability }).eq("id", uid);
-        }
+        if (r.error) await c.from("profiles").update({ availability: store.availability }).eq("id", uid);
       }
 
       async function syncDb() {
@@ -533,9 +529,7 @@
           state.error = "Supabase profiles (" + (p.error.code || "403") + "): " + p.error.message;
         } else if (p.data) {
           store.profile = Object.assign({}, store.profile, p.data, {
-            id: uid,
-            email: p.data.email || email,
-            role: p.data.role || "athlete",
+            id: uid, email: p.data.email || email, role: p.data.role || "athlete",
             requested_role: p.data.requested_role || "athlete",
             gender: normGender(p.data.gender || (state.user.user_metadata && state.user.user_metadata.gender)),
             coach_tag: p.data.coach_tag || "",
@@ -565,9 +559,8 @@
         }
 
         const a = await c.from("activities").select("*").order("activity_date", { ascending: false });
-        if (a.error && !state.error) {
-          state.error = "Supabase activities (" + (a.error.code || "403") + "): " + a.error.message;
-        } else if (!a.error && Array.isArray(a.data)) {
+        if (a.error && !state.error) state.error = "Supabase activities (" + (a.error.code || "403") + "): " + a.error.message;
+        else if (!a.error && Array.isArray(a.data)) {
           store.activities = a.data.map(x => ({
             id: x.id, date: x.activity_date, type: x.activity_type,
             title: x.title, notes: x.description, done: x.status === "completed"
@@ -586,10 +579,7 @@
 
       window.app = {
         toggleMode: () => { state.mode = state.mode === "login" ? "signup" : "login"; state.error = ""; render(); },
-        toggleRemember: (checked) => {
-          state.rememberSession = Boolean(checked);
-          setRememberPref(state.rememberSession);
-        },
+        toggleRemember: (checked) => { state.rememberSession = Boolean(checked); setRememberPref(state.rememberSession); },
         auth: async (e) => {
           e.preventDefault();
           state.error = ""; state.msg = ""; state.busy = true; render();
@@ -603,12 +593,10 @@
             const remember = fd.get("remember_session") === "on";
             state.rememberSession = remember;
             setRememberPref(remember);
-
             const res = await c.auth.signInWithPassword({ email, password });
             state.busy = false;
             if (res.error) { state.error = res.error.message; return render(); }
-            state.user = res.data.user;
-            state.authed = true;
+            state.user = res.data.user; state.authed = true;
             await syncDb();
             state.tab = (isAdmin() && viewRole() === "admin") ? "richieste" : "oggi";
             render();
@@ -626,20 +614,13 @@
             if (res.error) { state.error = res.error.message; return render(); }
             if (res.data.user && res.data.user.id) {
               await c.from("profiles").upsert({
-                id: res.data.user.id,
-                email: email,
-                full_name: full,
-                role: "athlete",
-                requested_role: reqRole,
-                gender: gender,
-                coach_tag: "",
-                approval_status: "pending",
-                enabled_features: (DEFAULTS[reqRole] || DEFAULTS.athlete).slice()
+                id: res.data.user.id, email: email, full_name: full, role: "athlete",
+                requested_role: reqRole, gender: gender, coach_tag: "",
+                approval_status: "pending", enabled_features: (DEFAULTS[reqRole] || DEFAULTS.athlete).slice()
               }, { onConflict: "id" });
             }
             state.msg = "Registrazione inviata. Controlla l'email e attendi l'approvazione.";
-            state.mode = "login";
-            render();
+            state.mode = "login"; render();
           }
         },
         logout: async () => {
@@ -649,106 +630,58 @@
         },
         exportBackup: () => {
           const payload = {
-            exported_at: new Date().toISOString(),
-            profile: store.profile,
-            users: store.users,
-            groups: store.groups,
-            members: store.members,
-            activities: store.activities,
-            diary: store.diary,
-            availability: store.availability,
-            availability_slots: store.availabilitySlots
+            exported_at: new Date().toISOString(), profile: store.profile, users: store.users,
+            groups: store.groups, members: store.members, activities: store.activities,
+            diary: store.diary, availability: store.availability, availability_slots: store.availabilitySlots
           };
           const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
-          a.href = url;
-          a.download = "andromedapp-backup-" + toLocalIso(new Date()) + ".json";
-          a.click();
-          URL.revokeObjectURL(url);
-          state.msg = "Backup JSON scaricato con successo.";
-          render();
+          a.href = url; a.download = "andromedapp-backup-" + toLocalIso(new Date()) + ".json";
+          a.click(); URL.revokeObjectURL(url);
+          state.msg = "Backup JSON scaricato con successo."; render();
         },
-        triggerImportBackup: () => {
-          const el = document.getElementById("backupInput");
-          if (el) { el.value = ""; el.click(); }
-        },
+        triggerImportBackup: () => { const el = document.getElementById("backupInput"); if (el) { el.value = ""; el.click(); } },
         importBackupFile: async (e) => {
           const file = e.target && e.target.files && e.target.files[0];
           if (!file) return;
           try {
-            const text = await file.text();
-            const data = JSON.parse(text);
+            const data = JSON.parse(await file.text());
             if (!data || typeof data !== "object") throw new Error("JSON non valido.");
-
             if (Array.isArray(data.activities)) {
               store.activities = data.activities.map(x => ({
-                id: x.id || Date.now() + Math.random(),
-                date: x.date || x.activity_date,
-                type: x.type || x.activity_type || "pista",
-                title: x.title || "",
-                notes: x.notes || x.description || "",
-                done: Boolean(x.done || x.status === "completed")
+                id: x.id || Date.now() + Math.random(), date: x.date || x.activity_date,
+                type: x.type || x.activity_type || "pista", title: x.title || "",
+                notes: x.notes || x.description || "", done: Boolean(x.done || x.status === "completed")
               }));
             }
             if (Array.isArray(data.diary)) {
               store.diary = data.diary.map(x => ({
-                id: x.id || Date.now() + Math.random(),
-                date: x.date || x.entry_date,
-                rpe: Number(x.rpe || 7),
-                sleep: Number(x.sleep || 8),
-                water: x.water || "2.0",
-                mood: x.mood || "Buono",
-                pain: x.pain || "",
-                notes: x.notes || ""
+                id: x.id || Date.now() + Math.random(), date: x.date || x.entry_date,
+                rpe: Number(x.rpe || 7), sleep: Number(x.sleep || 8), water: x.water || "2.0",
+                mood: x.mood || "Buono", pain: x.pain || "", notes: x.notes || ""
               }));
             }
             if (Array.isArray(data.availability)) store.availability = data.availability;
-            if (data.availability_slots && typeof data.availability_slots === "object") {
-              store.availabilitySlots = data.availability_slots;
-            }
+            if (data.availability_slots && typeof data.availability_slots === "object") store.availabilitySlots = data.availability_slots;
             if (Array.isArray(data.groups)) store.groups = data.groups;
             if (Array.isArray(data.members)) store.members = data.members;
             if (Array.isArray(data.users)) store.users = data.users;
             save();
-
             const c = sb();
-            if (c && state.user) {
-              await persistAvailability(c, state.user.id);
-            }
-            state.error = "";
-            state.msg = "Backup ripristinato in locale e sincronizzato.";
+            if (c && state.user) await persistAvailability(c, state.user.id);
+            state.error = ""; state.msg = "Backup ripristinato in locale e sincronizzato.";
           } catch (err) {
             state.error = "Errore importazione backup: " + (err && err.message ? err.message : "file non valido");
           }
           render();
         },
         setTab: (t) => { state.tab = t; render(); },
-        setPreview: (r) => {
-          store.previewRole = r;
-          save();
-          state.tab = (r === "admin") ? "richieste" : "oggi";
-          render();
-        },
+        setPreview: (r) => { store.previewRole = r; save(); state.tab = (r === "admin") ? "richieste" : "oggi"; render(); },
         setUserFilter: (f) => { state.userFilter = f; render(); },
-        shiftDay: (n) => {
-          const d = parseLocalIso(state.date);
-          d.setDate(d.getDate() + n);
-          state.date = toLocalIso(d);
-          state.month = state.date.slice(0, 7);
-          render();
-        },
-        goToday: () => {
-          state.date = todayIso;
-          state.month = todayIso.slice(0, 7);
-          render();
-        },
-        shiftMonth: (n) => {
-          const p = state.month.split("-");
-          const d = new Date(Number(p[0]), Number(p[1]) - 1 + n, 1, 12, 0, 0);
-          state.month = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
-          render();
-        },
+        shiftDay: (n) => { const d = parseLocalIso(state.date); d.setDate(d.getDate() + n); state.date = toLocalIso(d); state.month = state.date.slice(0, 7); render(); },
+        goToday: () => { state.date = todayIso; state.month = todayIso.slice(0, 7); render(); },
+        shiftMonth: (n) => { const p = state.month.split("-"); const d = new Date(Number(p[0]), Number(p[1]) - 1 + n, 1, 12, 0, 0); state.month = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); render(); },
         pickDay: (iso) => { state.date = iso; state.month = iso.slice(0, 7); render(); },
         setFilter: (f) => { state.filter = f; render(); },
         toggleForm: () => { state.showForm = !state.showForm; render(); },
@@ -756,39 +689,24 @@
         toggleAvailDate: async (iso) => {
           const arr = Array.isArray(store.availability) ? store.availability.slice() : [];
           const i = arr.indexOf(iso);
-          if (i >= 0) {
-            arr.splice(i, 1);
-            delete store.availabilitySlots[iso];
-          } else {
-            arr.push(iso);
-            if (!Array.isArray(store.availabilitySlots[iso])) {
-              store.availabilitySlots[iso] = ["pista"];
-            }
-          }
-          store.availability = arr;
-          save();
+          if (i >= 0) { arr.splice(i, 1); delete store.availabilitySlots[iso]; }
+          else { arr.push(iso); if (!Array.isArray(store.availabilitySlots[iso])) store.availabilitySlots[iso] = ["pista"]; }
+          store.availability = arr; save();
           await persistAvailability(sb(), state.user && state.user.id);
-          state.msg = "Disponibilità aggiornata.";
-          render();
+          state.msg = "Disponibilità aggiornata."; render();
         },
         toggleAvailSlot: async (iso, slotId) => {
           const arr = Array.isArray(store.availability) ? store.availability.slice() : [];
           if (!arr.includes(iso)) arr.push(iso);
           store.availability = arr;
-
           const cur = Array.isArray(store.availabilitySlots[iso]) ? store.availabilitySlots[iso].slice() : [];
           const idx = cur.indexOf(slotId);
           if (idx >= 0) cur.splice(idx, 1); else cur.push(slotId);
-          if (cur.length) {
-            store.availabilitySlots[iso] = cur;
-          } else {
-            delete store.availabilitySlots[iso];
-            store.availability = store.availability.filter(x => x !== iso);
-          }
+          if (cur.length) store.availabilitySlots[iso] = cur;
+          else { delete store.availabilitySlots[iso]; store.availability = store.availability.filter(x => x !== iso); }
           save();
           await persistAvailability(sb(), state.user && state.user.id);
-          state.msg = "Attività disponibili aggiornate per " + iso + ".";
-          render();
+          state.msg = "Attività disponibili aggiornate per " + iso + "."; render();
         },
         addAct: async (e) => {
           e.preventDefault(); const f = e.target;
@@ -796,8 +714,8 @@
           const c = sb();
           if (c && state.user) {
             const ins = await c.from("activities").insert({
-              athlete_id: state.user.id, created_by: state.user.id,
-              activity_date: item.date, activity_type: item.type, title: item.title, description: item.notes, status: "todo"
+              athlete_id: state.user.id, created_by: state.user.id, activity_date: item.date,
+              activity_type: item.type, title: item.title, description: item.notes, status: "todo"
             });
             if (ins.error) { state.error = ins.error.message; return render(); }
             await syncDb();
@@ -814,156 +732,83 @@
         addDiary: async (e) => {
           e.preventDefault(); const f = e.target;
           const entry = {
-            date: f.date.value,
-            rpe: Number(f.rpe.value),
-            sleep: Number(f.sleep.value),
-            mood: f.mood.value,
-            water: f.water.value,
-            pain: f.pain.value.trim(),
-            notes: f.notes.value.trim()
+            date: f.date.value, rpe: Number(f.rpe.value), sleep: Number(f.sleep.value),
+            mood: f.mood.value, water: f.water.value, pain: f.pain.value.trim(), notes: f.notes.value.trim()
           };
           const c = sb();
           if (c && state.user) {
             const ins = await c.from("athlete_diary").insert({
-              athlete_id: state.user.id,
-              entry_date: entry.date,
-              rpe: entry.rpe,
-              sleep: entry.sleep,
-              water: entry.water,
-              mood: entry.mood,
-              pain: entry.pain,
-              notes: entry.notes
+              athlete_id: state.user.id, entry_date: entry.date, rpe: entry.rpe, sleep: entry.sleep,
+              water: entry.water, mood: entry.mood, pain: entry.pain, notes: entry.notes
             });
             if (ins.error) { state.error = "Errore salvataggio diario: " + ins.error.message; return render(); }
             await syncDb();
-          } else {
-            store.diary.unshift(Object.assign({ id: Date.now() }, entry));
-            save();
-          }
+          } else { store.diary.unshift(Object.assign({ id: Date.now() }, entry)); save(); }
           state.msg = "Voce di diario salvata."; render();
         },
         tMode: (m) => { state.tMode = m; render(); },
-        swToggle: () => {
-          if (state.swOn) {
-            state.swMs = currentSwMs();
-            state.swOn = false;
-          } else {
-            state.swAnchor = performance.now();
-            state.swOn = true;
-          }
-          render();
-        },
-        swReset: () => {
-          state.swOn = false;
-          state.swMs = 0;
-          state.swAnchor = 0;
-          state.swLastLapMs = 0;
-          state.laps = [];
-          render();
-        },
+        swToggle: () => { if (state.swOn) { state.swMs = currentSwMs(); state.swOn = false; } else { state.swAnchor = performance.now(); state.swOn = true; } render(); },
+        swReset: () => { state.swOn = false; state.swMs = 0; state.swAnchor = 0; state.swLastLapMs = 0; state.laps = []; render(); },
         swLap: () => {
           const totalMs = Math.round(currentSwMs());
           const splitMs = Math.max(0, totalMs - state.swLastLapMs);
           state.swLastLapMs = totalMs;
-          const lapNumber = state.laps.length + 1;
-          state.laps.unshift({ num: lapNumber, totalMs, splitMs });
+          state.laps.unshift({ num: state.laps.length + 1, totalMs, splitMs });
           render();
         },
-        cdPreset: (s) => {
-          state.cdOn = false;
-          state.cdInitialMs = s * 1000;
-          state.cdMs = s * 1000;
-          state.cdAnchor = 0;
-          render();
-        },
+        cdPreset: (s) => { state.cdOn = false; state.cdInitialMs = s * 1000; state.cdMs = s * 1000; state.cdAnchor = 0; render(); },
         cdSetMinSec: (mins, secs) => {
-          const m = Math.max(0, Number(mins) || 0);
-          const s = Math.max(0, Math.min(59, Number(secs) || 0));
-          const ms = Math.max(1000, (m * 60 + s) * 1000);
-          state.cdOn = false;
-          state.cdInitialMs = ms;
-          state.cdMs = ms;
-          state.cdAnchor = 0;
-          const el = document.getElementById("clock");
-          if (el) el.textContent = clockText();
+          const ms = Math.max(1000, ((Math.max(0, Number(mins) || 0) * 60) + Math.max(0, Math.min(59, Number(secs) || 0))) * 1000);
+          state.cdOn = false; state.cdInitialMs = ms; state.cdMs = ms; state.cdAnchor = 0;
+          const el = document.getElementById("clock"); if (el) el.textContent = clockText();
         },
         cdToggle: () => {
-          if (state.cdOn) {
-            state.cdMs = currentCdMs();
-            state.cdOn = false;
-          } else {
-            if (state.cdMs <= 0) state.cdMs = state.cdInitialMs;
-            state.cdAnchor = performance.now();
-            state.cdOn = true;
-          }
+          if (state.cdOn) { state.cdMs = currentCdMs(); state.cdOn = false; }
+          else { if (state.cdMs <= 0) state.cdMs = state.cdInitialMs; state.cdAnchor = performance.now(); state.cdOn = true; }
           render();
         },
-        cdRestart: () => {
-          state.cdOn = false;
-          state.cdMs = state.cdInitialMs;
-          state.cdAnchor = 0;
-          render();
-        },
+        cdRestart: () => { state.cdOn = false; state.cdMs = state.cdInitialMs; state.cdAnchor = 0; render(); },
         cirSet: (k, v) => {
           const val = Math.max(k === "prep" || k === "rest" ? 0 : 1, Number(v) || 0);
-          state.cir[k] = val;
-          state.cir.on = false;
-          state.cir.round = 1;
+          state.cir[k] = val; state.cir.on = false; state.cir.round = 1;
           state.cir.phase = state.cir.prep > 0 ? "prep" : "work";
           state.cir.leftMs = (state.cir.phase === "prep" ? state.cir.prep : state.cir.work) * 1000;
           render();
         },
-        cirStep: (d) => {
-          state.cir.rounds = Math.max(1, state.cir.rounds + d);
-          if (state.cir.round > state.cir.rounds) state.cir.round = state.cir.rounds;
-          render();
-        },
+        cirStep: (d) => { state.cir.rounds = Math.max(1, state.cir.rounds + d); if (state.cir.round > state.cir.rounds) state.cir.round = state.cir.rounds; render(); },
         cirToggle: () => {
-          if (state.cir.on) {
-            state.cir.on = false;
-          } else {
+          if (state.cir.on) state.cir.on = false;
+          else {
             if (state.cir.leftMs <= 0) {
-              state.cir.round = 1;
-              state.cir.phase = state.cir.prep > 0 ? "prep" : "work";
+              state.cir.round = 1; state.cir.phase = state.cir.prep > 0 ? "prep" : "work";
               state.cir.leftMs = (state.cir.phase === "prep" ? state.cir.prep : state.cir.work) * 1000;
             }
-            state.cir.anchor = performance.now();
-            state.cir.on = true;
+            state.cir.anchor = performance.now(); state.cir.on = true;
           }
           render();
         },
         cirReset: () => {
-          state.cir.on = false;
-          state.cir.round = 1;
+          state.cir.on = false; state.cir.round = 1;
           state.cir.phase = state.cir.prep > 0 ? "prep" : "work";
           state.cir.leftMs = (state.cir.phase === "prep" ? state.cir.prep : state.cir.work) * 1000;
-          state.cir.anchor = 0;
-          render();
+          state.cir.anchor = 0; render();
         },
         saveProfile: async (e) => {
           e.preventDefault(); const f = e.target;
-          store.profile.full_name = f.full_name.value.trim();
-          store.profile.gender = normGender(f.gender.value);
-          store.profile.birth_date = f.birth_date.value;
-          store.profile.club_id = f.club_id.value.trim();
-          store.profile.specialties = f.specialties.value.trim();
-          store.profile.pb = f.pb.value.trim();
-          store.profile.height = f.height.value.trim();
-          store.profile.body_weight = f.body_weight.value.trim();
-          store.profile.emergency_contact = f.emergency_contact.value.trim();
+          Object.assign(store.profile, {
+            full_name: f.full_name.value.trim(), gender: normGender(f.gender.value),
+            birth_date: f.birth_date.value, club_id: f.club_id.value.trim(),
+            specialties: f.specialties.value.trim(), pb: f.pb.value.trim(),
+            height: f.height.value.trim(), body_weight: f.body_weight.value.trim(),
+            emergency_contact: f.emergency_contact.value.trim()
+          });
           save();
           const c = sb();
           if (c && state.user) {
             const r = await c.from("profiles").update({
-              full_name: store.profile.full_name,
-              gender: store.profile.gender,
-              birth_date: store.profile.birth_date,
-              club_id: store.profile.club_id,
-              specialties: store.profile.specialties,
-              pb: store.profile.pb,
-              height: store.profile.height,
-              body_weight: store.profile.body_weight,
-              emergency_contact: store.profile.emergency_contact
+              full_name: store.profile.full_name, gender: store.profile.gender, birth_date: store.profile.birth_date,
+              club_id: store.profile.club_id, specialties: store.profile.specialties, pb: store.profile.pb,
+              height: store.profile.height, body_weight: store.profile.body_weight, emergency_contact: store.profile.emergency_contact
             }).eq("id", state.user.id);
             if (r.error) state.error = "Errore salvataggio profilo: " + r.error.message;
           }
@@ -971,50 +816,27 @@
         },
         approveUser: async (id) => {
           const u = store.users.find(x => x.id === id); if (!u) return;
-          u.approval_status = "approved";
-          save();
-          const c = sb();
-          if (c) {
-            const r = await c.from("profiles").update({ approval_status: "approved" }).eq("id", id);
-            if (r.error) state.error = r.error.message;
-          }
-          state.msg = (u.full_name || u.email) + " " + tStatus("approved", u.gender) + " e spostato in Iscritti.";
-          render();
+          u.approval_status = "approved"; save();
+          const c = sb(); if (c) { const r = await c.from("profiles").update({ approval_status: "approved" }).eq("id", id); if (r.error) state.error = r.error.message; }
+          state.msg = (u.full_name || u.email) + " " + tStatus("approved", u.gender) + " e spostato in Iscritti."; render();
         },
         rejectUser: async (id) => {
           const u = store.users.find(x => x.id === id); if (!u) return;
           store.users = store.users.filter(x => x.id !== id);
-          store.members = store.members.filter(m => String(m.user_id) !== String(id));
-          save();
-          const c = sb();
-          if (c) {
-            const d = await c.from("profiles").delete().eq("id", id);
-            if (d.error) state.error = d.error.message;
-          }
-          state.msg = "Richiesta eliminata: la persona può riprovare a fare il login.";
-          render();
+          store.members = store.members.filter(m => String(m.user_id) !== String(id)); save();
+          const c = sb(); if (c) { const d = await c.from("profiles").delete().eq("id", id); if (d.error) state.error = d.error.message; }
+          state.msg = "Richiesta eliminata: la persona può riprovare a fare il login."; render();
         },
         setRole: async (id, reqRole) => {
           const u = store.users.find(x => x.id === id); if (!u) return;
-          u.requested_role = reqRole;
-          u.enabled_features = (DEFAULTS[reqRole] || DEFAULTS.athlete).slice();
-          save();
-          const c = sb();
-          if (c) {
-            const r = await c.from("profiles").update({ requested_role: reqRole, enabled_features: u.enabled_features }).eq("id", id);
-            if (r.error) state.error = r.error.message;
-          }
+          u.requested_role = reqRole; u.enabled_features = (DEFAULTS[reqRole] || DEFAULTS.athlete).slice(); save();
+          const c = sb(); if (c) { const r = await c.from("profiles").update({ requested_role: reqRole, enabled_features: u.enabled_features }).eq("id", id); if (r.error) state.error = r.error.message; }
           state.msg = "Ruolo aggiornato: " + tRole(reqRole, u.gender) + "."; render();
         },
         setCoachTag: async (id, tag) => {
           const u = store.users.find(x => x.id === id); if (!u) return;
-          u.coach_tag = tag;
-          save();
-          const c = sb();
-          if (c) {
-            const r = await c.from("profiles").update({ coach_tag: tag }).eq("id", id);
-            if (r.error) state.error = r.error.message;
-          }
+          u.coach_tag = tag; save();
+          const c = sb(); if (c) { const r = await c.from("profiles").update({ coach_tag: tag }).eq("id", id); if (r.error) state.error = r.error.message; }
           state.msg = "Tag aggiornato: " + (tag || "nessuno") + "."; render();
         },
         toggleFeat: async (id, feat) => {
@@ -1039,14 +861,8 @@
         toggleMember: async (gid, uid, mrole) => {
           const idx = store.members.findIndex(m => String(m.group_id) === String(gid) && String(m.user_id) === String(uid));
           const c = sb();
-          if (idx >= 0) {
-            store.members.splice(idx, 1);
-            if (c) await c.from("group_members").delete().eq("group_id", gid).eq("user_id", uid);
-          } else {
-            const row = { group_id: gid, user_id: uid, member_role: mrole || "athlete" };
-            store.members.push(row);
-            if (c) await c.from("group_members").upsert(row, { onConflict: "group_id,user_id" });
-          }
+          if (idx >= 0) { store.members.splice(idx, 1); if (c) await c.from("group_members").delete().eq("group_id", gid).eq("user_id", uid); }
+          else { const row = { group_id: gid, user_id: uid, member_role: mrole || "athlete" }; store.members.push(row); if (c) await c.from("group_members").upsert(row, { onConflict: "group_id,user_id" }); }
           save(); render();
         }
       };
@@ -1062,7 +878,7 @@
               '<strong>' + (u.full_name || u.email) + '</strong> ' +
               '<span class="chip">' + tRole(u.requested_role, ug) + '</span> ' +
               (u.coach_tag ? '<span class="chip chip-blue">' + u.coach_tag + '</span> ' : '') +
-              '<span class="chip" style="background:#e2e8f0;color:#0f172a;">' + (ug === "F" ? "Femmina" : "Maschio") + '</span>' +
+              '<span class="chip" style="background:#e4e4e7;color:#18181b;">' + (ug === "F" ? "Femmina" : "Maschio") + '</span>' +
               '<div style="font-size:12px;color:#64748b;margin-top:2px;">' + u.email + '</div>' +
             '</div>' +
             '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
@@ -1115,7 +931,7 @@
           const su = state.mode === "signup";
           app.innerHTML =
             '<div class="auth-wrap"><div class="auth-card">' +
-              '<div class="brand" style="margin-bottom:14px;"><div class="crest">AA</div><div><strong>AndromedApp</strong><div style="font-size:12px;color:#64748b;">ASD Atletica Andromeda</div></div></div>' +
+              '<div class="brand" style="margin-bottom:14px;"><div class="logo-box">' + LOGO_SVG + '</div><div><strong>AndromedApp</strong><div style="font-size:12px;color:#64748b;">ASD Atletica Andromeda</div></div></div>' +
               (state.error ? '<div class="alert err">' + state.error + '</div>' : '') +
               (state.msg ? '<div class="alert ok">' + state.msg + '</div>' : '') +
               '<form onsubmit="app.auth(event)">' +
@@ -1134,7 +950,7 @@
                 (!su
                   ? '<div class="remember-row"><input id="rememberCheck" name="remember_session" type="checkbox" ' + (state.rememberSession ? "checked" : "") + ' onchange="app.toggleRemember(this.checked)" /><label for="rememberCheck">Rimani connesso</label></div>'
                   : '') +
-                '<button class="btn btn-gold" style="width:100%;" type="submit" ' + (state.busy ? "disabled" : "") + '>' + (state.busy ? "Attendere..." : (su ? "Invia richiesta" : "Accedi")) + '</button>' +
+                '<button class="btn btn-rose" style="width:100%;" type="submit" ' + (state.busy ? "disabled" : "") + '>' + (state.busy ? "Attendere..." : (su ? "Invia richiesta" : "Accedi")) + '</button>' +
               '</form>' +
               '<button class="btn btn-light" style="width:100%;margin-top:10px;" onclick="app.toggleMode()">' + (su ? "Hai gia un account? Accedi" : "Crea un nuovo account") + '</button>' +
             '</div></div>';
@@ -1145,7 +961,7 @@
         if (!isAdmin() && !state.rlsBlocked && store.profile.approval_status !== "approved") {
           app.innerHTML =
             '<div class="auth-wrap"><div class="auth-card">' +
-              '<strong>Account in attesa</strong>' +
+              '<div class="brand" style="margin-bottom:12px;"><div class="logo-box">' + LOGO_SVG + '</div><strong>Account in attesa</strong></div>' +
               '<div class="banner" style="margin:12px 0;">Ruolo: ' + tRole(store.profile.requested_role, myGender) + ' · Stato: ' + tStatus(store.profile.approval_status, myGender) + '</div>' +
               '<button class="btn btn-light" style="width:100%;" onclick="app.logout()">Esci</button>' +
             '</div></div>';
@@ -1159,23 +975,19 @@
 
         if (state.tab === "richieste" && isAdmin()) {
           const pending = store.users.filter(u => u.role !== "admin" && (u.approval_status || "pending") === "pending");
-          body = pending.length
-            ? pending.map(u => renderUserCard(u, true)).join("")
-            : '<div class="banner">Nessuna richiesta in attesa.</div>';
+          body = pending.length ? pending.map(u => renderUserCard(u, true)).join("") : '<div class="banner">Nessuna richiesta in attesa.</div>';
         } else if (state.tab === "iscritti" && isAdmin()) {
           const approved = store.users.filter(u => u.role !== "admin" && u.approval_status === "approved");
           const filtered = state.userFilter === "all" ? approved : approved.filter(u => u.requested_role === state.userFilter);
           body =
             '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">' +
               ["all", "athlete", "coach", "both"].map(f =>
-                '<button class="btn ' + (state.userFilter === f ? "btn-copper" : "btn-light") + '" onclick="app.setUserFilter(\'' + f + '\')">' +
+                '<button class="btn ' + (state.userFilter === f ? "btn-ink" : "btn-light") + '" onclick="app.setUserFilter(\'' + f + '\')">' +
                   (f === "all" ? "Tutti (" + approved.length + ")" : tRole(f, "M")) +
                 '</button>'
               ).join("") +
             '</div>' +
-            (filtered.length
-              ? filtered.map(u => renderUserCard(u, false)).join("")
-              : '<div class="banner">Nessun iscritto in questa categoria.</div>');
+            (filtered.length ? filtered.map(u => renderUserCard(u, false)).join("") : '<div class="banner">Nessun iscritto in questa categoria.</div>');
         } else if (state.tab === "gruppi" && isAdmin()) {
           body =
             '<form class="card" onsubmit="app.createGroup(event)">' +
@@ -1184,7 +996,7 @@
                 '<div class="field"><label>Nome gruppo</label><input name="name" required placeholder="Es. Velocita Assoluti" /></div>' +
                 '<div class="field"><label>Categoria / Note</label><input name="category" placeholder="Es. 100/200m" /></div>' +
               '</div>' +
-              '<button class="btn btn-gold" type="submit">+ Crea gruppo</button>' +
+              '<button class="btn btn-rose" type="submit">+ Crea gruppo</button>' +
             '</form>' +
             (store.groups.length
               ? store.groups.map(g => '<div class="card"><strong>' + g.name + '</strong> <span class="chip">' + (g.category || "Gruppo") + '</span><div style="font-size:13px;color:#64748b;margin-top:6px;">Membri assegnati: ' + store.members.filter(m => String(m.group_id) === String(g.id)).length + '</div></div>').join("")
@@ -1192,7 +1004,7 @@
         } else if (state.tab === "oggi") {
           body = dayActs.length
             ? dayActs.map(a =>
-                '<div class="row" style="border-left:4px solid ' + ((TYPE_META[a.type] || {}).color || "#c2410c") + ';">' +
+                '<div class="row" style="border-left:4px solid ' + ((TYPE_META[a.type] || {}).color || "#db2777") + ';">' +
                   '<div>' + typeBadge(a.type) + ' <strong style="margin-left:8px;">' + a.title + '</strong>' +
                     (a.notes ? '<div style="font-size:12px;color:#64748b;margin-top:4px;">' + a.notes + '</div>' : '') +
                   '</div>' +
@@ -1201,7 +1013,7 @@
               ).join("")
             : '<div class="banner" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">' +
                 '<strong>Nessun allenamento per oggi</strong>' +
-                '<button class="btn btn-copper" onclick="app.setTab(\'calendario\');state.showForm=true;render();">+ Aggiungi allenamento non pianificato</button>' +
+                '<button class="btn btn-ink" onclick="app.setTab(\'calendario\');state.showForm=true;render();">+ Aggiungi allenamento non pianificato</button>' +
               '</div>';
         } else if (state.tab === "calendario") {
           const p = state.month.split("-"), y = Number(p[0]), m = Number(p[1]);
@@ -1211,15 +1023,14 @@
           const slots = store.availabilitySlots || {};
           let days = "";
           for (let i = 0; i < 42; i++) {
-            const d = new Date(start);
-            d.setDate(start.getDate() + i);
+            const d = new Date(start); d.setDate(start.getDate() + i);
             const iso = toLocalIso(d);
             const matches = store.activities.filter(x => x.date === iso && (state.filter === "all" || x.type === state.filter));
             const isAvail = avail.includes(iso);
             const daySlots = Array.isArray(slots[iso]) ? slots[iso] : [];
             const bgStyle = availBgStyle(daySlots, isAvail);
             const dots = matches.slice(0, 4).map(x => {
-              const meta = TYPE_META[x.type] || { color: "#f59e0b", initial: "•" };
+              const meta = TYPE_META[x.type] || { color: "#db2777", initial: "•" };
               return '<span class="dot" style="background:' + meta.color + ';" title="' + (meta.label || x.type) + '">' + (meta.initial || "•") + '</span>';
             }).join("");
             days += '<button class="cal-day' + (d.getMonth() !== m - 1 ? " muted" : "") + (isAvail ? " avail" : "") + (iso === todayIso ? " today" : "") + (iso === state.date ? " active" : "") + '" style="' + bgStyle + '" onclick="app.pickDay(\'' + iso + '\')"><span>' + d.getDate() + '</span><span class="dots">' + dots + '</span></button>';
@@ -1233,15 +1044,14 @@
               '<button class="btn btn-teal" onclick="app.toggleAvail()">+ Disponibilità settimana (' + weekLabel + ')</button>' +
               '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
                 ["all", "pista", "palestra", "gara", "massaggio"].map(t => {
-                  const active = state.filter === t;
-                  const meta = TYPE_META[t];
+                  const active = state.filter === t; const meta = TYPE_META[t];
                   const style = active && meta ? 'background:' + meta.color + ';color:#fff;' : '';
-                  return '<button class="btn ' + (active && !meta ? "btn-copper" : (active ? "" : "btn-light")) + '" style="padding:7px 11px;font-size:12px;' + style + '" onclick="app.setFilter(\'' + t + '\')">' + (t === "all" ? "Tutte" : meta.label + ' (' + meta.initial + ')') + '</button>';
+                  return '<button class="btn ' + (active && !meta ? "btn-ink" : (active ? "" : "btn-light")) + '" style="padding:7px 11px;font-size:12px;' + style + '" onclick="app.setFilter(\'' + t + '\')">' + (t === "all" ? "Tutte" : meta.label + ' (' + meta.initial + ')') + '</button>';
                 }).join("") +
               '</div>' +
             '</div>' +
             (state.showAvail
-              ? '<div class="card" style="border-left:4px solid #0f766e;">' +
+              ? '<div class="card" style="border-left:4px solid var(--rose);">' +
                   '<div class="row" style="border:0;padding:0;margin-bottom:10px;">' +
                     '<strong>Disponibilità e attività per la settimana ' + weekLabel + '</strong>' +
                     '<div style="display:flex;gap:6px;">' +
@@ -1256,9 +1066,7 @@
                       const daySlots = Array.isArray(slots[wd.iso]) ? slots[wd.iso] : [];
                       return '<div class="week-col ' + (isAvail ? "active-col" : "") + '" style="' + availBgStyle(daySlots, isAvail) + '">' +
                         '<button class="day-pill ' + (isAvail ? "active" : "") + '" onclick="app.toggleAvailDate(\'' + wd.iso + '\')"><span>' + wd.label + '</span><span style="font-size:14px;">' + wd.day + '/' + wd.month + '</span></button>' +
-                        AVAIL_TYPES.map(at =>
-                          '<label class="slot-check"><input type="checkbox" ' + (daySlots.includes(at.id) ? "checked" : "") + ' onchange="app.toggleAvailSlot(\'' + wd.iso + '\',\'' + at.id + '\')" /> ' + at.label + '</label>'
-                        ).join("") +
+                        AVAIL_TYPES.map(at => '<label class="slot-check"><input type="checkbox" ' + (daySlots.includes(at.id) ? "checked" : "") + ' onchange="app.toggleAvailSlot(\'' + wd.iso + '\',\'' + at.id + '\')" /> ' + at.label + '</label>').join("") +
                       '</div>';
                     }).join("") +
                   '</div>' +
@@ -1270,18 +1078,18 @@
                 '<div class="cal-grid"><div>L</div><div>M</div><div>M</div><div>G</div><div>V</div><div>S</div><div>D</div>' + days + '</div>' +
               '</div>' +
               '<div class="card">' +
-                '<div class="row" style="border:0;padding:0;margin-bottom:10px;"><strong>' + fmtDate(state.date) + '</strong><button class="btn btn-gold" onclick="app.toggleForm()">+ Proponi aggiunta</button></div>' +
+                '<div class="row" style="border:0;padding:0;margin-bottom:10px;"><strong>' + fmtDate(state.date) + '</strong><button class="btn btn-rose" onclick="app.toggleForm()">+ Proponi aggiunta</button></div>' +
                 (state.showForm
                   ? '<form onsubmit="app.addAct(event)" style="margin-bottom:12px;">' +
                       '<div class="field"><label>Data</label><input name="date" type="date" value="' + state.date + '" required /></div>' +
                       '<div class="field"><label>Cosa vuoi aggiungere</label><select name="type"><option value="pista">Pista</option><option value="palestra">Palestra</option><option value="gara">Gara</option><option value="massaggio">Massaggio</option></select></div>' +
                       '<div class="field"><label>Titolo</label><input name="title" required placeholder="Es. 6x60m blocchi" /></div>' +
                       '<div class="field"><label>Note</label><textarea name="notes" rows="2"></textarea></div>' +
-                      '<button class="btn btn-copper" type="submit">Salva</button>' +
+                      '<button class="btn btn-ink" type="submit">Salva</button>' +
                     '</form>'
                   : '') +
                 (list.length
-                  ? list.map(a => '<div class="row" style="border-left:4px solid ' + ((TYPE_META[a.type] || {}).color || "#c2410c") + ';"><div>' + typeBadge(a.type) + ' <strong style="margin-left:6px;">' + a.title + '</strong></div><button class="btn btn-light" onclick="app.toggleDone(\'' + a.id + '\')">' + tDone(a.done, myGender) + '</button></div>').join("")
+                  ? list.map(a => '<div class="row" style="border-left:4px solid ' + ((TYPE_META[a.type] || {}).color || "#db2777") + ';"><div>' + typeBadge(a.type) + ' <strong style="margin-left:6px;">' + a.title + '</strong></div><button class="btn btn-light" onclick="app.toggleDone(\'' + a.id + '\')">' + tDone(a.done, myGender) + '</button></div>').join("")
                   : '<div class="banner">Nessun elemento per questa data.</div>') +
               '</div>' +
             '</div>';
@@ -1306,7 +1114,7 @@
                 '<div class="field"><label>Dolori / Fastidi</label><input name="pain" placeholder="Es. nessun dolore, polpaccio sx..." /></div>' +
               '</div>' +
               '<div class="field"><label>Note e sensazioni</label><textarea name="notes" rows="2" placeholder="Come ti sei sentito/a in allenamento?"></textarea></div>' +
-              '<button class="btn btn-copper" type="submit">Salva nel diario</button>' +
+              '<button class="btn btn-ink" type="submit">Salva nel diario</button>' +
             '</form>' +
             (store.diary.length
               ? store.diary.map(d =>
@@ -1322,11 +1130,8 @@
           const curMin = Math.floor(curTotalSec / 60);
           const curSec = curTotalSec % 60;
           const presets = [
-            { label: "1 min", sec: 60 },
-            { label: "2:30", sec: 150 },
-            { label: "3 min", sec: 180 },
-            { label: "6 min", sec: 360 },
-            { label: "8 min", sec: 480 }
+            { label: "1 min", sec: 60 }, { label: "2:30", sec: 150 }, { label: "3 min", sec: 180 },
+            { label: "6 min", sec: 360 }, { label: "8 min", sec: 480 }
           ];
           const cv = currentCirView();
           const cirPct = Math.max(0, Math.min(100, (cv.leftMs / cirPhaseDurationMs(cv.phase)) * 100));
@@ -1345,12 +1150,12 @@
               (state.tMode === "sw"
                 ? '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;">' +
                     '<button class="btn btn-light" onclick="app.swReset()">Azzera</button>' +
-                    '<button class="btn btn-copper" onclick="app.swToggle()">' + (state.swOn ? "Pausa" : (state.swMs > 0 ? "Riprendi" : "Avvia")) + '</button>' +
+                    '<button class="btn btn-ink" onclick="app.swToggle()">' + (state.swOn ? "Pausa" : (state.swMs > 0 ? "Riprendi" : "Avvia")) + '</button>' +
                     '<button class="btn btn-light" onclick="app.swLap()">Giro</button>' +
                   '</div>' + renderLaps()
                 : state.tMode === "cd"
                   ? '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;">' +
-                      presets.map(p => '<button class="btn ' + (state.cdInitialMs === p.sec * 1000 ? "btn-copper" : "btn-light") + '" onclick="app.cdPreset(' + p.sec + ')">' + p.label + '</button>').join("") +
+                      presets.map(p => '<button class="btn ' + (state.cdInitialMs === p.sec * 1000 ? "btn-ink" : "btn-light") + '" onclick="app.cdPreset(' + p.sec + ')">' + p.label + '</button>').join("") +
                     '</div>' +
                     '<div class="grid-2" style="max-width:300px;margin:0 auto 14px;">' +
                       '<div class="field" style="margin:0;"><label style="text-align:center;">Minuti</label><input id="cdMin" type="number" min="0" max="180" value="' + curMin + '" oninput="app.cdSetMinSec(this.value, document.getElementById(\'cdSec\').value)" style="text-align:center;font-weight:800;font-size:18px;" /></div>' +
@@ -1358,7 +1163,7 @@
                     '</div>' +
                     '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">' +
                       '<button class="btn btn-light" onclick="app.cdRestart()">Restart</button>' +
-                      '<button class="btn btn-copper" onclick="app.cdToggle()">' + (state.cdOn ? "Pausa" : (state.cdMs > 0 && state.cdMs < state.cdInitialMs ? "Riprendi" : "Avvia")) + '</button>' +
+                      '<button class="btn btn-ink" onclick="app.cdToggle()">' + (state.cdOn ? "Pausa" : (state.cdMs > 0 && state.cdMs < state.cdInitialMs ? "Riprendi" : "Avvia")) + '</button>' +
                     '</div>'
                   : '<div class="grid-3" style="margin-bottom:12px;">' +
                       '<div class="field"><label>Lavoro (s)</label><input type="number" min="1" value="' + state.cir.work + '" onchange="app.cirSet(\'work\',this.value)" /></div>' +
@@ -1370,7 +1175,7 @@
                       '<strong>' + state.cir.rounds + ' serie</strong>' +
                       '<button class="btn btn-light" onclick="app.cirStep(1)">+1</button>' +
                       '<button class="btn btn-light" onclick="app.cirReset()">Azzera</button>' +
-                      '<button class="btn btn-copper" onclick="app.cirToggle()">' + (state.cir.on ? "Pausa" : "Avvia") + '</button>' +
+                      '<button class="btn btn-ink" onclick="app.cirToggle()">' + (state.cir.on ? "Pausa" : "Avvia") + '</button>' +
                     '</div>') +
             '</div>';
         } else if (state.tab === "profilo") {
@@ -1407,19 +1212,19 @@
                 '<div class="field"><label>Peso (kg)</label><input name="body_weight" value="' + (store.profile.body_weight || "") + '" placeholder="Es. 68" /></div>' +
                 '<div class="field"><label>Contatto emergenza</label><input name="emergency_contact" value="' + (store.profile.emergency_contact || "") + '" placeholder="Nome e telefono" /></div>' +
               '</div>' +
-              '<button class="btn btn-copper" type="submit">Salva profilo</button>' +
+              '<button class="btn btn-ink" type="submit">Salva profilo</button>' +
             '</form>';
         }
 
         let switcher = "";
         if (isAdmin()) {
-          switcher = '<div class="field" style="margin:0;"><label style="color:#94a3b8;">Vista ruolo</label><select onchange="app.setPreview(this.value)" style="background:#161d29;color:#fff;border-color:#334155;">' +
+          switcher = '<div class="field" style="margin:0;"><label style="color:#a1a1aa;">Vista ruolo</label><select onchange="app.setPreview(this.value)" style="background:#222024;color:#fff;border-color:#3f3f46;">' +
             '<option value="admin" ' + (viewRole() === "admin" ? "selected" : "") + '>Admin</option>' +
             '<option value="athlete" ' + (viewRole() === "athlete" ? "selected" : "") + '>' + tRole("athlete", myGender) + '</option>' +
             '<option value="coach" ' + (viewRole() === "coach" ? "selected" : "") + '>' + tRole("coach", myGender) + '</option>' +
           '</select></div>';
         } else if (isBoth()) {
-          switcher = '<div class="field" style="margin:0;"><label style="color:#94a3b8;">Modalità</label><select onchange="app.setPreview(this.value)" style="background:#161d29;color:#fff;border-color:#334155;">' +
+          switcher = '<div class="field" style="margin:0;"><label style="color:#a1a1aa;">Modalità</label><select onchange="app.setPreview(this.value)" style="background:#222024;color:#fff;border-color:#3f3f46;">' +
             '<option value="athlete" ' + (viewRole() === "athlete" ? "selected" : "") + '>' + tRole("athlete", myGender) + '</option>' +
             '<option value="coach" ' + (viewRole() === "coach" ? "selected" : "") + '>' + tRole("coach", myGender) + '</option>' +
           '</select></div>';
@@ -1429,12 +1234,12 @@
 
         app.innerHTML =
           '<div class="shell"><aside class="rail">' +
-            '<div class="brand"><div class="crest">AA</div><div><strong>AndromedApp</strong><div style="font-size:11px;color:#cbd5e1;">Atletica Andromeda</div></div></div>' +
+            '<div class="brand"><div class="logo-box">' + LOGO_SVG + '</div><div><strong>AndromedApp</strong><div style="font-size:11px;color:#d4d4d8;">Atletica Andromeda</div></div></div>' +
             switcher +
             '<nav class="nav">' + nav.map(n => '<button class="nav-btn ' + (state.tab === n.id ? "active" : "") + '" onclick="app.setTab(\'' + n.id + '\')">' + n.label + '</button>').join("") + '</nav>' +
             '<div style="margin-top:auto;display:grid;gap:8px;">' +
               (isAdmin()
-                ? '<button class="btn btn-gold" style="width:100%;justify-content:center;" onclick="app.exportBackup()">Esporta Backup JSON</button>' +
+                ? '<button class="btn btn-rose" style="width:100%;justify-content:center;" onclick="app.exportBackup()">Esporta Backup JSON</button>' +
                   '<button class="btn btn-light" style="width:100%;justify-content:center;" onclick="app.triggerImportBackup()">Ripristina Backup JSON</button>'
                 : '') +
               '<button class="btn btn-dark" style="width:100%;justify-content:center;" onclick="app.logout()">Esci</button>' +
@@ -1445,7 +1250,7 @@
             '<div class="hero"><div><h1 style="margin:0;font-size:26px;">' + (nav.find(x => x.id === state.tab) || nav[0]).label + '</h1><div style="font-size:13px;color:#64748b;">' + fmtDate(state.date) + '</div></div>' +
               '<div style="display:flex;gap:6px;align-items:center;">' +
                 '<button class="btn btn-light" onclick="app.shiftDay(-1)">&lt;</button>' +
-                '<button class="btn btn-gold" onclick="app.goToday()">Oggi</button>' +
+                '<button class="btn btn-rose" onclick="app.goToday()">Oggi</button>' +
                 '<button class="btn btn-light" onclick="app.shiftDay(1)">&gt;</button>' +
               '</div>' +
             '</div>' +
@@ -1460,25 +1265,19 @@
         if (c.auth.onAuthStateChange) {
           c.auth.onAuthStateChange(async function (event, session) {
             if (session && session.user) {
-              state.user = session.user;
-              state.authed = true;
+              state.user = session.user; state.authed = true;
               if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
                 await syncDb();
                 if (state.tab === "oggi" && isAdmin() && viewRole() === "admin") state.tab = "richieste";
               }
               render();
-            } else if (event === "SIGNED_OUT") {
-              state.authed = false;
-              state.user = null;
-              render();
-            }
+            } else if (event === "SIGNED_OUT") { state.authed = false; state.user = null; render(); }
           });
         }
         if (c.auth.getSession) {
           c.auth.getSession().then(async function (res) {
             if (res && res.data && res.data.session && res.data.session.user) {
-              state.user = res.data.session.user;
-              state.authed = true;
+              state.user = res.data.session.user; state.authed = true;
               await syncDb();
               state.tab = (isAdmin() && viewRole() === "admin") ? "richieste" : "oggi";
               render();
