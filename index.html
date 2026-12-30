@@ -8,53 +8,83 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #f6f4f6; --panel: #ffffff; --rail: #141416; --rail-2: #222024;
-      --rose: #db2777; --rose-soft: #fdf2f8; --rose-line: #fbcfe8;
-      --ink: #18181b; --muted: #64748b; --line: #e4e4e7; --r: 16px;
+      --bg: #fdf2f8;
+      --panel: #fff9fc;
+      --rail: #4a0e2e;
+      --rail-2: #831843;
+      --rose: #db2777;
+      --rose-mid: #f472b6;
+      --rose-soft: #fce7f3;
+      --rose-line: #f9a8d4;
+      --ink: #2b091b;
+      --muted: #9d174d;
+      --line: #f5d0fe;
+      --r: 16px;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: "Inter", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #fdf2f8 0%, #fae8ff 100%);
+      color: var(--ink);
+    }
     .shell { display: flex; min-height: 100vh; }
     .rail {
-      width: 268px; flex-shrink: 0; background: linear-gradient(180deg, var(--rail), var(--rail-2));
-      color: #fff; padding: 20px 16px; display: flex; flex-direction: column; gap: 14px;
-      border-right: 3px solid var(--rose-line); position: sticky; top: 0; height: 100vh;
+      width: 272px; flex-shrink: 0;
+      background: linear-gradient(180deg, var(--rail), var(--rail-2));
+      color: #fdf2f8; padding: 20px 16px; display: flex; flex-direction: column; gap: 14px;
+      border-right: 3px solid var(--rose-mid); position: sticky; top: 0; height: 100vh;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .logo-box {
-      width: 58px; height: 46px; border-radius: 12px; background: #ffffff;
-      display: grid; place-items: center; padding: 4px 6px; flex-shrink: 0;
-      border: 1px solid rgba(255,255,255,0.18);
+      width: 68px; height: 52px; border-radius: 12px;
+      background: linear-gradient(135deg, #fce7f3, #f9a8d4);
+      display: grid; place-items: center; padding: 4px; flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.45); overflow: hidden;
     }
-    .logo-box svg { width: 100%; height: 100%; display: block; }
+    .logo-box img {
+      width: 100%; height: 100%; object-fit: contain; display: block;
+    }
     .nav { display: flex; flex-direction: column; gap: 6px; }
     .nav-btn {
       width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid transparent;
-      background: transparent; color: #d4d4d8; font-weight: 700; text-align: left; cursor: pointer;
+      background: transparent; color: #fbcfe8; font-weight: 700; text-align: left; cursor: pointer;
     }
-    .nav-btn.active { background: rgba(244,114,182,0.18); border-color: rgba(244,114,182,0.5); color: #fbcfe8; }
+    .nav-btn.active {
+      background: rgba(244,114,182,0.28);
+      border-color: #f9a8d4;
+      color: #ffffff;
+    }
     .main { flex: 1; padding: 24px 30px; max-width: 1160px; }
-    .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; margin-bottom: 16px; transition: background 0.25s ease, border-color 0.25s ease; }
+    .card {
+      background: var(--panel); border: 1px solid var(--rose-line);
+      border-radius: var(--r); padding: 20px; margin-bottom: 16px;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
     .card.cir-card-prep { background: #fefce8; border-color: #facc15; }
     .card.cir-card-work { background: #f0fdf4; border-color: #4ade80; }
     .card.cir-card-rest { background: #fef2f2; border-color: #f87171; }
     .hero {
-      background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--ink);
+      background: linear-gradient(135deg, #ffffff 0%, #fce7f3 100%);
+      border: 1px solid var(--rose-line); border-left: 5px solid var(--rose);
       border-radius: var(--r); padding: 18px 22px; display: flex; justify-content: space-between;
       align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
     }
-    .banner { background: var(--rose-soft); border: 1px solid var(--rose-line); border-radius: var(--r); padding: 22px; }
+    .banner {
+      background: linear-gradient(135deg, #fce7f3, #fae8ff);
+      border: 1px solid var(--rose-line); border-radius: var(--r); padding: 22px;
+    }
     .btn {
       padding: 10px 15px; border-radius: 12px; border: 1px solid transparent;
       font-weight: 800; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     }
     .btn-rose { background: var(--rose); color: #fff; }
-    .btn-ink { background: var(--ink); color: #fff; }
-    .btn-teal { background: #0f766e; color: #fff; }
-    .btn-light { background: #fff; color: var(--ink); border-color: var(--line); }
-    .btn-dark { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.22); }
+    .btn-magenta { background: #a21caf; color: #fff; }
+    .btn-soft { background: #fbcfe8; color: #500724; border-color: #f472b6; }
+    .btn-light { background: #fff9fc; color: #500724; border-color: var(--rose-line); }
+    .btn-dark { background: rgba(251,207,232,0.16); color: #fdf2f8; border-color: rgba(249,168,212,0.45); }
     .btn-ok { background: #15803d; color: #fff; }
-    .btn-err { background: #b91c1c; color: #fff; }
+    .btn-err { background: #be123c; color: #fff; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
@@ -63,12 +93,12 @@
     .cal-day {
       height: 54px; border-radius: 10px; border: 1px solid transparent; background: transparent;
       font-weight: 700; cursor: pointer; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 3px; padding: 2px;
+      align-items: center; justify-content: center; gap: 3px; padding: 2px; color: var(--ink);
     }
-    .cal-day.muted { color: #94a3b8; }
+    .cal-day.muted { color: #c084fc; }
     .cal-day.today { border-color: var(--rose); }
-    .cal-day.avail { background: #fdf2f8; border-color: #f9a8d4; }
-    .cal-day.active { background: var(--rail) !important; color: #fff; border-color: var(--rail) !important; }
+    .cal-day.avail { background: #fce7f3; border-color: #f472b6; }
+    .cal-day.active { background: var(--rose) !important; color: #fff; border-color: #831843 !important; }
     .dots { display: flex; gap: 3px; justify-content: center; min-height: 15px; flex-wrap: wrap; }
     .dot {
       width: 15px; height: 15px; border-radius: 999px; display: inline-flex;
@@ -77,18 +107,27 @@
     }
     .field { display: grid; gap: 6px; margin-bottom: 12px; }
     label { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
-    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 14px; font-family: inherit; }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; }
-    .chip { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #fce7f3; color: #9d174d; text-transform: uppercase; }
-    .chip-blue { background: #e4e4e7; color: #18181b; }
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #e4e4e7; padding: 4px; border-radius: 12px; margin-bottom: 14px; }
-    .tab-btn { padding: 10px; border: 0; border-radius: 9px; background: transparent; font-weight: 800; cursor: pointer; }
-    .tab-btn.active { background: #fff; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--rose-line); background: #fff; font-size: 14px; font-family: inherit; color: var(--ink);
+    }
+    .row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 12px 14px; border: 1px solid var(--rose-line); background: #fff; border-radius: 12px; margin-bottom: 8px;
+    }
+    .chip { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #fbcfe8; color: #831843; text-transform: uppercase; }
+    .chip-blue { background: #f5d0fe; color: #701a75; }
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      background: #fbcfe8; padding: 4px; border-radius: 12px; margin-bottom: 14px;
+    }
+    .tab-btn { padding: 10px; border: 0; border-radius: 9px; background: transparent; font-weight: 800; cursor: pointer; color: #500724; }
+    .tab-btn.active { background: #db2777; color: #fff; }
     .clock {
       font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
       font-size: 56px; font-weight: 800; text-align: center; padding: 14px 0;
       font-variant-numeric: tabular-nums; letter-spacing: 0.02em; white-space: nowrap;
-      width: 100%; display: block;
+      width: 100%; display: block; color: #111827;
     }
     .cir-banner { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
     .cir-badge {
@@ -99,7 +138,7 @@
     .cir-badge.work { background: #bbf7d0; color: #166534; border: 1px solid #16a34a; }
     .cir-badge.rest { background: #fecaca; color: #991b1b; border: 1px solid #dc2626; }
     .cir-bar {
-      height: 8px; border-radius: 999px; background: rgba(24,24,27,0.1);
+      height: 8px; border-radius: 999px; background: rgba(131,24,67,0.14);
       overflow: hidden; margin: 0 auto 16px; max-width: 440px;
     }
     .cir-bar-fill { height: 100%; transition: width 0.08s linear; border-radius: 999px; }
@@ -108,45 +147,51 @@
     .cir-bar-fill.rest { background: #dc2626; }
     .lap-row {
       display: grid; grid-template-columns: 1fr auto auto; gap: 18px; align-items: center;
-      padding: 13px 16px; border-bottom: 1px solid var(--line);
+      padding: 13px 16px; border-bottom: 1px solid var(--rose-line);
       font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
       font-variant-numeric: tabular-nums;
     }
     .lap-row:last-child { border-bottom: 0; }
-    .lap-name { font-family: "Inter", system-ui, sans-serif; font-weight: 700; font-size: 14px; }
-    .lap-total { color: #52525b; font-size: 15px; font-weight: 600; }
-    .lap-split { color: var(--ink); font-size: 18px; font-weight: 900; }
-    .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: radial-gradient(circle at top, #fce7f3 0%, #f4f4f5 52%, #18181b 100%); }
-    .auth-card { width: 100%; max-width: 450px; background: #fff; border-radius: 18px; padding: 26px; border-top: 5px solid var(--ink); box-shadow: 0 20px 45px rgba(0,0,0,0.14); }
+    .lap-name { font-family: "Inter", system-ui, sans-serif; font-weight: 700; font-size: 14px; color: #831843; }
+    .lap-total { color: #9d174d; font-size: 15px; font-weight: 600; }
+    .lap-split { color: #111827; font-size: 18px; font-weight: 900; }
+    .auth-wrap {
+      min-height: 100vh; display: grid; place-items: center; padding: 20px;
+      background: linear-gradient(155deg, #fbcfe8 0%, #f472b6 45%, #831843 100%);
+    }
+    .auth-card {
+      width: 100%; max-width: 450px; background: #fff9fc; border-radius: 18px; padding: 26px;
+      border-top: 5px solid var(--rose); box-shadow: 0 20px 45px rgba(131,24,67,0.25);
+    }
     .alert { padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-bottom: 12px; white-space: pre-wrap; }
-    .err { background: #fee2e2; color: #b91c1c; }
-    .ok { background: #dcfce7; color: #15803d; }
+    .err { background: #ffe4e6; color: #be123c; }
+    .ok { background: #fce7f3; color: #831843; border: 1px solid #f472b6; }
     .check-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
     .check-row label { display: inline-flex; align-items: center; gap: 6px; text-transform: none; font-size: 13px; color: var(--ink); cursor: pointer; }
     .check-row input[type="checkbox"] { width: auto; }
     .remember-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
     .remember-row input[type="checkbox"] { width: auto; margin: 0; cursor: pointer; }
     .remember-row label { margin: 0; text-transform: none; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer; }
-    .sec-title { margin: 0 0 12px; font-size: 17px; font-weight: 800; }
-    .stat-card { background: #fafafa; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; text-align: center; }
-    .stat-val { font-size: 22px; font-weight: 900; color: var(--ink); }
+    .sec-title { margin: 0 0 12px; font-size: 17px; font-weight: 800; color: #831843; }
+    .stat-card { background: #fce7f3; border: 1px solid var(--rose-line); border-radius: 12px; padding: 12px 14px; text-align: center; }
+    .stat-val { font-size: 22px; font-weight: 900; color: #831843; }
     .stat-lbl { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
     .avatar-lg {
-      width: 64px; height: 64px; border-radius: 18px; background: var(--rail); color: #fbcfe8;
-      display: grid; place-items: center; font-weight: 900; font-size: 22px; flex-shrink: 0;
+      width: 64px; height: 64px; border-radius: 18px; background: linear-gradient(135deg, #db2777, #831843);
+      color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 22px; flex-shrink: 0;
     }
     .week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: start; }
     .week-col {
-      border: 1px solid var(--line); border-radius: 12px; background: #fafafa; padding: 8px;
+      border: 1px solid var(--rose-line); border-radius: 12px; background: #fff9fc; padding: 8px;
       display: flex; flex-direction: column; gap: 6px;
     }
-    .week-col.active-col { border-color: var(--rose); background: #fdf2f8; }
+    .week-col.active-col { border-color: var(--rose); background: #fce7f3; }
     .day-pill {
-      width: 100%; padding: 8px 6px; border-radius: 10px; border: 1px solid var(--line); background: #fff;
+      width: 100%; padding: 8px 6px; border-radius: 10px; border: 1px solid var(--rose-line); background: #fff;
       font-weight: 800; font-size: 12px; cursor: pointer; display: flex; flex-direction: column;
-      align-items: center; gap: 2px;
+      align-items: center; gap: 2px; color: #831843;
     }
-    .day-pill.active { background: var(--rail); color: #fff; border-color: var(--rail); }
+    .day-pill.active { background: var(--rose); color: #fff; border-color: var(--rose); }
     .slot-check {
       display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700;
       text-transform: none; color: var(--ink); cursor: pointer; padding: 2px 0;
@@ -155,7 +200,7 @@
     @media (max-width: 1040px) { .week-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     @media (max-width: 880px) {
       .shell { flex-direction: column; }
-      .rail { width: 100%; height: auto; position: static; border-right: 0; border-bottom: 3px solid var(--rose-line); }
+      .rail { width: 100%; height: auto; position: static; border-right: 0; border-bottom: 3px solid var(--rose-mid); }
       .nav { flex-direction: row; overflow-x: auto; }
       .nav-btn { width: auto; white-space: nowrap; }
       .main { padding: 16px; }
@@ -184,21 +229,19 @@
       ];
       const REMEMBER_KEY = "andromedapp_remember_session";
 
-      const LOGO_SVG =
-        '<svg viewBox="0 0 220 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Atletica Andromeda">' +
-          '<path d="M18 28C26 42 42 46 68 42C52 34 44 26 40 16C48 26 62 34 86 35C76 28 73 21 75 14C83 24 98 30 124 27C112 21 109 15 112 10C122 19 140 22 162 24C144 28 134 34 134 42C146 37 156 37 166 43C150 43 141 47 139 54C152 51 163 54 171 61C154 59 142 63 137 72C151 69 162 72 170 80C151 77 138 82 132 94C116 99 96 98 78 90C60 82 44 74 30 78C44 70 50 63 45 55C34 57 25 54 20 47C32 49 39 46 41 41C29 41 21 36 18 28Z" fill="#18181b"/>' +
-          '<path d="M126 24C148 16 178 20 194 34L204 22H214L198 96H176L180 79C168 92 150 98 130 96C108 94 98 78 104 56C110 38 118 29 126 24ZM144 77C162 79 178 68 182 52C185 40 176 33 158 34C140 35 129 46 127 59C125 70 132 76 144 77Z" fill="#18181b"/>' +
-          '<circle cx="155" cy="56" r="14" fill="#ffffff"/>' +
-        '</svg>';
+      // Inserisci qui il percorso o data-URL del file immagine originale del logo
+      const LOGO_SRC = "./logo-atletica-andromeda.png";
+      const LOGO_HTML =
+        '<img src="' + LOGO_SRC + '" alt="Atletica Andromeda" onerror="this.style.display=\'none\';this.parentNode.innerHTML=\'<span style=\\\'font-weight:900;font-size:13px;color:#831843;letter-spacing:.04em;\\\'>AA</span>\';" />';
 
       const COACH_TAGS = [
         "Velocità", "Mezzofondo", "Ostacoli", "Salti", "Lanci", "Forza / Palestra", "Settore Giovanile"
       ];
       const TYPE_META = {
-        pista: { label: "Pista", initial: "P", color: "#db2777", soft: "rgba(219, 39, 119, 0.12)", bg: "#fce7f3" },
-        palestra: { label: "Palestra", initial: "F", color: "#18181b", soft: "rgba(24, 24, 27, 0.10)", bg: "#e4e4e7" },
-        gara: { label: "Gara", initial: "G", color: "#dc2626", soft: "rgba(220, 38, 38, 0.12)", bg: "#fee2e2" },
-        massaggio: { label: "Massaggio", initial: "M", color: "#0f766e", soft: "rgba(15, 118, 110, 0.12)", bg: "#ccfbf1" }
+        pista: { label: "Pista", initial: "P", color: "#db2777", soft: "rgba(219, 39, 119, 0.16)", bg: "#fce7f3" },
+        palestra: { label: "Palestra", initial: "F", color: "#a21caf", soft: "rgba(162, 28, 175, 0.14)", bg: "#fae8ff" },
+        gara: { label: "Gara", initial: "G", color: "#be123c", soft: "rgba(190, 18, 60, 0.15)", bg: "#ffe4e6" },
+        massaggio: { label: "Massaggio", initial: "M", color: "#c026d3", soft: "rgba(192, 38, 211, 0.13)", bg: "#fdf4ff" }
       };
       const AVAIL_TYPES = [
         { id: "pista", label: "Pista" },
@@ -245,14 +288,12 @@
       }
       function availBgStyle(daySlots, isAvail) {
         if (!Array.isArray(daySlots) || !daySlots.length) {
-          return isAvail ? "background:#fdf2f8;border-color:#f9a8d4;" : "";
+          return isAvail ? "background:#fce7f3;border-color:#f472b6;" : "";
         }
         const colors = daySlots
-          .map(id => (TYPE_META[id] && TYPE_META[id].soft) || "rgba(219, 39, 119, 0.12)");
-        const border = (TYPE_META[daySlots[0]] && TYPE_META[daySlots[0]].soft.replace("0.12", "0.38")) || "#f9a8d4";
-        if (colors.length === 1) {
-          return "background:" + colors[0] + ";border-color:" + border + ";";
-        }
+          .map(id => (TYPE_META[id] && TYPE_META[id].soft) || "rgba(219, 39, 119, 0.16)");
+        const border = (TYPE_META[daySlots[0]] && TYPE_META[daySlots[0]].soft.replace("0.16", "0.45")) || "#f472b6";
+        if (colors.length === 1) return "background:" + colors[0] + ";border-color:" + border + ";";
         const step = 100 / colors.length;
         const stops = colors.map((c, idx) => c + " " + (idx * step) + "%, " + c + " " + ((idx + 1) * step) + "%").join(", ");
         return "background:linear-gradient(135deg, " + stops + ");border-color:" + border + ";";
@@ -878,8 +919,8 @@
               '<strong>' + (u.full_name || u.email) + '</strong> ' +
               '<span class="chip">' + tRole(u.requested_role, ug) + '</span> ' +
               (u.coach_tag ? '<span class="chip chip-blue">' + u.coach_tag + '</span> ' : '') +
-              '<span class="chip" style="background:#e4e4e7;color:#18181b;">' + (ug === "F" ? "Femmina" : "Maschio") + '</span>' +
-              '<div style="font-size:12px;color:#64748b;margin-top:2px;">' + u.email + '</div>' +
+              '<span class="chip">' + (ug === "F" ? "Femmina" : "Maschio") + '</span>' +
+              '<div style="font-size:12px;color:#9d174d;margin-top:2px;">' + u.email + '</div>' +
             '</div>' +
             '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
               '<select onchange="app.setRole(\'' + u.id + '\',this.value)" style="width:auto;">' +
@@ -899,11 +940,11 @@
                 : '<button class="btn btn-err" style="padding:8px 12px;font-size:12px;" onclick="app.rejectUser(\'' + u.id + '\')">Rimuovi</button>') +
             '</div>' +
           '</div>' +
-          '<div class="check-row" style="margin-bottom:10px;"><strong style="font-size:12px;">Funzioni:</strong>' +
+          '<div class="check-row" style="margin-bottom:10px;"><strong style="font-size:12px;color:#831843;">Funzioni:</strong>' +
             FEATURES.map(f => '<label><input type="checkbox" ' + (feats.includes(f.id) ? "checked" : "") + ' onchange="app.toggleFeat(\'' + u.id + '\',\'' + f.id + '\')" /> ' + f.label + '</label>').join("") +
           '</div>' +
           (store.groups.length
-            ? '<div class="check-row"><strong style="font-size:12px;">Gruppi:</strong>' +
+            ? '<div class="check-row"><strong style="font-size:12px;color:#831843;">Gruppi:</strong>' +
                 store.groups.map(g => '<label><input type="checkbox" ' + (userGroups.includes(String(g.id)) ? "checked" : "") + ' onchange="app.toggleMember(\'' + g.id + '\',\'' + u.id + '\',\'' + (u.requested_role || "athlete") + '\')" /> ' + g.name + '</label>').join("") +
               '</div>'
             : '') +
@@ -912,7 +953,7 @@
 
       function renderLaps() {
         if (!state.laps.length) return "";
-        return '<div style="margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;">' +
+        return '<div style="margin-top:16px;border:1px solid var(--rose-line);border-radius:12px;overflow:hidden;background:#fff;">' +
           state.laps.map(l =>
             '<div class="lap-row">' +
               '<div class="lap-name">Giro ' + l.num + '</div>' +
@@ -931,7 +972,7 @@
           const su = state.mode === "signup";
           app.innerHTML =
             '<div class="auth-wrap"><div class="auth-card">' +
-              '<div class="brand" style="margin-bottom:14px;"><div class="logo-box">' + LOGO_SVG + '</div><div><strong>AndromedApp</strong><div style="font-size:12px;color:#64748b;">ASD Atletica Andromeda</div></div></div>' +
+              '<div class="brand" style="margin-bottom:14px;"><div class="logo-box">' + LOGO_HTML + '</div><div><strong>AndromedApp</strong><div style="font-size:12px;color:#9d174d;">ASD Atletica Andromeda</div></div></div>' +
               (state.error ? '<div class="alert err">' + state.error + '</div>' : '') +
               (state.msg ? '<div class="alert ok">' + state.msg + '</div>' : '') +
               '<form onsubmit="app.auth(event)">' +
@@ -961,7 +1002,7 @@
         if (!isAdmin() && !state.rlsBlocked && store.profile.approval_status !== "approved") {
           app.innerHTML =
             '<div class="auth-wrap"><div class="auth-card">' +
-              '<div class="brand" style="margin-bottom:12px;"><div class="logo-box">' + LOGO_SVG + '</div><strong>Account in attesa</strong></div>' +
+              '<div class="brand" style="margin-bottom:12px;"><div class="logo-box">' + LOGO_HTML + '</div><strong>Account in attesa</strong></div>' +
               '<div class="banner" style="margin:12px 0;">Ruolo: ' + tRole(store.profile.requested_role, myGender) + ' · Stato: ' + tStatus(store.profile.approval_status, myGender) + '</div>' +
               '<button class="btn btn-light" style="width:100%;" onclick="app.logout()">Esci</button>' +
             '</div></div>';
@@ -982,7 +1023,7 @@
           body =
             '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">' +
               ["all", "athlete", "coach", "both"].map(f =>
-                '<button class="btn ' + (state.userFilter === f ? "btn-ink" : "btn-light") + '" onclick="app.setUserFilter(\'' + f + '\')">' +
+                '<button class="btn ' + (state.userFilter === f ? "btn-rose" : "btn-light") + '" onclick="app.setUserFilter(\'' + f + '\')">' +
                   (f === "all" ? "Tutti (" + approved.length + ")" : tRole(f, "M")) +
                 '</button>'
               ).join("") +
@@ -999,21 +1040,21 @@
               '<button class="btn btn-rose" type="submit">+ Crea gruppo</button>' +
             '</form>' +
             (store.groups.length
-              ? store.groups.map(g => '<div class="card"><strong>' + g.name + '</strong> <span class="chip">' + (g.category || "Gruppo") + '</span><div style="font-size:13px;color:#64748b;margin-top:6px;">Membri assegnati: ' + store.members.filter(m => String(m.group_id) === String(g.id)).length + '</div></div>').join("")
+              ? store.groups.map(g => '<div class="card"><strong>' + g.name + '</strong> <span class="chip">' + (g.category || "Gruppo") + '</span><div style="font-size:13px;color:#9d174d;margin-top:6px;">Membri assegnati: ' + store.members.filter(m => String(m.group_id) === String(g.id)).length + '</div></div>').join("")
               : '<div class="banner">Nessun gruppo creato.</div>');
         } else if (state.tab === "oggi") {
           body = dayActs.length
             ? dayActs.map(a =>
                 '<div class="row" style="border-left:4px solid ' + ((TYPE_META[a.type] || {}).color || "#db2777") + ';">' +
                   '<div>' + typeBadge(a.type) + ' <strong style="margin-left:8px;">' + a.title + '</strong>' +
-                    (a.notes ? '<div style="font-size:12px;color:#64748b;margin-top:4px;">' + a.notes + '</div>' : '') +
+                    (a.notes ? '<div style="font-size:12px;color:#9d174d;margin-top:4px;">' + a.notes + '</div>' : '') +
                   '</div>' +
                   '<button class="btn btn-light" onclick="app.toggleDone(\'' + a.id + '\')">' + tDone(a.done, myGender) + '</button>' +
                 '</div>'
               ).join("")
             : '<div class="banner" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">' +
                 '<strong>Nessun allenamento per oggi</strong>' +
-                '<button class="btn btn-ink" onclick="app.setTab(\'calendario\');state.showForm=true;render();">+ Aggiungi allenamento non pianificato</button>' +
+                '<button class="btn btn-rose" onclick="app.setTab(\'calendario\');state.showForm=true;render();">+ Aggiungi allenamento non pianificato</button>' +
               '</div>';
         } else if (state.tab === "calendario") {
           const p = state.month.split("-"), y = Number(p[0]), m = Number(p[1]);
@@ -1041,12 +1082,12 @@
 
           body =
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">' +
-              '<button class="btn btn-teal" onclick="app.toggleAvail()">+ Disponibilità settimana (' + weekLabel + ')</button>' +
+              '<button class="btn btn-magenta" onclick="app.toggleAvail()">+ Disponibilità settimana (' + weekLabel + ')</button>' +
               '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
                 ["all", "pista", "palestra", "gara", "massaggio"].map(t => {
                   const active = state.filter === t; const meta = TYPE_META[t];
                   const style = active && meta ? 'background:' + meta.color + ';color:#fff;' : '';
-                  return '<button class="btn ' + (active && !meta ? "btn-ink" : (active ? "" : "btn-light")) + '" style="padding:7px 11px;font-size:12px;' + style + '" onclick="app.setFilter(\'' + t + '\')">' + (t === "all" ? "Tutte" : meta.label + ' (' + meta.initial + ')') + '</button>';
+                  return '<button class="btn ' + (active && !meta ? "btn-rose" : (active ? "" : "btn-light")) + '" style="padding:7px 11px;font-size:12px;' + style + '" onclick="app.setFilter(\'' + t + '\')">' + (t === "all" ? "Tutte" : meta.label + ' (' + meta.initial + ')') + '</button>';
                 }).join("") +
               '</div>' +
             '</div>' +
@@ -1085,7 +1126,7 @@
                       '<div class="field"><label>Cosa vuoi aggiungere</label><select name="type"><option value="pista">Pista</option><option value="palestra">Palestra</option><option value="gara">Gara</option><option value="massaggio">Massaggio</option></select></div>' +
                       '<div class="field"><label>Titolo</label><input name="title" required placeholder="Es. 6x60m blocchi" /></div>' +
                       '<div class="field"><label>Note</label><textarea name="notes" rows="2"></textarea></div>' +
-                      '<button class="btn btn-ink" type="submit">Salva</button>' +
+                      '<button class="btn btn-rose" type="submit">Salva</button>' +
                     '</form>'
                   : '') +
                 (list.length
@@ -1114,14 +1155,14 @@
                 '<div class="field"><label>Dolori / Fastidi</label><input name="pain" placeholder="Es. nessun dolore, polpaccio sx..." /></div>' +
               '</div>' +
               '<div class="field"><label>Note e sensazioni</label><textarea name="notes" rows="2" placeholder="Come ti sei sentito/a in allenamento?"></textarea></div>' +
-              '<button class="btn btn-ink" type="submit">Salva nel diario</button>' +
+              '<button class="btn btn-rose" type="submit">Salva nel diario</button>' +
             '</form>' +
             (store.diary.length
               ? store.diary.map(d =>
                   '<div class="card">' +
-                    '<div class="row" style="border:0;padding:0;margin-bottom:6px;"><strong>' + d.date + '</strong><div style="display:flex;gap:6px;flex-wrap:wrap;"><span class="chip">RPE ' + d.rpe + '/10</span><span class="chip chip-blue">' + d.sleep + 'h sonno</span>' + (d.mood ? '<span class="chip" style="background:#dcfce7;color:#15803d;">' + d.mood + '</span>' : '') + '</div></div>' +
-                    (d.pain ? '<div style="font-size:13px;color:#b91c1c;margin-bottom:4px;"><strong>Fastidi:</strong> ' + d.pain + '</div>' : '') +
-                    '<p style="margin:4px 0 0;color:#475569;font-size:14px;">' + (d.notes || "") + '</p>' +
+                    '<div class="row" style="border:0;padding:0;margin-bottom:6px;"><strong>' + d.date + '</strong><div style="display:flex;gap:6px;flex-wrap:wrap;"><span class="chip">RPE ' + d.rpe + '/10</span><span class="chip chip-blue">' + d.sleep + 'h sonno</span>' + (d.mood ? '<span class="chip">' + d.mood + '</span>' : '') + '</div></div>' +
+                    (d.pain ? '<div style="font-size:13px;color:#be123c;margin-bottom:4px;"><strong>Fastidi:</strong> ' + d.pain + '</div>' : '') +
+                    '<p style="margin:4px 0 0;color:#831843;font-size:14px;">' + (d.notes || "") + '</p>' +
                   '</div>'
                 ).join("")
               : '<div class="banner">Nessuna nota ancora registrata nel diario.</div>');
@@ -1150,12 +1191,12 @@
               (state.tMode === "sw"
                 ? '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;">' +
                     '<button class="btn btn-light" onclick="app.swReset()">Azzera</button>' +
-                    '<button class="btn btn-ink" onclick="app.swToggle()">' + (state.swOn ? "Pausa" : (state.swMs > 0 ? "Riprendi" : "Avvia")) + '</button>' +
-                    '<button class="btn btn-light" onclick="app.swLap()">Giro</button>' +
+                    '<button class="btn btn-rose" onclick="app.swToggle()">' + (state.swOn ? "Pausa" : (state.swMs > 0 ? "Riprendi" : "Avvia")) + '</button>' +
+                    '<button class="btn btn-soft" onclick="app.swLap()">Giro</button>' +
                   '</div>' + renderLaps()
                 : state.tMode === "cd"
                   ? '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;">' +
-                      presets.map(p => '<button class="btn ' + (state.cdInitialMs === p.sec * 1000 ? "btn-ink" : "btn-light") + '" onclick="app.cdPreset(' + p.sec + ')">' + p.label + '</button>').join("") +
+                      presets.map(p => '<button class="btn ' + (state.cdInitialMs === p.sec * 1000 ? "btn-rose" : "btn-light") + '" onclick="app.cdPreset(' + p.sec + ')">' + p.label + '</button>').join("") +
                     '</div>' +
                     '<div class="grid-2" style="max-width:300px;margin:0 auto 14px;">' +
                       '<div class="field" style="margin:0;"><label style="text-align:center;">Minuti</label><input id="cdMin" type="number" min="0" max="180" value="' + curMin + '" oninput="app.cdSetMinSec(this.value, document.getElementById(\'cdSec\').value)" style="text-align:center;font-weight:800;font-size:18px;" /></div>' +
@@ -1163,7 +1204,7 @@
                     '</div>' +
                     '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">' +
                       '<button class="btn btn-light" onclick="app.cdRestart()">Restart</button>' +
-                      '<button class="btn btn-ink" onclick="app.cdToggle()">' + (state.cdOn ? "Pausa" : (state.cdMs > 0 && state.cdMs < state.cdInitialMs ? "Riprendi" : "Avvia")) + '</button>' +
+                      '<button class="btn btn-rose" onclick="app.cdToggle()">' + (state.cdOn ? "Pausa" : (state.cdMs > 0 && state.cdMs < state.cdInitialMs ? "Riprendi" : "Avvia")) + '</button>' +
                     '</div>'
                   : '<div class="grid-3" style="margin-bottom:12px;">' +
                       '<div class="field"><label>Lavoro (s)</label><input type="number" min="1" value="' + state.cir.work + '" onchange="app.cirSet(\'work\',this.value)" /></div>' +
@@ -1175,7 +1216,7 @@
                       '<strong>' + state.cir.rounds + ' serie</strong>' +
                       '<button class="btn btn-light" onclick="app.cirStep(1)">+1</button>' +
                       '<button class="btn btn-light" onclick="app.cirReset()">Azzera</button>' +
-                      '<button class="btn btn-ink" onclick="app.cirToggle()">' + (state.cir.on ? "Pausa" : "Avvia") + '</button>' +
+                      '<button class="btn btn-rose" onclick="app.cirToggle()">' + (state.cir.on ? "Pausa" : "Avvia") + '</button>' +
                     '</div>') +
             '</div>';
         } else if (state.tab === "profilo") {
@@ -1185,11 +1226,11 @@
               '<div class="avatar-lg">' + initials + '</div>' +
               '<div style="flex:1;">' +
                 '<h2 style="margin:0 0 4px;">' + (store.profile.full_name || "Atleta Andromeda") + '</h2>' +
-                '<div style="color:#64748b;font-size:13px;margin-bottom:8px;">' + (store.profile.email || "") + '</div>' +
+                '<div style="color:#9d174d;font-size:13px;margin-bottom:8px;">' + (store.profile.email || "") + '</div>' +
                 '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
                   '<span class="chip">' + tRole(store.profile.requested_role, myGender) + '</span>' +
                   '<span class="chip chip-blue">' + (myGender === "F" ? "Femmina" : "Maschio") + '</span>' +
-                  (store.profile.coach_tag ? '<span class="chip" style="background:#dcfce7;color:#15803d;">' + store.profile.coach_tag + '</span>' : '') +
+                  (store.profile.coach_tag ? '<span class="chip">' + store.profile.coach_tag + '</span>' : '') +
                 '</div>' +
               '</div>' +
             '</div>' +
@@ -1212,19 +1253,19 @@
                 '<div class="field"><label>Peso (kg)</label><input name="body_weight" value="' + (store.profile.body_weight || "") + '" placeholder="Es. 68" /></div>' +
                 '<div class="field"><label>Contatto emergenza</label><input name="emergency_contact" value="' + (store.profile.emergency_contact || "") + '" placeholder="Nome e telefono" /></div>' +
               '</div>' +
-              '<button class="btn btn-ink" type="submit">Salva profilo</button>' +
+              '<button class="btn btn-rose" type="submit">Salva profilo</button>' +
             '</form>';
         }
 
         let switcher = "";
         if (isAdmin()) {
-          switcher = '<div class="field" style="margin:0;"><label style="color:#a1a1aa;">Vista ruolo</label><select onchange="app.setPreview(this.value)" style="background:#222024;color:#fff;border-color:#3f3f46;">' +
+          switcher = '<div class="field" style="margin:0;"><label style="color:#fbcfe8;">Vista ruolo</label><select onchange="app.setPreview(this.value)" style="background:#500724;color:#fff;border-color:#f472b6;">' +
             '<option value="admin" ' + (viewRole() === "admin" ? "selected" : "") + '>Admin</option>' +
             '<option value="athlete" ' + (viewRole() === "athlete" ? "selected" : "") + '>' + tRole("athlete", myGender) + '</option>' +
             '<option value="coach" ' + (viewRole() === "coach" ? "selected" : "") + '>' + tRole("coach", myGender) + '</option>' +
           '</select></div>';
         } else if (isBoth()) {
-          switcher = '<div class="field" style="margin:0;"><label style="color:#a1a1aa;">Modalità</label><select onchange="app.setPreview(this.value)" style="background:#222024;color:#fff;border-color:#3f3f46;">' +
+          switcher = '<div class="field" style="margin:0;"><label style="color:#fbcfe8;">Modalità</label><select onchange="app.setPreview(this.value)" style="background:#500724;color:#fff;border-color:#f472b6;">' +
             '<option value="athlete" ' + (viewRole() === "athlete" ? "selected" : "") + '>' + tRole("athlete", myGender) + '</option>' +
             '<option value="coach" ' + (viewRole() === "coach" ? "selected" : "") + '>' + tRole("coach", myGender) + '</option>' +
           '</select></div>';
@@ -1232,28 +1273,32 @@
           switcher = '<div class="chip">' + tRole(store.profile.requested_role, myGender) + (store.profile.coach_tag ? ' · ' + store.profile.coach_tag : '') + '</div>';
         }
 
+        const heroHtml = state.tab === "timer"
+          ? ""
+          : '<div class="hero"><div><h1 style="margin:0;font-size:26px;color:#831843;">' + (nav.find(x => x.id === state.tab) || nav[0]).label + '</h1><div style="font-size:13px;color:#9d174d;">' + fmtDate(state.date) + '</div></div>' +
+              '<div style="display:flex;gap:6px;align-items:center;">' +
+                '<button class="btn btn-light" onclick="app.shiftDay(-1)">&lt;</button>' +
+                '<button class="btn btn-rose" onclick="app.goToday()">Oggi</button>' +
+                '<button class="btn btn-light" onclick="app.shiftDay(1)">&gt;</button>' +
+              '</div>' +
+            '</div>';
+
         app.innerHTML =
           '<div class="shell"><aside class="rail">' +
-            '<div class="brand"><div class="logo-box">' + LOGO_SVG + '</div><div><strong>AndromedApp</strong><div style="font-size:11px;color:#d4d4d8;">Atletica Andromeda</div></div></div>' +
+            '<div class="brand"><div class="logo-box">' + LOGO_HTML + '</div><div><strong>AndromedApp</strong><div style="font-size:11px;color:#fbcfe8;">Atletica Andromeda</div></div></div>' +
             switcher +
             '<nav class="nav">' + nav.map(n => '<button class="nav-btn ' + (state.tab === n.id ? "active" : "") + '" onclick="app.setTab(\'' + n.id + '\')">' + n.label + '</button>').join("") + '</nav>' +
             '<div style="margin-top:auto;display:grid;gap:8px;">' +
               (isAdmin()
                 ? '<button class="btn btn-rose" style="width:100%;justify-content:center;" onclick="app.exportBackup()">Esporta Backup JSON</button>' +
-                  '<button class="btn btn-light" style="width:100%;justify-content:center;" onclick="app.triggerImportBackup()">Ripristina Backup JSON</button>'
+                  '<button class="btn btn-soft" style="width:100%;justify-content:center;" onclick="app.triggerImportBackup()">Ripristina Backup JSON</button>'
                 : '') +
               '<button class="btn btn-dark" style="width:100%;justify-content:center;" onclick="app.logout()">Esci</button>' +
             '</div>' +
           '</aside><main class="main">' +
             (state.error ? '<div class="alert err">' + state.error + '</div>' : '') +
             (state.msg ? '<div class="alert ok">' + state.msg + '</div>' : '') +
-            '<div class="hero"><div><h1 style="margin:0;font-size:26px;">' + (nav.find(x => x.id === state.tab) || nav[0]).label + '</h1><div style="font-size:13px;color:#64748b;">' + fmtDate(state.date) + '</div></div>' +
-              '<div style="display:flex;gap:6px;align-items:center;">' +
-                '<button class="btn btn-light" onclick="app.shiftDay(-1)">&lt;</button>' +
-                '<button class="btn btn-rose" onclick="app.goToday()">Oggi</button>' +
-                '<button class="btn btn-light" onclick="app.shiftDay(1)">&gt;</button>' +
-              '</div>' +
-            '</div>' +
+            heroHtml +
             body +
           '</main></div>';
       }
