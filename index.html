@@ -80,17 +80,26 @@
     .tab-btn { padding: 10px; border: 0; border-radius: 9px; background: transparent; font-weight: 800; cursor: pointer; }
     .tab-btn.active { background: #fff; }
     .clock {
-      font-size: 56px; font-weight: 900; text-align: center; padding: 16px 0;
-      font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+      font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+      font-size: 54px; font-weight: 800; text-align: center; padding: 16px 0;
+      font-variant-numeric: tabular-nums; letter-spacing: 0.02em; white-space: nowrap;
+      width: 100%; display: block;
     }
+    .cir-phase {
+      text-align: center; font-size: 13px; font-weight: 900; text-transform: uppercase;
+      letter-spacing: 0.08em; margin-bottom: 2px; color: var(--muted);
+    }
+    .cir-phase.work { color: var(--copper); }
+    .cir-phase.rest { color: #0f766e; }
+    .cir-phase.prep { color: #b45309; }
     .lap-row {
       display: grid; grid-template-columns: 1fr auto auto auto; gap: 12px; align-items: center;
-      padding: 11px 14px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; font-size: 14px;
+      padding: 11px 14px; border-bottom: 1px solid var(--line);
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums; font-size: 14px;
     }
     .lap-row:last-child { border-bottom: 0; }
     .lap-meta { color: var(--muted); font-size: 12px; font-weight: 600; }
-    .lap-fast { color: #15803d; font-size: 11px; font-weight: 800; margin-left: 6px; }
-    .lap-slow { color: #b91c1c; font-size: 11px; font-weight: 800; margin-left: 6px; }
     .delta-pos { color: #b91c1c; font-weight: 700; font-size: 12px; }
     .delta-neg { color: #15803d; font-weight: 700; font-size: 12px; }
     .delta-eq { color: var(--muted); font-weight: 700; font-size: 12px; }
@@ -142,6 +151,7 @@
       .cal-wrap, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
       .week-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .lap-row { grid-template-columns: 1fr auto; }
+      .clock { font-size: 44px; }
     }
   </style>
 </head>
@@ -284,8 +294,11 @@
         error: "", msg: "", busy: false, rlsBlocked: false,
         tMode: "sw",
         swMs: 0, swOn: false, swAnchor: 0, swLastLapMs: 0, laps: [],
-        cdSec: 180, cdOn: false, cdLastTick: 0,
-        cir: { work: 40, rest: 20, prep: 10, rounds: 15, round: 1, phase: "prep", left: 10, on: false, lastTick: 0 }
+        cdInitialMs: 180000, cdMs: 180000, cdOn: false, cdAnchor: 0,
+        cir: {
+          work: 40, rest: 20, prep: 10, rounds: 15,
+          round: 1, phase: "prep", leftMs: 10000, on: false, anchor: 0
+        }
       };
 
       let sbClient = null;
@@ -355,6 +368,53 @@
         if (!state.swOn) return state.swMs;
         return state.swMs + Math.max(0, performance.now() - state.swAnchor);
       }
+      function currentCdMs() {
+        if (!state.cdOn) return state.cdMs;
+        return Math.max(0, state.cdMs - Math.max(0, performance.now() - state.cdAnchor));
+      }
+      function cirPhaseLabel(p) {
+        if (p === "prep") return "Preparazione";
+        if (p === "work") return "Lavoro";
+        return "Recupero";
+      }
+      function cirStepDown(elapsedMs) {
+        let left = state.cir.leftMs - elapsedMs;
+        let phase = state.cir.phase;
+        let round = state.cir.round;
+        let on = state.cir.on;
+
+        while (left <= 0 && on) {
+          if (phase === "prep") {
+            phase = "work";
+            left += state.cir.work * 1000;
+          } else if (phase === "work") {
+            if (state.cir.rest > 0) {
+              phase = "rest";
+              left += state.cir.rest * 1000;
+            } else if (round < state.cir.rounds) {
+              round += 1;
+              phase = "work";
+              left += state.cir.work * 1000;
+            } else {
+              left = 0;
+              on = false;
+            }
+          } else if (round < state.cir.rounds) {
+            round += 1;
+            phase = "work";
+            left += state.cir.work * 1000;
+          } else {
+            left = 0;
+            on = false;
+          }
+        }
+        return { leftMs: Math.max(0, left), phase, round, on };
+      }
+      function currentCirView() {
+        if (!state.cir.on) return { leftMs: state.cir.leftMs, phase: state.cir.phase, round: state.cir.round, on: false };
+        const elapsed = Math.max(0, performance.now() - state.cir.anchor);
+        return cirStepDown(elapsed);
+      }
 
       function fmtSw(ms) {
         const safe = Math.max(0, ms);
@@ -371,12 +431,11 @@
         if (abs >= 60000) return sign + fmtSw(abs);
         return sign + (abs / 1000).toFixed(2).replace(".", ",") + "s";
       }
-      function fmtSec(s) { return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
       function clockText() {
         if (state.tMode === "sw") return fmtSw(currentSwMs());
-        if (state.tMode === "cd") return fmtSec(state.cdSec);
-        return (state.cir.phase === "prep" ? "PREP" : state.cir.phase === "work" ? "LAVORO" : "RECUPERO") +
-          " " + fmtSec(state.cir.left) + " (" + state.cir.round + "/" + state.cir.rounds + ")";
+        if (state.tMode === "cd") return fmtSw(currentCdMs());
+        const cv = currentCirView();
+        return fmtSw(cv.leftMs);
       }
 
       function tickTimers(now) {
@@ -384,34 +443,34 @@
         if (state.swOn) {
           updated = true;
         }
-        if (state.cdOn && state.cdSec > 0) {
-          if (!state.cdLastTick) state.cdLastTick = now;
-          const elapsed = Math.floor((now - state.cdLastTick) / 1000);
-          if (elapsed >= 1) {
-            state.cdSec = Math.max(0, state.cdSec - elapsed);
-            state.cdLastTick += elapsed * 1000;
-            if (!state.cdSec) state.cdOn = false;
-            updated = true;
+        if (state.cdOn) {
+          const left = currentCdMs();
+          if (left <= 0) {
+            state.cdMs = 0;
+            state.cdOn = false;
           }
+          updated = true;
         }
         if (state.cir.on) {
-          if (!state.cir.lastTick) state.cir.lastTick = now;
-          const elapsed = Math.floor((now - state.cir.lastTick) / 1000);
-          if (elapsed >= 1) {
-            for (let i = 0; i < elapsed && state.cir.on; i++) {
-              if (state.cir.left > 1) state.cir.left -= 1;
-              else if (state.cir.phase === "prep") { state.cir.phase = "work"; state.cir.left = state.cir.work; }
-              else if (state.cir.phase === "work") { state.cir.phase = "rest"; state.cir.left = state.cir.rest; }
-              else if (state.cir.round < state.cir.rounds) { state.cir.round += 1; state.cir.phase = "work"; state.cir.left = state.cir.work; }
-              else state.cir.on = false;
-            }
-            state.cir.lastTick += elapsed * 1000;
-            updated = true;
-          }
+          const elapsed = Math.max(0, now - state.cir.anchor);
+          const next = cirStepDown(elapsed);
+          state.cir.leftMs = next.leftMs;
+          state.cir.phase = next.phase;
+          state.cir.round = next.round;
+          state.cir.on = next.on;
+          state.cir.anchor = now;
+          updated = true;
         }
         if (updated && state.tab === "timer") {
           const el = document.getElementById("clock");
           if (el) el.textContent = clockText();
+          if (state.tMode === "cir") {
+            const ph = document.getElementById("cirPhase");
+            if (ph) {
+              ph.className = "cir-phase " + state.cir.phase;
+              ph.textContent = cirPhaseLabel(state.cir.phase) + " · Serie " + state.cir.round + "/" + state.cir.rounds;
+            }
+          }
         }
         requestAnimationFrame(tickTimers);
       }
@@ -788,26 +847,75 @@
           state.laps.unshift({ num: lapNumber, totalMs, splitMs, deltaMs });
           render();
         },
-        cdPreset: (s) => { state.cdOn = false; state.cdLastTick = 0; state.cdSec = s; render(); },
+        cdPreset: (s) => {
+          state.cdOn = false;
+          state.cdInitialMs = s * 1000;
+          state.cdMs = s * 1000;
+          state.cdAnchor = 0;
+          render();
+        },
         cdSetMinSec: (mins, secs) => {
           const m = Math.max(0, Number(mins) || 0);
           const s = Math.max(0, Math.min(59, Number(secs) || 0));
+          const ms = Math.max(1000, (m * 60 + s) * 1000);
           state.cdOn = false;
-          state.cdLastTick = 0;
-          state.cdSec = Math.max(1, m * 60 + s);
+          state.cdInitialMs = ms;
+          state.cdMs = ms;
+          state.cdAnchor = 0;
           const el = document.getElementById("clock");
           if (el) el.textContent = clockText();
         },
         cdToggle: () => {
-          state.cdOn = !state.cdOn;
-          state.cdLastTick = state.cdOn ? performance.now() : 0;
+          if (state.cdOn) {
+            state.cdMs = currentCdMs();
+            state.cdOn = false;
+          } else {
+            if (state.cdMs <= 0) state.cdMs = state.cdInitialMs;
+            state.cdAnchor = performance.now();
+            state.cdOn = true;
+          }
           render();
         },
-        cirSet: (k, v) => { state.cir[k] = Number(v); if (k === "work") state.cir.left = Number(v); render(); },
-        cirStep: (d) => { state.cir.rounds = Math.max(1, state.cir.rounds + d); render(); },
+        cdRestart: () => {
+          state.cdOn = false;
+          state.cdMs = state.cdInitialMs;
+          state.cdAnchor = 0;
+          render();
+        },
+        cirSet: (k, v) => {
+          const val = Math.max(k === "prep" || k === "rest" ? 0 : 1, Number(v) || 0);
+          state.cir[k] = val;
+          state.cir.on = false;
+          state.cir.round = 1;
+          state.cir.phase = state.cir.prep > 0 ? "prep" : "work";
+          state.cir.leftMs = (state.cir.phase === "prep" ? state.cir.prep : state.cir.work) * 1000;
+          render();
+        },
+        cirStep: (d) => {
+          state.cir.rounds = Math.max(1, state.cir.rounds + d);
+          if (state.cir.round > state.cir.rounds) state.cir.round = state.cir.rounds;
+          render();
+        },
         cirToggle: () => {
-          state.cir.on = !state.cir.on;
-          state.cir.lastTick = state.cir.on ? performance.now() : 0;
+          if (state.cir.on) {
+            state.cir.on = false;
+          } else {
+            if (state.cir.leftMs <= 0) {
+              state.cir.round = 1;
+              state.cir.phase = state.cir.prep > 0 ? "prep" : "work";
+              state.cir.leftMs = (state.cir.phase === "prep" ? state.cir.prep : state.cir.work) * 1000;
+            }
+            state.cir.anchor = performance.now();
+            state.cir.on = true;
+          }
+          render();
+        },
+        cirReset: () => {
+          state.cir.on = false;
+          state.cir.round = 1;
+          state.cir.phase = state.cir.prep > 0 ? "prep" : "work";
+          state.cir.leftMs = (state.cir.phase === "prep" ? state.cir.prep : state.cir.work) * 1000;
+          state.cir.anchor = 0;
           render();
         },
         saveProfile: async (e) => {
@@ -966,17 +1074,8 @@
 
       function renderLaps() {
         if (!state.laps.length) return "";
-        const splits = state.laps.map(l => l.splitMs);
-        const minSplit = splits.length >= 2 ? Math.min.apply(null, splits) : null;
-        const maxSplit = splits.length >= 2 ? Math.max.apply(null, splits) : null;
-
         return '<div style="margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;">' +
           state.laps.map(l => {
-            let tag = "";
-            if (minSplit !== null && minSplit !== maxSplit) {
-              if (l.splitMs === minSplit) tag = '<span class="lap-fast">più veloce</span>';
-              else if (l.splitMs === maxSplit) tag = '<span class="lap-slow">più lento</span>';
-            }
             let deltaHtml = '<span class="delta-eq">—</span>';
             if (l.deltaMs !== null) {
               if (l.deltaMs > 0) deltaHtml = '<span class="delta-pos">' + fmtDelta(l.deltaMs) + '</span>';
@@ -984,7 +1083,7 @@
               else deltaHtml = '<span class="delta-eq">±0,00s</span>';
             }
             return '<div class="lap-row">' +
-              '<div><strong>Giro ' + l.num + '</strong>' + tag + '</div>' +
+              '<div><strong>Giro ' + l.num + '</strong></div>' +
               '<div>' + deltaHtml + '</div>' +
               '<div class="lap-meta">' + fmtSw(l.totalMs) + '</div>' +
               '<div style="font-weight:800;">' + fmtSw(l.splitMs) + '</div>' +
@@ -1204,8 +1303,9 @@
                 ).join("")
               : '<div class="banner">Nessuna nota ancora registrata nel diario.</div>');
         } else if (state.tab === "timer") {
-          const curMin = Math.floor(state.cdSec / 60);
-          const curSec = state.cdSec % 60;
+          const curTotalSec = Math.ceil(state.cdInitialMs / 1000);
+          const curMin = Math.floor(curTotalSec / 60);
+          const curSec = curTotalSec % 60;
           const presets = [
             { label: "1 min", sec: 60 },
             { label: "2:30", sec: 150 },
@@ -1213,23 +1313,44 @@
             { label: "6 min", sec: 360 },
             { label: "8 min", sec: 480 }
           ];
-          body = '<div class="tabs"><button class="tab-btn ' + (state.tMode === "sw" ? "active" : "") + '" onclick="app.tMode(\'sw\')">Cronometro</button><button class="tab-btn ' + (state.tMode === "cd" ? "active" : "") + '" onclick="app.tMode(\'cd\')">Timer</button><button class="tab-btn ' + (state.tMode === "cir" ? "active" : "") + '" onclick="app.tMode(\'cir\')">Circuiti</button></div><div class="card"><div id="clock" class="clock">' + clockText() + '</div>' +
-            (state.tMode === "sw"
-              ? '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;">' +
-                  '<button class="btn btn-light" onclick="app.swReset()">Azzera</button>' +
-                  '<button class="btn btn-copper" onclick="app.swToggle()">' + (state.swOn ? "Pausa" : (state.swMs > 0 ? "Riprendi" : "Avvia")) + '</button>' +
-                  '<button class="btn btn-light" onclick="app.swLap()">Giro</button>' +
-                '</div>' + renderLaps()
-              : state.tMode === "cd"
-                ? '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;">' +
-                    presets.map(p => '<button class="btn ' + (state.cdSec === p.sec ? "btn-copper" : "btn-light") + '" onclick="app.cdPreset(' + p.sec + ')">' + p.label + '</button>').join("") +
-                  '</div>' +
-                  '<div class="grid-2" style="max-width:300px;margin:0 auto 14px;">' +
-                    '<div class="field" style="margin:0;"><label style="text-align:center;">Minuti</label><input id="cdMin" type="number" min="0" max="180" value="' + curMin + '" oninput="app.cdSetMinSec(this.value, document.getElementById(\'cdSec\').value)" style="text-align:center;font-weight:800;font-size:18px;" /></div>' +
-                    '<div class="field" style="margin:0;"><label style="text-align:center;">Secondi</label><input id="cdSec" type="number" min="0" max="59" value="' + curSec + '" oninput="app.cdSetMinSec(document.getElementById(\'cdMin\').value, this.value)" style="text-align:center;font-weight:800;font-size:18px;" /></div>' +
-                  '</div>' +
-                  '<div style="display:flex;gap:10px;justify-content:center;"><button class="btn btn-copper" onclick="app.cdToggle()">' + (state.cdOn ? "Pausa" : "Start") + '</button></div>'
-                : '<div class="grid-3"><div class="field"><label>Lavoro</label><input type="number" value="' + state.cir.work + '" onchange="app.cirSet(\'work\',this.value)" /></div><div class="field"><label>Recupero</label><input type="number" value="' + state.cir.rest + '" onchange="app.cirSet(\'rest\',this.value)" /></div><div class="field"><label>Prep</label><input type="number" value="' + state.cir.prep + '" onchange="app.cirSet(\'prep\',this.value)" /></div></div><div style="display:flex;gap:10px;justify-content:center;align-items:center;"><button class="btn btn-light" onclick="app.cirStep(-1)">-1</button><strong>' + state.cir.rounds + ' serie</strong><button class="btn btn-light" onclick="app.cirStep(1)">+1</button><button class="btn btn-copper" onclick="app.cirToggle()">' + (state.cir.on ? "Pausa" : "Start") + '</button></div>') + '</div>';
+          const cv = currentCirView();
+          body = '<div class="tabs"><button class="tab-btn ' + (state.tMode === "sw" ? "active" : "") + '" onclick="app.tMode(\'sw\')">Cronometro</button><button class="tab-btn ' + (state.tMode === "cd" ? "active" : "") + '" onclick="app.tMode(\'cd\')">Timer</button><button class="tab-btn ' + (state.tMode === "cir" ? "active" : "") + '" onclick="app.tMode(\'cir\')">Circuiti</button></div>' +
+            '<div class="card">' +
+              (state.tMode === "cir"
+                ? '<div id="cirPhase" class="cir-phase ' + cv.phase + '">' + cirPhaseLabel(cv.phase) + ' · Serie ' + cv.round + '/' + state.cir.rounds + '</div>'
+                : '') +
+              '<div id="clock" class="clock">' + clockText() + '</div>' +
+              (state.tMode === "sw"
+                ? '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;">' +
+                    '<button class="btn btn-light" onclick="app.swReset()">Azzera</button>' +
+                    '<button class="btn btn-copper" onclick="app.swToggle()">' + (state.swOn ? "Pausa" : (state.swMs > 0 ? "Riprendi" : "Avvia")) + '</button>' +
+                    '<button class="btn btn-light" onclick="app.swLap()">Giro</button>' +
+                  '</div>' + renderLaps()
+                : state.tMode === "cd"
+                  ? '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;">' +
+                      presets.map(p => '<button class="btn ' + (state.cdInitialMs === p.sec * 1000 ? "btn-copper" : "btn-light") + '" onclick="app.cdPreset(' + p.sec + ')">' + p.label + '</button>').join("") +
+                    '</div>' +
+                    '<div class="grid-2" style="max-width:300px;margin:0 auto 14px;">' +
+                      '<div class="field" style="margin:0;"><label style="text-align:center;">Minuti</label><input id="cdMin" type="number" min="0" max="180" value="' + curMin + '" oninput="app.cdSetMinSec(this.value, document.getElementById(\'cdSec\').value)" style="text-align:center;font-weight:800;font-size:18px;" /></div>' +
+                      '<div class="field" style="margin:0;"><label style="text-align:center;">Secondi</label><input id="cdSec" type="number" min="0" max="59" value="' + curSec + '" oninput="app.cdSetMinSec(document.getElementById(\'cdMin\').value, this.value)" style="text-align:center;font-weight:800;font-size:18px;" /></div>' +
+                    '</div>' +
+                    '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">' +
+                      '<button class="btn btn-light" onclick="app.cdRestart()">Restart</button>' +
+                      '<button class="btn btn-copper" onclick="app.cdToggle()">' + (state.cdOn ? "Pausa" : (state.cdMs > 0 && state.cdMs < state.cdInitialMs ? "Riprendi" : "Avvia")) + '</button>' +
+                    '</div>'
+                  : '<div class="grid-3" style="margin-bottom:12px;">' +
+                      '<div class="field"><label>Lavoro (s)</label><input type="number" min="1" value="' + state.cir.work + '" onchange="app.cirSet(\'work\',this.value)" /></div>' +
+                      '<div class="field"><label>Recupero (s)</label><input type="number" min="0" value="' + state.cir.rest + '" onchange="app.cirSet(\'rest\',this.value)" /></div>' +
+                      '<div class="field"><label>Prep (s)</label><input type="number" min="0" value="' + state.cir.prep + '" onchange="app.cirSet(\'prep\',this.value)" /></div>' +
+                    '</div>' +
+                    '<div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;">' +
+                      '<button class="btn btn-light" onclick="app.cirStep(-1)">-1</button>' +
+                      '<strong>' + state.cir.rounds + ' serie</strong>' +
+                      '<button class="btn btn-light" onclick="app.cirStep(1)">+1</button>' +
+                      '<button class="btn btn-light" onclick="app.cirReset()">Azzera</button>' +
+                      '<button class="btn btn-copper" onclick="app.cirToggle()">' + (state.cir.on ? "Pausa" : "Avvia") + '</button>' +
+                    '</div>') +
+            '</div>';
         } else if (state.tab === "profilo") {
           const initials = (store.profile.full_name || store.profile.email || "AA").trim().split(/\s+/).map(s => s[0]).join("").slice(0, 2).toUpperCase();
           body =
