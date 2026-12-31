@@ -4,25 +4,34 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AndromedApp</title>
-  <link rel="icon" href="./logo-atletica-andromeda.png" />
+  <link id="favSvg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M10 24c8 1 13 4 20 3 6-1 11-9 19-8l-3 28h-7l1-6c-4 5-10 7-16 6-8-1-12-7-10-15 2-7 9-11 19-11-6-2-12-1-16 1z' fill='%23ffffff'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #eef1f5;
-      --bg-grad:
+      --bg: #e7ecf3;
+      --track-lanes:
         repeating-linear-gradient(
-          -24deg,
-          rgba(15, 23, 42, 0.026) 0px,
-          rgba(15, 23, 42, 0.026) 1px,
-          transparent 1px,
-          transparent 34px
-        ),
-        radial-gradient(circle at 88% 8%, rgba(219, 39, 119, 0.16), transparent 42%),
-        radial-gradient(circle at 12% 92%, rgba(37, 99, 235, 0.10), transparent 44%),
-        linear-gradient(180deg, #f5f7fa 0%, #eaedf3 100%);
+          -28deg,
+          rgba(15, 23, 42, 0.045) 0px,
+          rgba(15, 23, 42, 0.045) 2px,
+          transparent 2px,
+          transparent 26px
+        );
+      --finish-check:
+        conic-gradient(
+          rgba(15, 23, 42, 0.07) 90deg,
+          transparent 90deg 180deg,
+          rgba(15, 23, 42, 0.07) 180deg 270deg,
+          transparent 270deg
+        );
+      --bg-grad:
+        var(--track-lanes),
+        radial-gradient(ellipse 52% 38% at 96% 4%, rgba(219, 39, 119, 0.22), transparent 65%),
+        radial-gradient(ellipse 48% 42% at 4% 96%, rgba(37, 99, 235, 0.16), transparent 65%),
+        linear-gradient(165deg, #f8fafc 0%, #e6ebf2 55%, #dde3ec 100%);
       --panel: #ffffff;
       --surface: #f8fafc;
       --accent: #db2777;
@@ -34,8 +43,8 @@
       --muted: #64748b;
       --line: #e2e8f0;
       --r: 18px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.04);
-      --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 18px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.12);
     }
     * { box-sizing: border-box; }
     body {
@@ -47,19 +56,33 @@
       color: var(--ink);
       -webkit-font-smoothing: antialiased;
     }
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; right: 0;
+      width: 168px; height: 96px;
+      background-image: var(--finish-check);
+      background-size: 24px 24px;
+      opacity: 0.55;
+      pointer-events: none;
+      z-index: 0;
+      mask-image: radial-gradient(ellipse at top right, #000 15%, transparent 78%);
+      -webkit-mask-image: radial-gradient(ellipse at top right, #000 15%, transparent 78%);
+    }
     h1, h2, h3, strong {
       font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
     }
-    .shell { display: flex; min-height: 100vh; }
+    .shell { position: relative; z-index: 1; display: flex; min-height: 100vh; }
     .rail {
       width: 272px; flex-shrink: 0;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
       color: var(--ink);
       padding: 22px 16px;
       display: flex; flex-direction: column; gap: 16px;
       border-right: 1px solid var(--line);
       position: sticky; top: 0; height: 100vh;
+      box-shadow: 4px 0 24px rgba(15, 23, 42, 0.04);
     }
     .brand {
       display: flex; flex-direction: column; align-items: center; gap: 8px;
@@ -68,15 +91,13 @@
       text-align: center;
     }
     .logo-frame {
-      width: 100%; max-width: 184px; height: 76px;
+      width: 100%; max-width: 196px; min-height: 78px;
       display: flex; align-items: center; justify-content: center;
-      overflow: hidden; background: #ffffff; border-radius: 14px; padding: 6px;
+      background: #ffffff; border-radius: 16px; padding: 8px 10px;
       border: 1px solid var(--line);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
     }
-    .logo-frame img {
-      max-width: 100%; max-height: 100%; width: auto; height: auto;
-      object-fit: contain; display: block;
-    }
+    .logo-svg { width: 100%; height: auto; max-height: 68px; display: block; }
     .brand-title {
       font-family: "Plus Jakarta Sans", sans-serif;
       font-weight: 800; font-size: 16px; letter-spacing: -0.02em; color: var(--ink);
@@ -90,9 +111,9 @@
     }
     .nav-btn:hover { background: var(--surface); color: var(--ink); transform: translateX(2px); }
     .nav-btn.active {
-      background: var(--ink);
+      background: linear-gradient(135deg, var(--ink) 0%, #1e293b 100%);
       color: #ffffff;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
     }
     .main { flex: 1; padding: 28px 34px; max-width: 1180px; margin: 0 auto; width: 100%; }
     .card {
@@ -108,13 +129,29 @@
     .card.cir-card-work { background: #f0fdf4; border-color: #16a34a; box-shadow: 0 10px 28px rgba(22, 163, 74, 0.18); }
     .card.cir-card-rest { background: #fef2f2; border-color: #dc2626; box-shadow: 0 10px 28px rgba(220, 38, 38, 0.18); }
     .hero {
-      background: linear-gradient(125deg, #0f172a 0%, #1e293b 62%, #831843 100%);
+      position: relative;
+      overflow: hidden;
+      background:
+        repeating-linear-gradient(
+          -28deg,
+          rgba(255, 255, 255, 0.06) 0px,
+          rgba(255, 255, 255, 0.06) 2px,
+          transparent 2px,
+          transparent 22px
+        ),
+        linear-gradient(125deg, #0f172a 0%, #1e293b 58%, #831843 100%);
       color: #ffffff;
       border-radius: 20px;
-      padding: 22px 26px;
+      padding: 22px 26px 26px;
       display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
       margin-bottom: 20px;
       box-shadow: var(--shadow-md);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0; height: 4px;
+      background: linear-gradient(90deg, #dc2626 0 25%, #16a34a 25% 50%, #2563eb 50% 75%, #eab308 75% 100%);
     }
     .hero h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.03em; color: #ffffff; }
     .hero-sub { font-size: 13px; color: #cbd5e1; margin-top: 4px; font-weight: 600; text-transform: capitalize; }
@@ -141,9 +178,7 @@
       box-shadow: 0 4px 14px rgba(219, 39, 119, 0.28);
     }
     .btn-accent:hover { filter: brightness(1.05); }
-    .btn-light {
-      background: #ffffff; color: var(--ink); border-color: var(--line);
-    }
+    .btn-light { background: #ffffff; color: var(--ink); border-color: var(--line); }
     .btn-light:hover { background: var(--surface); border-color: #cbd5e1; }
     .btn-hero {
       background: rgba(255, 255, 255, 0.12); color: #ffffff; border-color: rgba(255, 255, 255, 0.22);
@@ -244,20 +279,20 @@
       min-height: 100vh; display: grid; place-items: center; padding: 20px;
       background:
         repeating-linear-gradient(
-          -24deg,
-          rgba(255, 255, 255, 0.05) 0px,
-          rgba(255, 255, 255, 0.05) 1px,
-          transparent 1px,
-          transparent 36px
+          -28deg,
+          rgba(255, 255, 255, 0.06) 0px,
+          rgba(255, 255, 255, 0.06) 2px,
+          transparent 2px,
+          transparent 30px
         ),
-        radial-gradient(circle at 18% 18%, rgba(236, 72, 153, 0.34), transparent 44%),
-        radial-gradient(circle at 85% 82%, rgba(37, 99, 235, 0.24), transparent 46%),
+        radial-gradient(circle at 18% 18%, rgba(236, 72, 153, 0.36), transparent 44%),
+        radial-gradient(circle at 85% 82%, rgba(37, 99, 235, 0.26), transparent 46%),
         linear-gradient(135deg, #0f172a 0%, #1e293b 58%, #500724 100%);
     }
     .auth-card {
       width: 100%; max-width: 440px; background: #ffffff; border-radius: 22px; padding: 30px;
       border: 1px solid var(--line);
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.34);
     }
     .alert { padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; margin-bottom: 14px; white-space: pre-wrap; }
     .err { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
@@ -307,7 +342,7 @@
         border-right: 0; border-bottom: 1px solid var(--line); padding: 12px 14px; gap: 10px;
       }
       .brand { flex-direction: row; padding: 0 0 8px; text-align: left; justify-content: flex-start; }
-      .logo-frame { width: 124px; height: 46px; justify-content: flex-start; }
+      .logo-frame { width: 156px; min-height: 52px; padding: 4px 8px; }
       .nav { flex-direction: row; overflow-x: auto; padding-bottom: 2px; }
       .nav-btn { width: auto; white-space: nowrap; padding: 9px 13px; font-size: 13px; }
       .main { padding: 16px; }
@@ -336,14 +371,17 @@
       ];
       const REMEMBER_KEY = "andromedapp_remember_session";
 
-      const LOGO_SRC = "./logo-atletica-andromeda.png";
       const LOGO_HTML =
-        '<img src="' + LOGO_SRC + '" alt="Atletica Andromeda" onerror="this.style.display=\'none\';this.parentNode.innerHTML=\'<span style=\\\'font-weight:800;font-size:12px;color:#0f172a;letter-spacing:.05em;text-transform:uppercase;\\\'>atletica andromeda</span>\';" />';
+        '<svg class="logo-svg" viewBox="0 0 320 148" role="img" aria-label="Atletica Andromeda">' +
+          '<path fill="#0f172a" d="M22 39c14 3 27 12 43 13 13 1 23-7 34-15-9 9-16 18-13 24 5-6 12-13 21-17-7 7-11 14-8 19 6-5 15-10 26-12-8 6-14 13-11 18 7-4 17-8 29-9-9 5-15 11-12 16 9-4 21-6 33-6-10 4-16 10-12 15 11-3 25-4 40-3l14-79 27-2-15 88h-18l2-15c-11 13-27 19-46 18-24-2-37-17-33-38 4-20 22-32 52-33-19-4-38-1-47 6-22 14-48 16-77 12 18 7 34 11 49 12-15 3-29 3-41 0 15 6 28 8 40 8-14 3-26 3-37 0 13 5 24 7 34 7-12 3-22 3-32 1-14-3-24-11-30-22z"/>' +
+          '<ellipse cx="195" cy="79" rx="18" ry="16" fill="#ffffff"/>' +
+          '<text x="160" y="121" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, sans-serif" font-style="italic" font-weight="500" font-size="25" letter-spacing="0.02em" fill="#0f172a">atletica</text>' +
+          '<text x="155" y="143" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, sans-serif" font-style="italic" font-weight="500" font-size="24" letter-spacing="0.02em" fill="#0f172a">andromeda</text>' +
+        '</svg>';
 
       const COACH_TAGS = [
         "Velocità", "Mezzofondo", "Ostacoli", "Salti", "Lanci", "Forza / Palestra", "Settore Giovanile"
       ];
-      // Colori globali per tutte le sezioni: Pista = rosso, Palestra = verde, Gara = blu, Massaggio = giallo
       const TYPE_META = {
         pista: { label: "Pista", initial: "P", color: "#dc2626", border: "rgba(220, 38, 38, 0.45)", soft: "rgba(220, 38, 38, 0.14)", bg: "#fee2e2" },
         palestra: { label: "Palestra", initial: "F", color: "#16a34a", border: "rgba(22, 163, 74, 0.45)", soft: "rgba(22, 163, 74, 0.14)", bg: "#dcfce7" },
