@@ -40,7 +40,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Collage caotico di atleti & attrezzi stile sticker */
+    /* Muro compatto di sticker atletici sullo sfondo: quasi attaccati, scale varie, non invadenti */
     .chaos-bg {
       position: fixed;
       inset: 0;
@@ -48,13 +48,13 @@
       height: 100vh;
       pointer-events: none;
       z-index: 0;
-      opacity: 0.34;
+      opacity: 0.22;
     }
     .auth-wrap .chaos-bg {
-      opacity: 0.24;
+      opacity: 0.20;
     }
     .sticker-piece {
-      filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.22));
+      filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.14));
     }
 
     h1, h2, h3, strong { font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif; }
@@ -271,104 +271,125 @@
         '<img src="./logo-atletica-andromeda.png" alt="Atletica Andromeda" ' +
         'onerror="this.outerHTML=\'<span class=\\\'logo-fallback\\\'>ATLETICA<br/>ANDROMEDA</span>\';" />';
 
-      /* Sagome sticker ispirate alla foto allegata + elementi extra di atletica, sparsi a caso */
       function chaosBgSvg(fillColor, outlineColor) {
-        const s = 'fill="' + fillColor + '" stroke="' + outlineColor + '" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"';
-        const dash = 'fill="none" stroke="' + fillColor + '" stroke-width="3.2" stroke-linecap="round"';
+        const s = 'fill="' + fillColor + '" stroke="' + outlineColor + '" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+        const dash = 'fill="none" stroke="' + fillColor + '" stroke-width="3" stroke-linecap="round"';
+
+        const disco =
+          '<circle cx="52" cy="18" r="11" ' + s + '/>' +
+          '<path d="M40 34 L62 34 L68 62 L56 96 L43 92 L50 64 L32 76 L24 66 Z" ' + s + '/>' +
+          '<path d="M40 38 L14 48 L8 38 L34 32 Z" ' + s + '/>' +
+          '<ellipse cx="6" cy="40" rx="8" ry="4.5" ' + s + '/>';
+
+        const asta =
+          '<path d="M8 8 L78 24 Q 98 58 84 108" fill="none" stroke="' + outlineColor + '" stroke-width="10.5" stroke-linecap="round"/>' +
+          '<path d="M8 8 L78 24 Q 98 58 84 108" fill="none" stroke="' + fillColor + '" stroke-width="5" stroke-linecap="round"/>' +
+          '<circle cx="38" cy="24" r="9" ' + s + '/>' +
+          '<path d="M26 36 L54 44 L44 74 L22 68 Z" ' + s + '/>';
+
+        const staffetta =
+          '<circle cx="34" cy="16" r="10" ' + s + '/>' +
+          '<path d="M24 30 L46 34 L42 66 L58 96 L46 100 L34 72 L18 94 L10 86 L26 62 Z" ' + s + '/>' +
+          '<rect x="52" y="42" width="26" height="8" rx="4" transform="rotate(14 52 42)" ' + s + '/>' +
+          '<circle cx="96" cy="20" r="10" ' + s + '/>' +
+          '<path d="M86 34 L108 38 L104 70 L122 96 L110 100 L96 74 L78 92 L72 82 L88 62 Z" ' + s + '/>';
+
+        const ostacoli =
+          '<circle cx="42" cy="16" r="10" ' + s + '/>' +
+          '<path d="M28 30 L56 36 L48 64 L76 74 L70 84 L40 74 L16 92 L10 82 L30 62 Z" ' + s + '/>' +
+          '<path d="M44 68 L44 108 M28 74 L60 74" fill="none" stroke="' + outlineColor + '" stroke-width="9.5" stroke-linecap="round"/>' +
+          '<path d="M44 68 L44 108 M28 74 L60 74" ' + dash + '/>';
+
+        const peso =
+          '<circle cx="48" cy="18" r="11" ' + s + '/>' +
+          '<path d="M32 34 L62 32 L58 68 L74 100 L60 104 L48 76 L26 98 L16 88 L36 62 Z" ' + s + '/>' +
+          '<circle cx="68" cy="28" r="8" ' + s + '/>';
+
+        const martello =
+          '<circle cx="62" cy="22" r="10" ' + s + '/>' +
+          '<path d="M46 36 L74 42 L68 74 L84 104 L70 108 L58 78 L36 96 L28 86 L46 66 Z" ' + s + '/>' +
+          '<line x1="46" y1="48" x2="10" y2="54" stroke="' + outlineColor + '" stroke-width="6.5"/>' +
+          '<line x1="46" y1="48" x2="10" y2="54" stroke="' + fillColor + '" stroke-width="3"/>' +
+          '<circle cx="8" cy="54" r="7" ' + s + '/>';
+
+        const lungo =
+          '<circle cx="42" cy="16" r="10" ' + s + '/>' +
+          '<path d="M26 30 L56 32 L64 60 L40 76 L24 62 Z" ' + s + '/>' +
+          '<rect x="6" y="84" width="86" height="16" rx="4" ' + s + '/>';
+
+        const sprint =
+          '<circle cx="52" cy="18" r="10" ' + s + '/>' +
+          '<path d="M34 32 L66 36 L58 66 L82 94 L68 100 L48 74 L24 94 L16 84 L38 62 Z" ' + s + '/>' +
+          '<path d="M4 38 H26 M0 52 H24 M6 66 H28" fill="none" stroke="' + outlineColor + '" stroke-width="6.5" stroke-linecap="round"/>' +
+          '<path d="M4 38 H26 M0 52 H24 M6 66 H28" ' + dash + '/>';
+
+        const giavellotto =
+          '<circle cx="54" cy="18" r="10" ' + s + '/>' +
+          '<path d="M36 34 L68 38 L62 72 L82 104 L68 108 L52 78 L28 102 L18 92 L38 68 Z" ' + s + '/>' +
+          '<line x1="2" y1="42" x2="106" y2="22" stroke="' + outlineColor + '" stroke-width="8.5" stroke-linecap="round"/>' +
+          '<line x1="2" y1="42" x2="106" y2="22" stroke="' + fillColor + '" stroke-width="4" stroke-linecap="round"/>';
+
+        const alto =
+          '<path d="M12 104 V14 M88 104 V14 M12 34 H88" fill="none" stroke="' + outlineColor + '" stroke-width="8.5" stroke-linecap="round"/>' +
+          '<path d="M12 34 H88" ' + dash + '/>' +
+          '<path d="M26 26 Q 54 6 82 26" fill="none" stroke="' + fillColor + '" stroke-width="10.5" stroke-linecap="round"/>';
+
+        const crono =
+          '<circle cx="46" cy="48" r="30" ' + s + '/>' +
+          '<path d="M38 10 H54 M46 10 V18 M46 48 L60 34" fill="none" stroke="' + outlineColor + '" stroke-width="6.5" stroke-linecap="round"/>' +
+          '<path d="M46 48 L60 34" ' + dash + '/>';
+
+        const blocchi =
+          '<path d="M8 72 H92 M24 72 L44 40 M54 72 L76 34" fill="none" stroke="' + outlineColor + '" stroke-width="10.5" stroke-linecap="round"/>' +
+          '<path d="M8 72 H92 M24 72 L44 40 M54 72 L76 34" ' + dash + '/>';
+
+        const pieces = [
+          [10, 14, -14, 0.92, disco], [125, 22, 16, 0.64, asta], [235, 8, -9, 1.05, staffetta],
+          [385, 18, 22, 0.72, ostacoli], [495, 6, -18, 0.88, peso], [610, 26, 11, 0.58, martello],
+          [715, 12, -24, 0.95, lungo], [845, 20, 14, 0.68, sprint], [965, 8, -12, 1.02, giavellotto],
+          [1105, 22, 19, 0.74, alto], [1220, 10, -21, 0.86, crono], [1335, 24, 15, 0.62, blocchi],
+
+          [4, 135, 21, 0.76, sprint], [108, 126, -16, 1.08, ostacoli], [240, 142, 12, 0.66, martello],
+          [340, 124, -27, 0.94, disco], [468, 138, 18, 0.56, asta], [568, 122, -11, 1.04, staffetta],
+          [710, 136, 25, 0.72, peso], [818, 128, -19, 0.96, giavellotto], [955, 140, 9, 0.64, lungo],
+          [1055, 120, -23, 1.02, alto], [1185, 134, 17, 0.78, blocchi], [1305, 126, -14, 0.92, crono],
+
+          [14, 255, -18, 1.02, staffetta], [142, 246, 24, 0.62, lungo], [238, 262, -13, 0.94, giavellotto],
+          [372, 244, 15, 0.74, alto], [478, 258, -26, 0.88, crono], [592, 242, 19, 0.66, disco],
+          [692, 256, -9, 1.08, sprint], [835, 248, 22, 0.58, ostacoli], [932, 260, -17, 0.98, peso],
+          [1068, 240, 12, 0.76, martello], [1172, 254, -24, 0.92, asta], [1310, 246, 16, 0.68, staffetta],
+
+          [6, 372, 13, 0.68, martello], [108, 366, -22, 0.98, asta], [232, 378, 18, 0.76, blocchi],
+          [342, 362, -14, 1.04, lungo], [476, 374, 25, 0.62, sprint], [574, 368, -20, 0.94, ostacoli],
+          [704, 376, 11, 0.82, crono], [818, 360, -16, 1.06, disco], [948, 374, 23, 0.66, staffetta],
+          [1054, 364, -12, 0.96, peso], [1186, 378, 20, 0.58, giavellotto], [1302, 366, -25, 1.02, alto],
+
+          [18, 492, -25, 0.94, disco], [128, 484, 15, 0.64, crono], [244, 498, -10, 1.06, alto],
+          [368, 482, 22, 0.72, staffetta], [474, 496, -19, 0.98, martello], [596, 486, 14, 0.58, lungo],
+          [702, 494, -23, 1.02, peso], [836, 480, 17, 0.76, asta], [938, 498, -15, 0.92, blocchi],
+          [1072, 484, 24, 0.66, sprint], [1178, 492, -12, 1.04, ostacoli], [1316, 488, 18, 0.74, giavellotto],
+
+          [8, 614, 19, 0.76, ostacoli], [116, 606, -13, 1.04, giavellotto], [236, 620, 23, 0.62, peso],
+          [348, 608, -21, 0.96, sprint], [482, 618, 12, 0.82, disco], [582, 604, -18, 1.06, blocchi],
+          [712, 616, 25, 0.68, martello], [824, 608, -14, 0.94, staffetta], [954, 622, 16, 0.58, crono],
+          [1062, 606, -24, 1.02, lungo], [1192, 618, 11, 0.74, asta], [1308, 610, -17, 0.92, alto],
+
+          [16, 734, -15, 1.02, lungo], [134, 726, 21, 0.66, staffetta], [248, 740, -26, 0.94, asta],
+          [376, 728, 14, 0.78, crono], [486, 738, -12, 1.06, alto], [604, 724, 22, 0.62, giavellotto],
+          [708, 736, -19, 0.96, ostacoli], [842, 728, 18, 0.74, peso], [944, 742, -23, 0.88, sprint],
+          [1078, 726, 13, 1.04, disco], [1186, 736, -20, 0.68, martello], [1320, 730, 24, 0.86, blocchi],
+
+          [12, 848, 22, 0.68, blocchi], [118, 842, -18, 1.04, sprint], [242, 854, 15, 0.76, martello],
+          [354, 840, -24, 0.96, peso], [488, 850, 11, 0.62, staffetta], [592, 844, -16, 1.02, disco],
+          [718, 852, 23, 0.74, asta], [832, 842, -13, 0.98, alto], [958, 856, 19, 0.64, ostacoli],
+          [1066, 844, -22, 1.06, crono], [1198, 852, 14, 0.78, lungo], [1314, 846, -19, 0.92, giavellotto]
+        ];
+
         return (
           '<svg class="chaos-bg" viewBox="0 0 1440 960" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-            /* 1. Lanciatore del disco (alto sx) */
-            '<g class="sticker-piece" transform="translate(36 48) rotate(-14) scale(0.76)">' +
-              '<circle cx="52" cy="18" r="11" ' + s + '/>' +
-              '<path d="M40 34 L62 34 L68 62 L56 96 L43 92 L50 64 L32 76 L24 66 Z" ' + s + '/>' +
-              '<path d="M40 38 L14 48 L8 38 L34 32 Z" ' + s + '/>' +
-              '<ellipse cx="6" cy="40" rx="8" ry="4.5" ' + s + '/>' +
-            '</g>' +
-            /* 2. Salto con l'asta */
-            '<g class="sticker-piece" transform="translate(310 24) rotate(12) scale(0.72)">' +
-              '<path d="M8 8 L78 24 Q 98 58 84 108" fill="none" stroke="' + outlineColor + '" stroke-width="11" stroke-linecap="round"/>' +
-              '<path d="M8 8 L78 24 Q 98 58 84 108" fill="none" stroke="' + fillColor + '" stroke-width="5.5" stroke-linecap="round"/>' +
-              '<circle cx="38" cy="24" r="9" ' + s + '/>' +
-              '<path d="M26 36 L54 44 L44 74 L22 68 Z" ' + s + '/>' +
-            '</g>' +
-            /* 3. Staffetta passaggio testimone */
-            '<g class="sticker-piece" transform="translate(645 46) rotate(-7) scale(0.74)">' +
-              '<circle cx="34" cy="16" r="10" ' + s + '/>' +
-              '<path d="M24 30 L46 34 L42 66 L58 96 L46 100 L34 72 L18 94 L10 86 L26 62 Z" ' + s + '/>' +
-              '<rect x="52" y="42" width="26" height="8" rx="4" transform="rotate(14 52 42)" ' + s + '/>' +
-              '<circle cx="96" cy="20" r="10" ' + s + '/>' +
-              '<path d="M86 34 L108 38 L104 70 L122 96 L110 100 L96 74 L78 92 L72 82 L88 62 Z" ' + s + '/>' +
-            '</g>' +
-            /* 4. Ostacoli */
-            '<g class="sticker-piece" transform="translate(1030 34) rotate(18) scale(0.75)">' +
-              '<circle cx="42" cy="16" r="10" ' + s + '/>' +
-              '<path d="M28 30 L56 36 L48 64 L76 74 L70 84 L40 74 L16 92 L10 82 L30 62 Z" ' + s + '/>' +
-              '<path d="M44 68 L44 108 M28 74 L60 74" fill="none" stroke="' + outlineColor + '" stroke-width="10" stroke-linecap="round"/>' +
-              '<path d="M44 68 L44 108 M28 74 L60 74" ' + dash + '/>' +
-            '</g>' +
-            /* 5. Spinta del peso (centro-sx) */
-            '<g class="sticker-piece" transform="translate(120 340) rotate(24) scale(0.78)">' +
-              '<circle cx="48" cy="18" r="11" ' + s + '/>' +
-              '<path d="M32 34 L62 32 L58 68 L74 100 L60 104 L48 76 L26 98 L16 88 L36 62 Z" ' + s + '/>' +
-              '<circle cx="68" cy="28" r="8" ' + s + '/>' +
-            '</g>' +
-            /* 6. Lancio del martello */
-            '<g class="sticker-piece" transform="translate(465 375) rotate(-19) scale(0.74)">' +
-              '<circle cx="62" cy="22" r="10" ' + s + '/>' +
-              '<path d="M46 36 L74 42 L68 74 L84 104 L70 108 L58 78 L36 96 L28 86 L46 66 Z" ' + s + '/>' +
-              '<line x1="46" y1="48" x2="10" y2="54" stroke="' + outlineColor + '" stroke-width="7"/>' +
-              '<line x1="46" y1="48" x2="10" y2="54" stroke="' + fillColor + '" stroke-width="3"/>' +
-              '<circle cx="8" cy="54" r="7" ' + s + '/>' +
-            '</g>' +
-            /* 7. Salto in lungo + fossa sabbia */
-            '<g class="sticker-piece" transform="translate(790 325) rotate(-9) scale(0.73)">' +
-              '<circle cx="42" cy="16" r="10" ' + s + '/>' +
-              '<path d="M26 30 L56 32 L64 60 L40 76 L24 62 Z" ' + s + '/>' +
-              '<rect x="6" y="84" width="86" height="16" rx="4" ' + s + '/>' +
-            '</g>' +
-            /* 8. Sprinters con scia di velocità */
-            '<g class="sticker-piece" transform="translate(1150 355) rotate(13) scale(0.76)">' +
-              '<circle cx="52" cy="18" r="10" ' + s + '/>' +
-              '<path d="M34 32 L66 36 L58 66 L82 94 L68 100 L48 74 L24 94 L16 84 L38 62 Z" ' + s + '/>' +
-              '<path d="M4 38 H26 M0 52 H24 M6 66 H28" fill="none" stroke="' + outlineColor + '" stroke-width="7" stroke-linecap="round"/>' +
-              '<path d="M4 38 H26 M0 52 H24 M6 66 H28" ' + dash + '/>' +
-            '</g>' +
-            /* 9. Giavellotto */
-            '<g class="sticker-piece" transform="translate(215 685) rotate(-22) scale(0.8)">' +
-              '<circle cx="54" cy="18" r="10" ' + s + '/>' +
-              '<path d="M36 34 L68 38 L62 72 L82 104 L68 108 L52 78 L28 102 L18 92 L38 68 Z" ' + s + '/>' +
-              '<line x1="2" y1="42" x2="106" y2="22" stroke="' + outlineColor + '" stroke-width="9" stroke-linecap="round"/>' +
-              '<line x1="2" y1="42" x2="106" y2="22" stroke="' + fillColor + '" stroke-width="4" stroke-linecap="round"/>' +
-            '</g>' +
-            /* 10. Salto in alto (fosbury) */
-            '<g class="sticker-piece" transform="translate(615 660) rotate(8) scale(0.74)">' +
-              '<path d="M12 104 V14 M88 104 V14 M12 34 H88" fill="none" stroke="' + outlineColor + '" stroke-width="9" stroke-linecap="round"/>' +
-              '<path d="M12 34 H88" ' + dash + '/>' +
-              '<path d="M26 26 Q 54 6 82 26" fill="none" stroke="' + fillColor + '" stroke-width="11" stroke-linecap="round"/>' +
-            '</g>' +
-            /* 11. Extra: cronometro + blocchi + corsie */
-            '<g class="sticker-piece" transform="translate(970 675) rotate(-16) scale(0.72)">' +
-              '<circle cx="46" cy="48" r="30" ' + s + '/>' +
-              '<path d="M38 10 H54 M46 10 V18 M46 48 L60 34" fill="none" stroke="' + outlineColor + '" stroke-width="7" stroke-linecap="round"/>' +
-              '<path d="M46 48 L60 34" ' + dash + '/>' +
-            '</g>' +
-            '<g class="sticker-piece" transform="translate(1245 720) rotate(26) scale(0.68)">' +
-              '<path d="M8 72 H92 M24 72 L44 40 M54 72 L76 34" fill="none" stroke="' + outlineColor + '" stroke-width="11" stroke-linecap="round"/>' +
-              '<path d="M8 72 H92 M24 72 L44 40 M54 72 L76 34" ' + dash + '/>' +
-            '</g>' +
-            /* Secondo giro sparso più piccolo per densità caotica */
-            '<g class="sticker-piece" transform="translate(1310 145) rotate(-31) scale(0.46)">' +
-              '<circle cx="52" cy="18" r="11" ' + s + '/>' +
-              '<path d="M40 34 L62 34 L68 62 L56 96 L43 92 L50 64 L32 76 L24 66 Z" ' + s + '/>' +
-            '</g>' +
-            '<g class="sticker-piece" transform="translate(45 565) rotate(35) scale(0.44)">' +
-              '<circle cx="52" cy="18" r="10" ' + s + '/>' +
-              '<path d="M34 32 L66 36 L58 66 L82 94 L68 100 L48 74 L24 94 L16 84 L38 62 Z" ' + s + '/>' +
-            '</g>' +
-            '<g class="sticker-piece" transform="translate(500 845) rotate(15) scale(0.42)">' +
-              '<circle cx="42" cy="16" r="10" ' + s + '/>' +
-              '<path d="M28 30 L56 36 L48 64 L76 74 L70 84 L40 74 L16 92 L10 82 L30 62 Z" ' + s + '/>' +
-            '</g>' +
+            pieces.map(p =>
+              '<g class="sticker-piece" transform="translate(' + p[0] + ' ' + p[1] + ') rotate(' + p[2] + ') scale(' + p[3] + ')">' + p[4] + '</g>'
+            ).join("") +
           '</svg>'
         );
       }
