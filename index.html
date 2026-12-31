@@ -442,6 +442,7 @@
         date: todayIso, month: todayIso.slice(0, 7), filter: "all", userFilter: "all",
         showForm: false, showAvail: false,
         error: "", msg: "", busy: false, rlsBlocked: false,
+        syncing: false,
         tMode: "sw",
         swMs: 0, swOn: false, swAnchor: 0, swLastLapMs: 0, laps: [],
         cdInitialMs: 180000, cdMs: 180000, cdOn: false, cdAnchor: 0,
@@ -452,11 +453,15 @@
       };
 
       let sbClient = null;
+      let realtimeChannel = null;
+      let syncTimer = null;
+
       function sb() {
         if (sbClient) return sbClient;
         if (window.supabase && typeof window.supabase.createClient === "function") {
           sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-            auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+            auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+            realtime: { params: { eventsPerSecond: 10 } }
           });
         }
         return sbClient;
@@ -648,65 +653,109 @@
         if (r.error) await c.from("profiles").update({ availability: store.availability }).eq("id", uid);
       }
 
+      function isEditingFormField() {
+        const active = document.activeElement;
+        if (!active) return false;
+        const tag = active.tagName;
+        return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+      }
+
       async function syncDb() {
         const c = sb();
-        if (!c || !state.user) return;
+        if (!c || !state.user || state.syncing) return;
+        state.syncing = true;
         state.rlsBlocked = false;
         const uid = state.user.id;
         const email = state.user.email || "";
 
-        const p = await c.from("profiles").select("*").eq("id", uid).maybeSingle();
-        if (p.error) {
-          state.rlsBlocked = true;
-          state.error = "Supabase profiles (" + (p.error.code || "403") + "): " + p.error.message;
-        } else if (p.data) {
-          store.profile = Object.assign({}, store.profile, p.data, {
-            id: uid, email: p.data.email || email, role: p.data.role || "athlete",
-            requested_role: p.data.requested_role || "athlete",
-            gender: normGender(p.data.gender || (state.user.user_metadata && state.user.user_metadata.gender)),
-            coach_tag: p.data.coach_tag || "",
-            approval_status: p.data.approval_status || (p.data.role === "admin" ? "approved" : "pending"),
-            enabled_features: Array.isArray(p.data.enabled_features) && p.data.enabled_features.length
-              ? p.data.enabled_features : DEFAULTS.athlete
-          });
-          if (Array.isArray(p.data.availability)) {
-            store.availability = p.data.availability.filter(x => /^\d{4}-\d{2}-\d{2}$/.test(String(x)));
+        try {
+          const p = await c.from("profiles").select("*").eq("id", uid).maybeSingle();
+          if (p.error) {
+            state.rlsBlocked = true;
+            state.error = "Supabase profiles (" + (p.error.code || "403") + "): " + p.error.message;
+          } else if (p.data) {
+            store.profile = Object.assign({}, store.profile, p.data, {
+              id: uid, email: p.data.email || email, role: p.data.role || "athlete",
+              requested_role: p.data.requested_role || "athlete",
+              gender: normGender(p.data.gender || (state.user.user_metadata && state.user.user_metadata.gender)),
+              coach_tag: p.data.coach_tag || "",
+              approval_status: p.data.approval_status || (p.data.role === "admin" ? "approved" : "pending"),
+              enabled_features: Array.isArray(p.data.enabled_features) && p.data.enabled_features.length
+                ? p.data.enabled_features : DEFAULTS.athlete
+            });
+            if (Array.isArray(p.data.availability)) {
+              store.availability = p.data.availability.filter(x => /^\d{4}-\d{2}-\d{2}$/.test(String(x)));
+            }
+            if (p.data.availability_slots && typeof p.data.availability_slots === "object") {
+              store.availabilitySlots = p.data.availability_slots;
+            }
+            if (isAdmin() && store.previewRole === "both") store.previewRole = "admin";
+            if (!isAdmin() && store.profile.requested_role === "both") {
+              if (store.previewRole !== "coach" && store.previewRole !== "athlete") store.previewRole = "athlete";
+            }
           }
-          if (p.data.availability_slots && typeof p.data.availability_slots === "object") {
-            store.availabilitySlots = p.data.availability_slots;
+
+          if (isAdmin()) {
+            const u = await c.from("profiles").select("*");
+            if (!u.error && Array.isArray(u.data)) store.users = u.data;
+            const g = await c.from("training_groups").select("*").order("created_at", { ascending: false });
+            if (!g.error && Array.isArray(g.data)) store.groups = g.data;
+            const m = await c.from("group_members").select("*");
+            if (!m.error && Array.isArray(m.data)) store.members = m.data;
           }
-          if (isAdmin() && store.previewRole === "both") store.previewRole = "admin";
-          if (!isAdmin() && store.profile.requested_role === "both") {
-            if (store.previewRole !== "coach" && store.previewRole !== "athlete") store.previewRole = "athlete";
+
+          const a = await c.from("activities").select("*").order("activity_date", { ascending: false });
+          if (a.error && !state.error) state.error = "Supabase activities (" + (a.error.code || "403") + "): " + a.error.message;
+          else if (!a.error && Array.isArray(a.data)) {
+            store.activities = a.data.map(x => ({
+              id: x.id, date: x.activity_date, type: x.activity_type,
+              title: x.title, notes: x.description, done: x.status === "completed"
+            }));
           }
-        }
 
-        if (isAdmin()) {
-          const u = await c.from("profiles").select("*");
-          if (!u.error && Array.isArray(u.data)) store.users = u.data;
-          const g = await c.from("training_groups").select("*").order("created_at", { ascending: false });
-          if (!g.error && Array.isArray(g.data)) store.groups = g.data;
-          const m = await c.from("group_members").select("*");
-          if (!m.error && Array.isArray(m.data)) store.members = m.data;
+          const d = await c.from("athlete_diary").select("*").order("entry_date", { ascending: false });
+          if (!d.error && Array.isArray(d.data)) {
+            store.diary = d.data.map(x => ({
+              id: x.id, date: x.entry_date, rpe: x.rpe, sleep: x.sleep,
+              water: x.water, mood: x.mood, pain: x.pain, notes: x.notes
+            }));
+          }
+          save();
+        } finally {
+          state.syncing = false;
         }
+      }
 
-        const a = await c.from("activities").select("*").order("activity_date", { ascending: false });
-        if (a.error && !state.error) state.error = "Supabase activities (" + (a.error.code || "403") + "): " + a.error.message;
-        else if (!a.error && Array.isArray(a.data)) {
-          store.activities = a.data.map(x => ({
-            id: x.id, date: x.activity_date, type: x.activity_type,
-            title: x.title, notes: x.description, done: x.status === "completed"
-          }));
-        }
+      function scheduleRealtimeSync() {
+        if (syncTimer) clearTimeout(syncTimer);
+        syncTimer = setTimeout(async function () {
+          if (!state.authed || !state.user) return;
+          await syncDb();
+          if (!isEditingFormField()) render();
+        }, 250);
+      }
 
-        const d = await c.from("athlete_diary").select("*").order("entry_date", { ascending: false });
-        if (!d.error && Array.isArray(d.data)) {
-          store.diary = d.data.map(x => ({
-            id: x.id, date: x.entry_date, rpe: x.rpe, sleep: x.sleep,
-            water: x.water, mood: x.mood, pain: x.pain, notes: x.notes
-          }));
+      function teardownRealtime() {
+        const c = sb();
+        if (c && realtimeChannel) {
+          try { c.removeChannel(realtimeChannel); } catch (e) {}
+          realtimeChannel = null;
         }
-        save();
+      }
+
+      function setupRealtime() {
+        const c = sb();
+        if (!c || !state.user) return;
+        teardownRealtime();
+
+        realtimeChannel = c
+          .channel("andromedapp-live-" + state.user.id)
+          .on("postgres_changes", { event: "*", schema: "public", table: "activities" }, scheduleRealtimeSync)
+          .on("postgres_changes", { event: "*", schema: "public", table: "athlete_diary" }, scheduleRealtimeSync)
+          .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, scheduleRealtimeSync)
+          .on("postgres_changes", { event: "*", schema: "public", table: "training_groups" }, scheduleRealtimeSync)
+          .on("postgres_changes", { event: "*", schema: "public", table: "group_members" }, scheduleRealtimeSync)
+          .subscribe();
       }
 
       window.app = {
@@ -730,6 +779,7 @@
             if (res.error) { state.error = res.error.message; return render(); }
             state.user = res.data.user; state.authed = true;
             await syncDb();
+            setupRealtime();
             state.tab = (isAdmin() && viewRole() === "admin") ? "richieste" : "oggi";
             render();
           } else {
@@ -756,9 +806,16 @@
           }
         },
         logout: async () => {
+          teardownRealtime();
           const c = sb();
           if (c) { try { await c.auth.signOut(); } catch (e) {} }
           state.authed = false; state.user = null; state.error = ""; render();
+        },
+        forceSync: async () => {
+          state.error = "";
+          await syncDb();
+          state.msg = "Dati sincronizzati con il cloud.";
+          render();
         },
         exportBackup: () => {
           const payload = {
@@ -780,12 +837,21 @@
           try {
             const data = JSON.parse(await file.text());
             if (!data || typeof data !== "object") throw new Error("JSON non valido.");
+            const c = sb();
             if (Array.isArray(data.activities)) {
               store.activities = data.activities.map(x => ({
                 id: x.id || Date.now() + Math.random(), date: x.date || x.activity_date,
                 type: x.type || x.activity_type || "pista", title: x.title || "",
                 notes: x.notes || x.description || "", done: Boolean(x.done || x.status === "completed")
               }));
+              if (c && state.user) {
+                const rows = store.activities.map(x => ({
+                  athlete_id: state.user.id, created_by: state.user.id, activity_date: x.date,
+                  activity_type: x.type, title: x.title, description: x.notes || "",
+                  status: x.done ? "completed" : "todo"
+                }));
+                if (rows.length) await c.from("activities").insert(rows);
+              }
             }
             if (Array.isArray(data.diary)) {
               store.diary = data.diary.map(x => ({
@@ -793,6 +859,13 @@
                 rpe: Number(x.rpe || 7), sleep: Number(x.sleep || 8), water: x.water || "2.0",
                 mood: x.mood || "Buono", pain: x.pain || "", notes: x.notes || ""
               }));
+              if (c && state.user) {
+                const dRows = store.diary.map(x => ({
+                  athlete_id: state.user.id, entry_date: x.date, rpe: x.rpe, sleep: x.sleep,
+                  water: x.water, mood: x.mood, pain: x.pain, notes: x.notes
+                }));
+                if (dRows.length) await c.from("athlete_diary").insert(dRows);
+              }
             }
             if (Array.isArray(data.availability)) store.availability = data.availability;
             if (data.availability_slots && typeof data.availability_slots === "object") store.availabilitySlots = data.availability_slots;
@@ -800,9 +873,11 @@
             if (Array.isArray(data.members)) store.members = data.members;
             if (Array.isArray(data.users)) store.users = data.users;
             save();
-            const c = sb();
-            if (c && state.user) await persistAvailability(c, state.user.id);
-            state.error = ""; state.msg = "Backup ripristinato in locale e sincronizzato.";
+            if (c && state.user) {
+              await persistAvailability(c, state.user.id);
+              await syncDb();
+            }
+            state.error = ""; state.msg = "Backup ripristinato e sincronizzato su cloud.";
           } catch (err) {
             state.error = "Errore importazione backup: " + (err && err.message ? err.message : "file non valido");
           }
@@ -825,6 +900,7 @@
           else { arr.push(iso); if (!Array.isArray(store.availabilitySlots[iso])) store.availabilitySlots[iso] = ["pista"]; }
           store.availability = arr; save();
           await persistAvailability(sb(), state.user && state.user.id);
+          await syncDb();
           state.msg = "Disponibilità aggiornata."; render();
         },
         toggleAvailSlot: async (iso, slotId) => {
@@ -838,6 +914,7 @@
           else { delete store.availabilitySlots[iso]; store.availability = store.availability.filter(x => x !== iso); }
           save();
           await persistAvailability(sb(), state.user && state.user.id);
+          await syncDb();
           state.msg = "Attività disponibili aggiornate per " + iso + "."; render();
         },
         addAct: async (e) => {
@@ -858,7 +935,11 @@
           const it = store.activities.find(x => String(x.id) === String(id)); if (!it) return;
           it.done = !it.done;
           const c = sb();
-          if (c && state.user) { try { await c.from("activities").update({ status: it.done ? "completed" : "todo" }).eq("id", id); } catch (e) {} }
+          if (c && state.user) {
+            const upd = await c.from("activities").update({ status: it.done ? "completed" : "todo" }).eq("id", id);
+            if (upd.error) { state.error = upd.error.message; return render(); }
+            await syncDb();
+          }
           save(); render();
         },
         addDiary: async (e) => {
@@ -943,32 +1024,33 @@
               height: store.profile.height, body_weight: store.profile.body_weight, emergency_contact: store.profile.emergency_contact
             }).eq("id", state.user.id);
             if (r.error) state.error = "Errore salvataggio profilo: " + r.error.message;
+            else await syncDb();
           }
           state.msg = "Profilo salvato."; render();
         },
         approveUser: async (id) => {
           const u = store.users.find(x => x.id === id); if (!u) return;
           u.approval_status = "approved"; save();
-          const c = sb(); if (c) { const r = await c.from("profiles").update({ approval_status: "approved" }).eq("id", id); if (r.error) state.error = r.error.message; }
+          const c = sb(); if (c) { const r = await c.from("profiles").update({ approval_status: "approved" }).eq("id", id); if (r.error) state.error = r.error.message; else await syncDb(); }
           state.msg = (u.full_name || u.email) + " " + tStatus("approved", u.gender) + " e spostato in Iscritti."; render();
         },
         rejectUser: async (id) => {
           const u = store.users.find(x => x.id === id); if (!u) return;
           store.users = store.users.filter(x => x.id !== id);
           store.members = store.members.filter(m => String(m.user_id) !== String(id)); save();
-          const c = sb(); if (c) { const d = await c.from("profiles").delete().eq("id", id); if (d.error) state.error = d.error.message; }
+          const c = sb(); if (c) { const d = await c.from("profiles").delete().eq("id", id); if (d.error) state.error = d.error.message; else await syncDb(); }
           state.msg = "Richiesta eliminata: la persona può riprovare a fare il login."; render();
         },
         setRole: async (id, reqRole) => {
           const u = store.users.find(x => x.id === id); if (!u) return;
           u.requested_role = reqRole; u.enabled_features = (DEFAULTS[reqRole] || DEFAULTS.athlete).slice(); save();
-          const c = sb(); if (c) { const r = await c.from("profiles").update({ requested_role: reqRole, enabled_features: u.enabled_features }).eq("id", id); if (r.error) state.error = r.error.message; }
+          const c = sb(); if (c) { const r = await c.from("profiles").update({ requested_role: reqRole, enabled_features: u.enabled_features }).eq("id", id); if (r.error) state.error = r.error.message; else await syncDb(); }
           state.msg = "Ruolo aggiornato: " + tRole(reqRole, u.gender) + "."; render();
         },
         setCoachTag: async (id, tag) => {
           const u = store.users.find(x => x.id === id); if (!u) return;
           u.coach_tag = tag; save();
-          const c = sb(); if (c) { const r = await c.from("profiles").update({ coach_tag: tag }).eq("id", id); if (r.error) state.error = r.error.message; }
+          const c = sb(); if (c) { const r = await c.from("profiles").update({ coach_tag: tag }).eq("id", id); if (r.error) state.error = r.error.message; else await syncDb(); }
           state.msg = "Tag aggiornato: " + (tag || "nessuno") + "."; render();
         },
         toggleFeat: async (id, feat) => {
@@ -976,7 +1058,7 @@
           const next = Array.isArray(u.enabled_features) ? u.enabled_features.slice() : [];
           const i = next.indexOf(feat); if (i >= 0) next.splice(i, 1); else next.push(feat);
           u.enabled_features = next; save();
-          const c = sb(); if (c) { const r = await c.from("profiles").update({ enabled_features: next }).eq("id", id); if (r.error) state.error = r.error.message; }
+          const c = sb(); if (c) { const r = await c.from("profiles").update({ enabled_features: next }).eq("id", id); if (r.error) state.error = r.error.message; else await syncDb(); }
           render();
         },
         createGroup: async (e) => {
@@ -986,15 +1068,21 @@
           const c = sb();
           if (c) {
             const r = await c.from("training_groups").insert({ name, category }).select().single();
-            if (!r.error && r.data) { store.groups.unshift(r.data); f.reset(); save(); state.msg = "Gruppo creato."; return render(); }
+            if (!r.error && r.data) { f.reset(); await syncDb(); state.msg = "Gruppo creato."; return render(); }
           }
           store.groups.unshift({ id: String(Date.now()), name, category }); f.reset(); save(); render();
         },
         toggleMember: async (gid, uid, mrole) => {
           const idx = store.members.findIndex(m => String(m.group_id) === String(gid) && String(m.user_id) === String(uid));
           const c = sb();
-          if (idx >= 0) { store.members.splice(idx, 1); if (c) await c.from("group_members").delete().eq("group_id", gid).eq("user_id", uid); }
-          else { const row = { group_id: gid, user_id: uid, member_role: mrole || "athlete" }; store.members.push(row); if (c) await c.from("group_members").upsert(row, { onConflict: "group_id,user_id" }); }
+          if (idx >= 0) {
+            store.members.splice(idx, 1);
+            if (c) { await c.from("group_members").delete().eq("group_id", gid).eq("user_id", uid); await syncDb(); }
+          } else {
+            const row = { group_id: gid, user_id: uid, member_role: mrole || "athlete" };
+            store.members.push(row);
+            if (c) { await c.from("group_members").upsert(row, { onConflict: "group_id,user_id" }); await syncDb(); }
+          }
           save(); render();
         }
       };
@@ -1392,6 +1480,7 @@
             switcher +
             '<nav class="nav">' + nav.map(n => '<button class="nav-btn ' + (state.tab === n.id ? "active" : "") + '" onclick="app.setTab(\'' + n.id + '\')">' + n.label + '</button>').join("") + '</nav>' +
             '<div style="margin-top:auto;display:grid;gap:8px;">' +
+              '<button class="btn btn-light" style="width:100%;justify-content:center;" onclick="app.forceSync()">Sincronizza ora</button>' +
               (isAdmin()
                 ? '<button class="btn btn-accent" style="width:100%;justify-content:center;" onclick="app.exportBackup()">Esporta Backup JSON</button>' +
                   '<button class="btn btn-light" style="width:100%;justify-content:center;" onclick="app.triggerImportBackup()">Ripristina Backup JSON</button>'
@@ -1408,6 +1497,17 @@
 
       render();
 
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden && state.authed && state.user) {
+          scheduleRealtimeSync();
+        }
+      });
+      window.addEventListener("focus", function () {
+        if (state.authed && state.user) {
+          scheduleRealtimeSync();
+        }
+      });
+
       const c = sb();
       if (c && c.auth) {
         if (c.auth.onAuthStateChange) {
@@ -1416,10 +1516,14 @@
               state.user = session.user; state.authed = true;
               if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
                 await syncDb();
+                setupRealtime();
                 if (state.tab === "oggi" && isAdmin() && viewRole() === "admin") state.tab = "richieste";
               }
               render();
-            } else if (event === "SIGNED_OUT") { state.authed = false; state.user = null; render(); }
+            } else if (event === "SIGNED_OUT") {
+              teardownRealtime();
+              state.authed = false; state.user = null; render();
+            }
           });
         }
         if (c.auth.getSession) {
@@ -1427,6 +1531,7 @@
             if (res && res.data && res.data.session && res.data.session.user) {
               state.user = res.data.session.user; state.authed = true;
               await syncDb();
+              setupRealtime();
               state.tab = (isAdmin() && viewRole() === "admin") ? "richieste" : "oggi";
               render();
             }
