@@ -25,8 +25,6 @@
       --r: 18px;
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 18px rgba(15, 23, 42, 0.06);
       --shadow-md: 0 14px 34px rgba(15, 23, 42, 0.14);
-      /* Motivo atletica: ostacolo, testimone, traiettoria/corsia, disco/lancio, scarpa */
-      --athletics-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%230f172a' stroke-opacity='0.085' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3C!-- Ostacolo --%3E%3Cpath d='M24 66h46M31 66l-7 22M63 66l7 22M28 77h38'/%3E%3C!-- Testimone staffetta --%3E%3Cpath d='M126 42l44 26'/%3E%3Ccircle cx='124' cy='41' r='4' fill='%230f172a' fill-opacity='0.085'/%3E%3C!-- Arco lancio / peso --%3E%3Ccircle cx='202' cy='56' r='11'/%3E%3Cpath d='M174 88c14-14 34-20 52-18'/%3E%3C!-- Scarpa / scatto --%3E%3Cpath d='M34 166l38-8 14 10H34z'/%3E%3Cpath d='M42 176v6M58 176v6M74 176v6'/%3E%3C!-- Blocchi partenza --%3E%3Cpath d='M126 174l22-26M140 174l22-26M120 174h48'/%3E%3C!-- Pista / traguardo --%3E%3Cpath d='M186 146h32v32h-32z' stroke-dasharray='8 6'/%3E%3C/g%3E%3C/svg%3E");
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { min-height: 100dvh; margin: 0; }
@@ -34,20 +32,35 @@
       font-family: "Inter", system-ui, -apple-system, sans-serif;
       background-color: var(--bg);
       background-image:
-        var(--athletics-tile),
         radial-gradient(ellipse 58% 42% at 95% 4%, rgba(219, 39, 119, 0.20), transparent 68%),
         radial-gradient(ellipse 52% 45% at 6% 96%, rgba(37, 99, 235, 0.16), transparent 68%),
         linear-gradient(165deg, #f8fafc 0%, #e7ecf3 56%, #dce3ec 100%);
-      background-size: 240px 240px, auto, auto, auto;
       background-attachment: fixed;
       color: var(--ink);
       -webkit-font-smoothing: antialiased;
     }
+
+    /* Sfondo caotico, asimmetrico, piccolo e poco invadente */
+    .chaos-bg {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.42;
+      mix-blend-mode: multiply;
+    }
+    .auth-wrap .chaos-bg {
+      opacity: 0.26;
+      mix-blend-mode: screen;
+    }
+
     h1, h2, h3, strong { font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif; }
     .shell { position: relative; z-index: 1; display: flex; min-height: 100dvh; }
     .rail {
       width: 274px; flex-shrink: 0;
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(14px);
       padding: 20px 16px;
       display: flex; flex-direction: column; gap: 14px;
@@ -85,7 +98,7 @@
     .nav-btn.active { background: linear-gradient(135deg, var(--ink) 0%, #1e293b 100%); color: #ffffff; }
     .main { flex: 1; padding: 26px 32px; max-width: 1180px; margin: 0 auto; width: 100%; }
     .card {
-      background: var(--panel); border: 1px solid var(--line); border-radius: var(--r);
+      background: rgba(255, 255, 255, 0.96); border: 1px solid var(--line); border-radius: var(--r);
       padding: 22px; margin-bottom: 16px; box-shadow: var(--shadow-sm);
     }
     .card.cir-card-prep { background: #fefce8; border-color: #eab308; }
@@ -105,7 +118,7 @@
     .hero h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.03em; color: #ffffff; }
     .hero-sub { font-size: 13px; color: #cbd5e1; margin-top: 4px; font-weight: 600; text-transform: capitalize; }
     .banner {
-      background: linear-gradient(135deg, #ffffff 0%, #fdf2f8 100%);
+      background: linear-gradient(135deg, rgba(255,255,255,0.96) 0%, rgba(253,242,248,0.96) 100%);
       border: 1px dashed var(--accent-line); border-radius: var(--r); padding: 22px;
     }
     .btn {
@@ -172,20 +185,20 @@
     .lap-total { color: var(--muted); font-size: 15px; font-weight: 600; }
     .lap-split { color: var(--ink); font-size: 18px; font-weight: 900; }
 
-    /* Login mobile-first: compatto, centrato, senza overflow */
     .auth-wrap {
+      position: relative;
       min-height: 100dvh;
       display: flex; align-items: center; justify-content: center;
       padding: max(16px, env(safe-area-inset-top)) 14px max(20px, env(safe-area-inset-bottom));
       background-color: #0f172a;
       background-image:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.09' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 66h46M31 66l-7 22M63 66l7 22M28 77h38'/%3E%3Cpath d='M126 42l44 26'/%3E%3Ccircle cx='202' cy='56' r='11'/%3E%3Cpath d='M34 166l38-8 14 10H34z'/%3E%3Cpath d='M126 174l22-26M140 174l22-26M120 174h48'/%3E%3C/g%3E%3C/svg%3E"),
         radial-gradient(circle at 18% 18%, rgba(236, 72, 153, 0.34), transparent 45%),
         radial-gradient(circle at 85% 82%, rgba(37, 99, 235, 0.28), transparent 48%),
         linear-gradient(135deg, #0f172a 0%, #1e293b 58%, #500724 100%);
-      background-size: 240px 240px, auto, auto, auto;
+      overflow: hidden;
     }
     .auth-card {
+      position: relative; z-index: 1;
       width: 100%; max-width: 400px;
       background: #ffffff; border-radius: 22px; padding: 22px 20px;
       border: 1px solid rgba(255, 255, 255, 0.25);
@@ -256,6 +269,82 @@
       const LOGO_HTML =
         '<img src="./logo-atletica-andromeda.png" alt="Atletica Andromeda" ' +
         'onerror="this.outerHTML=\'<span class=\\\'logo-fallback\\\'>ATLETICA<br/>ANDROMEDA</span>\';" />';
+
+      function chaosBgSvg(strokeColor) {
+        return (
+          '<svg class="chaos-bg" viewBox="0 0 1440 960" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+            '<g fill="none" stroke="' + strokeColor + '" stroke-linecap="round" stroke-linejoin="round">' +
+              /* Chiodata con tacchetti (inclinata, piccola) */
+              '<g transform="translate(95 120) rotate(-28) scale(0.55)" stroke-width="2.1">' +
+                '<path d="M6 34 C14 33 22 30 30 22 L46 18 L58 29 L56 36 L6 36 Z"/>' +
+                '<path d="M12 36v6M22 36v6M46 36v6M53 36v6"/>' +
+                '<path d="M27 25l5 8M35 22l5 9"/>' +
+              '</g>' +
+              /* Ostacolo a montanti */
+              '<g transform="translate(340 62) rotate(14) scale(0.48)" stroke-width="2.2">' +
+                '<path d="M8 18h66M16 18l-8 38M66 18l8 38M12 32h56"/>' +
+                '<path d="M6 18h70" stroke-width="3.2"/>' +
+              '</g>' +
+              /* Cronometro a tasca */
+              '<g transform="translate(610 175) rotate(-17) scale(0.44)" stroke-width="2.2">' +
+                '<circle cx="32" cy="36" r="24"/>' +
+                '<path d="M26 7h12M32 7v5M51 17l5-5M32 36l11-11"/>' +
+              '</g>' +
+              /* Testimone staffetta */
+              '<g transform="translate(910 88) rotate(39) scale(0.52)" stroke-width="2.4">' +
+                '<rect x="8" y="24" width="62" height="11" rx="5.5"/>' +
+                '<line x1="22" y1="24" x2="22" y2="35" stroke-width="1.4"/>' +
+              '</g>' +
+              /* Disco + traiettoria */
+              '<g transform="translate(1220 140) rotate(-11) scale(0.5)" stroke-width="2">' +
+                '<ellipse cx="32" cy="32" rx="22" ry="9"/>' +
+                '<path d="M4 52 C20 34 42 26 68 24" stroke-dasharray="4 5"/>' +
+              '</g>' +
+              /* Blocchi di partenza */
+              '<g transform="translate(170 430) rotate(22) scale(0.52)" stroke-width="2.2">' +
+                '<path d="M6 48h68M20 48l16-24M40 48l16-20M28 28h12M48 31h12"/>' +
+              '</g>' +
+              /* Giavellotto */
+              '<g transform="translate(520 485) rotate(-33) scale(0.56)" stroke-width="1.9">' +
+                '<path d="M4 26 L88 26 L102 26 M78 22 L102 26 L78 30"/>' +
+                '<path d="M36 23 h16 v6 h-16 z"/>' +
+              '</g>' +
+              /* Palla medica / peso */
+              '<g transform="translate(830 390) rotate(9) scale(0.42)" stroke-width="2.2">' +
+                '<circle cx="30" cy="30" r="21"/>' +
+                '<path d="M16 20 C22 16 32 16 39 21" stroke-width="1.5"/>' +
+              '</g>' +
+              /* Corsia curva / traguardo */
+              '<g transform="translate(1165 450) rotate(-24) scale(0.54)" stroke-width="1.8">' +
+                '<path d="M8 58 Q 48 16 106 10"/>' +
+                '<path d="M18 66 Q 58 26 114 20" stroke-dasharray="6 5"/>' +
+              '</g>' +
+              /* Seconda chiodata più piccola in basso */
+              '<g transform="translate(275 770) rotate(44) scale(0.42)" stroke-width="2.2">' +
+                '<path d="M6 34 C14 33 22 30 30 22 L46 18 L58 29 L56 36 L6 36 Z"/>' +
+                '<path d="M14 36v6M50 36v6"/>' +
+              '</g>' +
+              /* Ostacolo basso a destra */
+              '<g transform="translate(740 740) rotate(-19) scale(0.45)" stroke-width="2.2">' +
+                '<path d="M8 18h66M16 18l-8 38M66 18l8 38M12 32h56"/>' +
+              '</g>' +
+              /* Bandierina / giudice */
+              '<g transform="translate(1080 790) rotate(16) scale(0.46)" stroke-width="2.1">' +
+                '<path d="M18 10v52M18 14h34l-7 11 7 11H18"/>' +
+              '</g>' +
+              /* Righe/segni sparsi minuscoli (solo micro-dettagli) */
+              '<circle cx="445" cy="295" r="2.2" fill="' + strokeColor + '"/>' +
+              '<circle cx="995" cy="270" r="2.5" fill="' + strokeColor + '"/>' +
+              '<circle cx="1315" cy="645" r="2" fill="' + strokeColor + '"/>' +
+              '<circle cx="120" cy="640" r="2.4" fill="' + strokeColor + '"/>' +
+              '<circle cx="645" cy="875" r="2" fill="' + strokeColor + '"/>' +
+              '<path d="M410 615l14-6" stroke-width="1.6"/>' +
+              '<path d="M950 595l18 9" stroke-width="1.6"/>' +
+              '<path d="M1340 315l-12 15" stroke-width="1.6"/>' +
+            '</g>' +
+          '</svg>'
+        );
+      }
 
       const COACH_TAGS = [
         "Velocità", "Mezzofondo", "Ostacoli", "Salti", "Lanci", "Forza / Palestra", "Settore Giovanile"
@@ -770,7 +859,7 @@
         if (!state.authed) {
           const su = state.mode === "signup";
           app.innerHTML =
-            '<div class="auth-wrap"><div class="auth-card">' +
+            '<div class="auth-wrap">' + chaosBgSvg("#cbd5e1") + '<div class="auth-card">' +
               '<div class="auth-head"><div class="logo-frame">' + LOGO_HTML + '</div><div><div class="brand-title">AndromedApp</div><div class="brand-sub">ASD Atletica Andromeda</div></div></div>' +
               (state.error ? '<div class="alert err">' + state.error + '</div>' : '') +
               (state.msg ? '<div class="alert ok">' + state.msg + '</div>' : '') +
@@ -791,7 +880,7 @@
 
         const myGender = normGender(store.profile.gender);
         if (!isAdmin() && !state.rlsBlocked && store.profile.approval_status !== "approved") {
-          app.innerHTML = '<div class="auth-wrap"><div class="auth-card"><div class="auth-head"><div class="logo-frame">' + LOGO_HTML + '</div><div><div class="brand-title">Account in attesa</div></div></div><div class="banner" style="margin:14px 0;">Ruolo: ' + tRole(store.profile.requested_role, myGender) + ' · Stato: ' + tStatus(store.profile.approval_status, myGender) + '</div><button class="btn btn-light" style="width:100%;min-height:46px;" onclick="app.logout()">Esci</button></div></div>';
+          app.innerHTML = '<div class="auth-wrap">' + chaosBgSvg("#cbd5e1") + '<div class="auth-card"><div class="auth-head"><div class="logo-frame">' + LOGO_HTML + '</div><div><div class="brand-title">Account in attesa</div></div></div><div class="banner" style="margin:14px 0;">Ruolo: ' + tRole(store.profile.requested_role, myGender) + ' · Stato: ' + tStatus(store.profile.approval_status, myGender) + '</div><button class="btn btn-light" style="width:100%;min-height:46px;" onclick="app.logout()">Esci</button></div></div>';
           return;
         }
 
@@ -847,7 +936,7 @@
 
         const heroHtml = state.tab === "timer" ? "" : '<div class="hero"><div><h1>' + (nav.find(x => x.id === state.tab) || nav[0]).label + '</h1><div class="hero-sub">' + fmtDate(state.date) + '</div></div><div style="display:flex;gap:6px;align-items:center;"><button class="btn btn-hero" onclick="app.shiftDay(-1)">&lt;</button><button class="btn btn-accent" onclick="app.goToday()">Oggi</button><button class="btn btn-hero" onclick="app.shiftDay(1)">&gt;</button></div></div>';
 
-        app.innerHTML = '<div class="shell"><aside class="rail"><div class="brand"><div class="logo-frame">' + LOGO_HTML + '</div><div><div class="brand-title">AndromedApp</div><div class="brand-sub">Atletica Andromeda</div></div><div class="live-pill"><span class="live-dot"></span>Sync live</div></div>' + switcher + '<nav class="nav">' + nav.map(n => '<button class="nav-btn ' + (state.tab === n.id ? "active" : "") + '" onclick="app.setTab(\'' + n.id + '\')">' + n.label + '</button>').join("") + '</nav><div style="margin-top:auto;display:grid;gap:8px;">' + (isAdmin() ? '<button class="btn btn-accent" style="width:100%;" onclick="app.exportBackup()">Esporta Backup JSON</button><button class="btn btn-light" style="width:100%;" onclick="app.triggerImportBackup()">Ripristina Backup JSON</button>' : '') + '<button class="btn btn-light" style="width:100%;" onclick="app.logout()">Esci</button></div></aside><main class="main">' + (state.error ? '<div class="alert err">' + state.error + '</div>' : '') + (state.msg ? '<div class="alert ok">' + state.msg + '</div>' : '') + heroHtml + body + '</main></div>';
+        app.innerHTML = chaosBgSvg("#94a3b8") + '<div class="shell"><aside class="rail"><div class="brand"><div class="logo-frame">' + LOGO_HTML + '</div><div><div class="brand-title">AndromedApp</div><div class="brand-sub">Atletica Andromeda</div></div><div class="live-pill"><span class="live-dot"></span>Sync live</div></div>' + switcher + '<nav class="nav">' + nav.map(n => '<button class="nav-btn ' + (state.tab === n.id ? "active" : "") + '" onclick="app.setTab(\'' + n.id + '\')">' + n.label + '</button>').join("") + '</nav><div style="margin-top:auto;display:grid;gap:8px;">' + (isAdmin() ? '<button class="btn btn-accent" style="width:100%;" onclick="app.exportBackup()">Esporta Backup JSON</button><button class="btn btn-light" style="width:100%;" onclick="app.triggerImportBackup()">Ripristina Backup JSON</button>' : '') + '<button class="btn btn-light" style="width:100%;" onclick="app.logout()">Esci</button></div></aside><main class="main">' + (state.error ? '<div class="alert err">' + state.error + '</div>' : '') + (state.msg ? '<div class="alert ok">' + state.msg + '</div>' : '') + heroHtml + body + '</main></div>';
       }
 
       render();
