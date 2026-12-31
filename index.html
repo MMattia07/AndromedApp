@@ -2,36 +2,16 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AndromedApp</title>
-  <link id="favSvg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M10 24c8 1 13 4 20 3 6-1 11-9 19-8l-3 28h-7l1-6c-4 5-10 7-16 6-8-1-12-7-10-15 2-7 9-11 19-11-6-2-12-1-16 1z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link id="favSvg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M10 24c8 2 15 4 22 1 6-3 10-9 18-9l-4 31h-7l1-6c-4 5-10 7-16 6-8-1-12-7-10-15 2-7 9-12 20-12-7-2-15 0-23 3z' fill='%23ffffff'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,700;0,800;1,500;1,600&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #e7ecf3;
-      --track-lanes:
-        repeating-linear-gradient(
-          -28deg,
-          rgba(15, 23, 42, 0.045) 0px,
-          rgba(15, 23, 42, 0.045) 2px,
-          transparent 2px,
-          transparent 26px
-        );
-      --finish-check:
-        conic-gradient(
-          rgba(15, 23, 42, 0.07) 90deg,
-          transparent 90deg 180deg,
-          rgba(15, 23, 42, 0.07) 180deg 270deg,
-          transparent 270deg
-        );
-      --bg-grad:
-        var(--track-lanes),
-        radial-gradient(ellipse 52% 38% at 96% 4%, rgba(219, 39, 119, 0.22), transparent 65%),
-        radial-gradient(ellipse 48% 42% at 4% 96%, rgba(37, 99, 235, 0.16), transparent 65%),
-        linear-gradient(165deg, #f8fafc 0%, #e6ebf2 55%, #dde3ec 100%);
+      --bg: #e6ebf2;
       --panel: #ffffff;
       --surface: #f8fafc;
       --accent: #db2777;
@@ -43,15 +23,27 @@
       --muted: #64748b;
       --line: #e2e8f0;
       --r: 18px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 18px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.12);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 18px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 14px 34px rgba(15, 23, 42, 0.14);
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { min-height: 100dvh; margin: 0; }
     body {
-      margin: 0;
       font-family: "Inter", system-ui, -apple-system, sans-serif;
       background-color: var(--bg);
-      background-image: var(--bg-grad);
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520' viewBox='0 0 520 520'%3E%3Cg fill='none' stroke='%230f172a' stroke-opacity='0.055'%3E%3Cpath stroke-width='2' d='M-60 440 Q 210 260 580 70'/%3E%3Cpath stroke-width='1.5' d='M-60 495 Q 230 310 580 120'/%3E%3Cpath stroke-width='1.5' d='M-60 385 Q 190 210 580 20'/%3E%3Cpath stroke-width='1.2' stroke-dasharray='10 10' d='M-60 545 Q 250 360 580 175'/%3E%3Ccircle cx='430' cy='430' r='110' stroke-width='1.5' stroke-dasharray='14 10'/%3E%3Cpath stroke-width='2.5' stroke-opacity='0.09' d='M320 40 L375 135'/%3E%3C/g%3E%3C/svg%3E"),
+        repeating-linear-gradient(
+          -26deg,
+          rgba(15, 23, 42, 0.03) 0px,
+          rgba(15, 23, 42, 0.03) 2px,
+          transparent 2px,
+          transparent 32px
+        ),
+        radial-gradient(ellipse 58% 42% at 95% 4%, rgba(219, 39, 119, 0.22), transparent 68%),
+        radial-gradient(ellipse 52% 45% at 6% 96%, rgba(37, 99, 235, 0.17), transparent 68%),
+        radial-gradient(ellipse 40% 30% at 50% 0%, rgba(22, 163, 74, 0.08), transparent 70%),
+        linear-gradient(165deg, #f8fafc 0%, #e7ecf3 56%, #dce3ec 100%);
       background-attachment: fixed;
       color: var(--ink);
       -webkit-font-smoothing: antialiased;
@@ -60,133 +52,154 @@
       content: "";
       position: fixed;
       top: 0; right: 0;
-      width: 168px; height: 96px;
-      background-image: var(--finish-check);
+      width: 190px; height: 108px;
+      background-image: conic-gradient(
+        rgba(15, 23, 42, 0.11) 90deg,
+        transparent 90deg 180deg,
+        rgba(15, 23, 42, 0.11) 180deg 270deg,
+        transparent 270deg
+      );
       background-size: 24px 24px;
-      opacity: 0.55;
       pointer-events: none;
       z-index: 0;
-      mask-image: radial-gradient(ellipse at top right, #000 15%, transparent 78%);
-      -webkit-mask-image: radial-gradient(ellipse at top right, #000 15%, transparent 78%);
+      mask-image: radial-gradient(ellipse at top right, #000 18%, transparent 78%);
+      -webkit-mask-image: radial-gradient(ellipse at top right, #000 18%, transparent 78%);
     }
-    h1, h2, h3, strong {
-      font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
-    }
-    .shell { position: relative; z-index: 1; display: flex; min-height: 100vh; }
+    h1, h2, h3, strong { font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif; }
+    .shell { position: relative; z-index: 1; display: flex; min-height: 100dvh; }
     .rail {
-      width: 272px; flex-shrink: 0;
+      width: 274px; flex-shrink: 0;
       background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(14px);
-      color: var(--ink);
-      padding: 22px 16px;
-      display: flex; flex-direction: column; gap: 16px;
+      padding: 20px 16px;
+      display: flex; flex-direction: column; gap: 14px;
       border-right: 1px solid var(--line);
-      position: sticky; top: 0; height: 100vh;
+      position: sticky; top: 0; height: 100dvh;
       box-shadow: 4px 0 24px rgba(15, 23, 42, 0.04);
     }
     .brand {
       display: flex; flex-direction: column; align-items: center; gap: 8px;
-      padding: 8px 8px 16px;
+      padding: 6px 6px 14px;
       border-bottom: 1px solid var(--line);
       text-align: center;
     }
     .logo-frame {
-      width: 100%; max-width: 196px; min-height: 78px;
+      width: 100%; max-width: 212px; min-height: 92px;
       display: flex; align-items: center; justify-content: center;
-      background: #ffffff; border-radius: 16px; padding: 8px 10px;
+      background: #ffffff; border-radius: 16px; padding: 8px 12px;
       border: 1px solid var(--line);
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
     }
-    .logo-svg { width: 100%; height: auto; max-height: 68px; display: block; }
-    .brand-title {
-      font-family: "Plus Jakarta Sans", sans-serif;
-      font-weight: 800; font-size: 16px; letter-spacing: -0.02em; color: var(--ink);
-    }
+    .logo-svg { width: 100%; height: auto; max-height: 84px; display: block; }
+    .brand-title { font-weight: 800; font-size: 16px; letter-spacing: -0.02em; color: var(--ink); }
     .brand-sub { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 800; color: #166534;
+      background: #dcfce7; border: 1px solid #86efac;
+      padding: 4px 10px; border-radius: 999px; justify-content: center;
+    }
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 999px; background: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
+    }
     .nav { display: flex; flex-direction: column; gap: 6px; }
     .nav-btn {
-      width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid transparent;
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid transparent;
       background: transparent; color: var(--muted); font-weight: 700; font-size: 14px;
-      text-align: left; cursor: pointer; transition: all 0.18s ease;
+      text-align: left; cursor: pointer; transition: all 0.16s ease; touch-action: manipulation;
     }
-    .nav-btn:hover { background: var(--surface); color: var(--ink); transform: translateX(2px); }
+    .nav-btn:hover { background: var(--surface); color: var(--ink); }
     .nav-btn.active {
       background: linear-gradient(135deg, var(--ink) 0%, #1e293b 100%);
       color: #ffffff;
       box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
     }
-    .main { flex: 1; padding: 28px 34px; max-width: 1180px; margin: 0 auto; width: 100%; }
+    .main { flex: 1; padding: 26px 32px; max-width: 1180px; margin: 0 auto; width: 100%; }
     .card {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: var(--r);
-      padding: 22px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow-sm);
-      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.2s ease;
+      background: var(--panel); border: 1px solid var(--line); border-radius: var(--r);
+      padding: 22px; margin-bottom: 16px; box-shadow: var(--shadow-sm);
+      transition: background 0.22s ease, border-color 0.22s ease;
     }
-    .card.cir-card-prep { background: #fefce8; border-color: #eab308; box-shadow: 0 10px 28px rgba(234, 179, 8, 0.18); }
-    .card.cir-card-work { background: #f0fdf4; border-color: #16a34a; box-shadow: 0 10px 28px rgba(22, 163, 74, 0.18); }
-    .card.cir-card-rest { background: #fef2f2; border-color: #dc2626; box-shadow: 0 10px 28px rgba(220, 38, 38, 0.18); }
+    .card.cir-card-prep { background: #fefce8; border-color: #eab308; }
+    .card.cir-card-work { background: #f0fdf4; border-color: #16a34a; }
+    .card.cir-card-rest { background: #fef2f2; border-color: #dc2626; }
     .hero {
-      position: relative;
-      overflow: hidden;
+      position: relative; overflow: hidden;
       background:
-        repeating-linear-gradient(
-          -28deg,
-          rgba(255, 255, 255, 0.06) 0px,
-          rgba(255, 255, 255, 0.06) 2px,
-          transparent 2px,
-          transparent 22px
-        ),
+        repeating-linear-gradient(-26deg, rgba(255, 255, 255, 0.06) 0px, rgba(255, 255, 255, 0.06) 2px, transparent 2px, transparent 22px),
         linear-gradient(125deg, #0f172a 0%, #1e293b 58%, #831843 100%);
-      color: #ffffff;
-      border-radius: 20px;
-      padding: 22px 26px 26px;
+      color: #ffffff; border-radius: 20px; padding: 22px 26px 26px;
       display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
-      margin-bottom: 20px;
-      box-shadow: var(--shadow-md);
+      margin-bottom: 20px; box-shadow: var(--shadow-md);
     }
     .hero::after {
-      content: "";
-      position: absolute;
-      left: 0; right: 0; bottom: 0; height: 4px;
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
       background: linear-gradient(90deg, #dc2626 0 25%, #16a34a 25% 50%, #2563eb 50% 75%, #eab308 75% 100%);
     }
     .hero h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.03em; color: #ffffff; }
     .hero-sub { font-size: 13px; color: #cbd5e1; margin-top: 4px; font-weight: 600; text-transform: capitalize; }
     .banner {
       background: linear-gradient(135deg, #ffffff 0%, #fdf2f8 100%);
-      border: 1px dashed var(--accent-line);
-      border-radius: var(--r); padding: 24px;
+      border: 1px dashed var(--accent-line); border-radius: var(--r); padding: 22px;
     }
     .btn {
-      padding: 10px 16px; border-radius: 12px; border: 1px solid transparent;
+      padding: 11px 16px; border-radius: 12px; border: 1px solid transparent;
       font-weight: 700; font-size: 13px; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px;
-      transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.1s ease, background 0.15s ease; touch-action: manipulation;
     }
     .btn:active { transform: scale(0.97); }
-    .btn-ink {
-      background: var(--ink); color: #ffffff;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
-    }
-    .btn-ink:hover { background: #1e293b; }
-    .btn-accent {
-      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
-      color: #ffffff;
-      box-shadow: 0 4px 14px rgba(219, 39, 119, 0.28);
-    }
-    .btn-accent:hover { filter: brightness(1.05); }
+    .btn-ink { background: var(--ink); color: #ffffff; }
+    .btn-accent { background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%); color: #ffffff; box-shadow: 0 4px 14px rgba(219, 39, 119, 0.28); }
     .btn-light { background: #ffffff; color: var(--ink); border-color: var(--line); }
-    .btn-light:hover { background: var(--surface); border-color: #cbd5e1; }
-    .btn-hero {
-      background: rgba(255, 255, 255, 0.12); color: #ffffff; border-color: rgba(255, 255, 255, 0.22);
-      backdrop-filter: blur(8px);
-    }
-    .btn-hero:hover { background: rgba(255, 255, 255, 0.22); }
+    .btn-hero { background: rgba(255, 255, 255, 0.14); color: #ffffff; border-color: rgba(255, 255, 255, 0.25); }
     .btn-ok { background: #16a34a; color: #ffffff; }
     .btn-err { background: #dc2626; color: #ffffff; }
+
+    /* Pulsanti grandi per Cronometro, Timer e Circuiti */
+    .timer-actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 560px;
+      margin: 0 auto 14px;
+    }
+    .timer-actions-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 440px;
+      margin: 0 auto 14px;
+    }
+    .btn-timer {
+      min-height: 56px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      border-radius: 16px;
+    }
+    .btn-preset {
+      min-height: 46px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      border-radius: 13px;
+    }
+    .cir-controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .cir-controls .btn {
+      min-height: 52px;
+      padding: 12px 18px;
+      font-size: 15px;
+      border-radius: 14px;
+    }
+
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
@@ -197,25 +210,22 @@
       height: 56px; border-radius: 12px; border: 1px solid transparent; background: transparent;
       font-weight: 700; cursor: pointer; display: flex; flex-direction: column;
       align-items: center; justify-content: center; gap: 3px; padding: 2px; color: var(--ink);
-      transition: all 0.15s ease;
+      touch-action: manipulation;
     }
-    .cal-day:hover { background: var(--surface); border-color: var(--line); }
     .cal-day.muted { color: #94a3b8; }
     .cal-day.today { border-color: var(--accent); color: var(--accent-dark); }
     .cal-day.avail { background: var(--accent-soft); border-color: var(--accent-line); }
-    .cal-day.active { background: var(--ink) !important; color: #ffffff !important; border-color: var(--ink) !important; box-shadow: 0 6px 14px rgba(15, 23, 42, 0.2); }
+    .cal-day.active { background: var(--ink) !important; color: #ffffff !important; border-color: var(--ink) !important; }
     .dots { display: flex; gap: 3px; justify-content: center; min-height: 15px; flex-wrap: wrap; }
     .dot {
       width: 15px; height: 15px; border-radius: 999px; display: inline-flex;
-      align-items: center; justify-content: center; color: #ffffff; font-size: 9px;
-      font-weight: 900; line-height: 1;
+      align-items: center; justify-content: center; color: #ffffff; font-size: 9px; font-weight: 900;
     }
     .field { display: grid; gap: 6px; margin-bottom: 12px; }
     label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
     input, select, textarea {
-      width: 100%; padding: 11px 13px; border-radius: 12px;
-      border: 1px solid var(--line); background: #f8fafc; font-size: 14px; font-family: inherit; color: var(--ink);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid var(--line); background: #f8fafc; font-size: 16px; font-family: inherit; color: var(--ink);
     }
     input:focus, select:focus, textarea:focus {
       outline: none; background: #ffffff; border-color: var(--accent);
@@ -224,11 +234,10 @@
     .row {
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
       padding: 14px 16px; border: 1px solid var(--line); background: #ffffff; border-radius: 14px; margin-bottom: 10px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
     }
     .chip {
       font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
-      background: var(--accent-soft); color: var(--accent-dark); text-transform: uppercase; letter-spacing: 0.03em;
+      background: var(--accent-soft); color: var(--accent-dark); text-transform: uppercase;
     }
     .chip-blue { background: #f1f5f9; color: var(--ink); }
     .tabs {
@@ -236,31 +245,21 @@
       background: #e2e8f0; padding: 5px; border-radius: 14px; margin-bottom: 18px;
     }
     .tab-btn {
-      padding: 11px 12px; border: 0; border-radius: 10px; background: transparent;
-      font-weight: 800; font-size: 13px; cursor: pointer; color: #475569; transition: all 0.18s ease;
+      padding: 12px 10px; border: 0; border-radius: 10px; background: transparent;
+      font-weight: 800; font-size: 14px; cursor: pointer; color: #475569; touch-action: manipulation;
     }
-    .tab-btn.active {
-      background: #ffffff; color: var(--ink);
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.09);
-    }
+    .tab-btn.active { background: #ffffff; color: var(--ink); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.09); }
     .clock {
       font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
-      font-size: 64px; font-weight: 800; text-align: center; padding: 20px 0 14px;
-      font-variant-numeric: tabular-nums; letter-spacing: -0.02em; white-space: nowrap;
-      width: 100%; display: block; color: var(--ink);
+      font-size: 64px; font-weight: 800; text-align: center; padding: 18px 0 14px;
+      font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink);
     }
     .cir-banner { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
-    .cir-badge {
-      padding: 6px 15px; border-radius: 999px; font-size: 12px; font-weight: 900;
-      text-transform: uppercase; letter-spacing: 0.08em;
-    }
+    .cir-badge { padding: 6px 15px; border-radius: 999px; font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; }
     .cir-badge.prep { background: #fef08a; color: #854d0e; border: 1px solid #eab308; }
     .cir-badge.work { background: #bbf7d0; color: #166534; border: 1px solid #16a34a; }
     .cir-badge.rest { background: #fecaca; color: #991b1b; border: 1px solid #dc2626; }
-    .cir-bar {
-      height: 10px; border-radius: 999px; background: rgba(15, 23, 42, 0.08);
-      overflow: hidden; margin: 0 auto 20px; max-width: 460px;
-    }
+    .cir-bar { height: 10px; border-radius: 999px; background: rgba(15, 23, 42, 0.08); overflow: hidden; margin: 0 auto 18px; max-width: 460px; }
     .cir-bar-fill { height: 100%; transition: width 0.08s linear; border-radius: 999px; }
     .cir-bar-fill.prep { background: #eab308; }
     .cir-bar-fill.work { background: #16a34a; }
@@ -268,31 +267,24 @@
     .lap-row {
       display: grid; grid-template-columns: 1fr auto auto; gap: 18px; align-items: center;
       padding: 13px 18px; border-bottom: 1px solid var(--line);
-      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums;
     }
     .lap-row:last-child { border-bottom: 0; }
     .lap-name { font-family: "Inter", system-ui, sans-serif; font-weight: 700; font-size: 14px; color: var(--muted); }
     .lap-total { color: var(--muted); font-size: 15px; font-weight: 600; }
     .lap-split { color: var(--ink); font-size: 18px; font-weight: 900; }
     .auth-wrap {
-      min-height: 100vh; display: grid; place-items: center; padding: 20px;
+      min-height: 100dvh; display: grid; place-items: center;
+      padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
       background:
-        repeating-linear-gradient(
-          -28deg,
-          rgba(255, 255, 255, 0.06) 0px,
-          rgba(255, 255, 255, 0.06) 2px,
-          transparent 2px,
-          transparent 30px
-        ),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480' viewBox='0 0 480 480'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.08'%3E%3Cpath stroke-width='2' d='M-40 400 Q 200 240 520 70'/%3E%3Cpath stroke-width='1.5' d='M-40 450 Q 220 290 520 120'/%3E%3Cpath stroke-width='1.5' d='M-40 350 Q 180 190 520 20'/%3E%3C/g%3E%3C/svg%3E"),
         radial-gradient(circle at 18% 18%, rgba(236, 72, 153, 0.36), transparent 44%),
-        radial-gradient(circle at 85% 82%, rgba(37, 99, 235, 0.26), transparent 46%),
+        radial-gradient(circle at 85% 82%, rgba(37, 99, 235, 0.28), transparent 46%),
         linear-gradient(135deg, #0f172a 0%, #1e293b 58%, #500724 100%);
     }
     .auth-card {
-      width: 100%; max-width: 440px; background: #ffffff; border-radius: 22px; padding: 30px;
-      border: 1px solid var(--line);
-      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.34);
+      width: 100%; max-width: 430px; background: #ffffff; border-radius: 22px; padding: 26px 24px;
+      border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(15, 23, 42, 0.36);
     }
     .alert { padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; margin-bottom: 14px; white-space: pre-wrap; }
     .err { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
@@ -301,55 +293,46 @@
     .check-row label { display: inline-flex; align-items: center; gap: 6px; text-transform: none; font-size: 13px; color: var(--ink); cursor: pointer; }
     .check-row input[type="checkbox"] { width: auto; }
     .remember-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
-    .remember-row input[type="checkbox"] { width: auto; margin: 0; cursor: pointer; }
-    .remember-row label { margin: 0; text-transform: none; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer; }
-    .sec-title { margin: 0 0 14px; font-size: 18px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
-    .stat-card {
-      background: #ffffff; border: 1px solid var(--line); border-radius: 16px; padding: 16px;
-      text-align: center; box-shadow: var(--shadow-sm);
-    }
+    .remember-row input[type="checkbox"] { width: auto; margin: 0; }
+    .remember-row label { margin: 0; text-transform: none; font-size: 14px; font-weight: 700; color: var(--ink); }
+    .sec-title { margin: 0 0 14px; font-size: 18px; font-weight: 800; color: var(--ink); }
+    .stat-card { background: #ffffff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; text-align: center; box-shadow: var(--shadow-sm); }
     .stat-val { font-family: "Plus Jakarta Sans", sans-serif; font-size: 26px; font-weight: 800; color: var(--ink); }
     .stat-lbl { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-top: 2px; }
     .avatar-lg {
       width: 68px; height: 68px; border-radius: 20px;
       background: linear-gradient(135deg, var(--ink) 0%, var(--accent) 100%);
-      color: #ffffff; display: grid; place-items: center; font-family: "Plus Jakarta Sans", sans-serif;
-      font-weight: 800; font-size: 24px; flex-shrink: 0;
-      box-shadow: 0 8px 20px rgba(219, 39, 119, 0.24);
+      color: #ffffff; display: grid; place-items: center; font-weight: 800; font-size: 24px; flex-shrink: 0;
     }
     .week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: start; }
-    .week-col {
-      border: 1px solid var(--line); border-radius: 12px; background: #ffffff; padding: 8px;
-      display: flex; flex-direction: column; gap: 6px;
-    }
+    .week-col { border: 1px solid var(--line); border-radius: 12px; background: #ffffff; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
     .week-col.active-col { border-color: var(--accent); background: var(--accent-soft); }
     .day-pill {
       width: 100%; padding: 8px 6px; border-radius: 10px; border: 1px solid var(--line); background: #ffffff;
-      font-weight: 800; font-size: 12px; cursor: pointer; display: flex; flex-direction: column;
-      align-items: center; gap: 2px; color: var(--ink);
+      font-weight: 800; font-size: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--ink);
     }
     .day-pill.active { background: var(--ink); color: #ffffff; border-color: var(--ink); }
-    .slot-check {
-      display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700;
-      text-transform: none; color: var(--ink); cursor: pointer; padding: 2px 0;
-    }
+    .slot-check { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; text-transform: none; color: var(--ink); cursor: pointer; padding: 2px 0; }
     .slot-check input[type="checkbox"] { width: auto; margin: 0; }
+
     @media (max-width: 1040px) { .week-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     @media (max-width: 880px) {
       .shell { flex-direction: column; }
       .rail {
         width: 100%; height: auto; position: sticky; top: 0; z-index: 20;
-        border-right: 0; border-bottom: 1px solid var(--line); padding: 12px 14px; gap: 10px;
+        border-right: 0; border-bottom: 1px solid var(--line);
+        padding: calc(10px + env(safe-area-inset-top)) 12px 10px; gap: 8px;
       }
-      .brand { flex-direction: row; padding: 0 0 8px; text-align: left; justify-content: flex-start; }
-      .logo-frame { width: 156px; min-height: 52px; padding: 4px 8px; }
-      .nav { flex-direction: row; overflow-x: auto; padding-bottom: 2px; }
+      .brand { flex-direction: row; padding: 0 0 6px; text-align: left; justify-content: space-between; }
+      .logo-frame { width: 148px; min-height: 54px; padding: 4px 8px; }
+      .nav { flex-direction: row; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
       .nav-btn { width: auto; white-space: nowrap; padding: 9px 13px; font-size: 13px; }
-      .main { padding: 16px; }
+      .main { padding: 14px 14px 28px; }
       .cal-wrap, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
       .week-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .lap-row { grid-template-columns: 1fr auto; gap: 8px; }
-      .clock { font-size: 48px; }
+      .clock { font-size: 46px; }
+      .btn-timer { min-height: 60px; font-size: 16px; }
     }
   </style>
 </head>
@@ -371,12 +354,13 @@
       ];
       const REMEMBER_KEY = "andromedapp_remember_session";
 
+      /* Marchio SVG fedele alla "a" con scia ondulata e lettering atletica andromeda */
       const LOGO_HTML =
-        '<svg class="logo-svg" viewBox="0 0 320 148" role="img" aria-label="Atletica Andromeda">' +
-          '<path fill="#0f172a" d="M22 39c14 3 27 12 43 13 13 1 23-7 34-15-9 9-16 18-13 24 5-6 12-13 21-17-7 7-11 14-8 19 6-5 15-10 26-12-8 6-14 13-11 18 7-4 17-8 29-9-9 5-15 11-12 16 9-4 21-6 33-6-10 4-16 10-12 15 11-3 25-4 40-3l14-79 27-2-15 88h-18l2-15c-11 13-27 19-46 18-24-2-37-17-33-38 4-20 22-32 52-33-19-4-38-1-47 6-22 14-48 16-77 12 18 7 34 11 49 12-15 3-29 3-41 0 15 6 28 8 40 8-14 3-26 3-37 0 13 5 24 7 34 7-12 3-22 3-32 1-14-3-24-11-30-22z"/>' +
-          '<ellipse cx="195" cy="79" rx="18" ry="16" fill="#ffffff"/>' +
-          '<text x="160" y="121" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, sans-serif" font-style="italic" font-weight="500" font-size="25" letter-spacing="0.02em" fill="#0f172a">atletica</text>' +
-          '<text x="155" y="143" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, sans-serif" font-style="italic" font-weight="500" font-size="24" letter-spacing="0.02em" fill="#0f172a">andromeda</text>' +
+        '<svg class="logo-svg" viewBox="0 0 280 146" role="img" aria-label="Atletica Andromeda">' +
+          '<path fill="#0f172a" d="M18 28c6 12 18 17 34 15 11-1 20-8 27-16-4 9-12 15-21 19 10-1 22-6 31-14-5 9-14 16-25 21 12-1 25-6 34-13-6 9-16 17-28 22 14-1 27-5 37-12-7 10-17 17-31 22 16 0 32-4 45-11-7 10-18 17-32 21 18 1 36-3 51-10-4 14 4 23 20 22 18-1 33-13 38-30l6-48h23l-11 86h-17l2-13c-10 10-24 15-40 14-23-1-36-15-34-36-15 8-34 13-55 12-14-1-25-6-32-14 11 4 24 4 37 1-13 1-25-1-36-6 12 2 24 1 35-3-12 0-23-2-33-7 11 1 22-1 31-5-11-1-21-4-30-9-11-6-19-16-24-28z"/>' +
+          '<ellipse cx="187" cy="76" rx="18" ry="15" fill="#ffffff"/>' +
+          '<text x="150" y="118" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, sans-serif" font-style="italic" font-weight="500" font-size="25" letter-spacing="0.02em" fill="#0f172a">atletica</text>' +
+          '<text x="143" y="140" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, sans-serif" font-style="italic" font-weight="500" font-size="24" letter-spacing="0.02em" fill="#0f172a">andromeda</text>' +
         '</svg>';
 
       const COACH_TAGS = [
@@ -436,8 +420,7 @@
         if (!Array.isArray(daySlots) || !daySlots.length) {
           return isAvail ? "background:#fce7f3;border-color:#f9a8d4;" : "";
         }
-        const colors = daySlots
-          .map(id => (TYPE_META[id] && TYPE_META[id].soft) || "rgba(219, 39, 119, 0.14)");
+        const colors = daySlots.map(id => (TYPE_META[id] && TYPE_META[id].soft) || "rgba(219, 39, 119, 0.14)");
         const border = (TYPE_META[daySlots[0]] && TYPE_META[daySlots[0]].border) || "#f9a8d4";
         if (colors.length === 1) return "background:" + colors[0] + ";border-color:" + border + ";";
         const step = 100 / colors.length;
@@ -497,7 +480,7 @@
         date: todayIso, month: todayIso.slice(0, 7), filter: "all", userFilter: "all",
         showForm: false, showAvail: false,
         error: "", msg: "", busy: false, rlsBlocked: false,
-        syncing: false,
+        syncing: false, bootDone: false,
         tMode: "sw",
         swMs: 0, swOn: false, swAnchor: 0, swLastLapMs: 0, laps: [],
         cdInitialMs: 180000, cdMs: 180000, cdOn: false, cdAnchor: 0,
@@ -510,6 +493,7 @@
       let sbClient = null;
       let realtimeChannel = null;
       let syncTimer = null;
+      let pollTimer = null;
 
       function sb() {
         if (sbClient) return sbClient;
@@ -651,10 +635,7 @@
         const card = document.getElementById("cirCard");
         if (card) card.className = "card cir-card-" + cv.phase;
         const ph = document.getElementById("cirBadge");
-        if (ph) {
-          ph.className = "cir-badge " + cv.phase;
-          ph.textContent = cirPhaseLabel(cv.phase);
-        }
+        if (ph) { ph.className = "cir-badge " + cv.phase; ph.textContent = cirPhaseLabel(cv.phase); }
         const rd = document.getElementById("cirRound");
         if (rd) rd.textContent = "Serie " + cv.round + " / " + state.cir.rounds;
         const fill = document.getElementById("cirBarFill");
@@ -677,10 +658,7 @@
         if (state.cir.on) {
           const elapsed = Math.max(0, now - state.cir.anchor);
           const next = cirStepDown(elapsed);
-          state.cir.leftMs = next.leftMs;
-          state.cir.phase = next.phase;
-          state.cir.round = next.round;
-          state.cir.on = next.on;
+          state.cir.leftMs = next.leftMs; state.cir.phase = next.phase; state.cir.round = next.round; state.cir.on = next.on;
           state.cir.anchor = now;
           updated = true;
         }
@@ -787,7 +765,7 @@
           if (!state.authed || !state.user) return;
           await syncDb();
           if (!isEditingFormField()) render();
-        }, 250);
+        }, 200);
       }
 
       function teardownRealtime() {
@@ -796,6 +774,7 @@
           try { c.removeChannel(realtimeChannel); } catch (e) {}
           realtimeChannel = null;
         }
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
       }
 
       function setupRealtime() {
@@ -811,6 +790,12 @@
           .on("postgres_changes", { event: "*", schema: "public", table: "training_groups" }, scheduleRealtimeSync)
           .on("postgres_changes", { event: "*", schema: "public", table: "group_members" }, scheduleRealtimeSync)
           .subscribe();
+
+        pollTimer = setInterval(function () {
+          if (!document.hidden && state.authed && state.user && !isEditingFormField()) {
+            scheduleRealtimeSync();
+          }
+        }, 12000);
       }
 
       window.app = {
@@ -865,12 +850,6 @@
           const c = sb();
           if (c) { try { await c.auth.signOut(); } catch (e) {} }
           state.authed = false; state.user = null; state.error = ""; render();
-        },
-        forceSync: async () => {
-          state.error = "";
-          await syncDb();
-          state.msg = "Dati sincronizzati con il cloud.";
-          render();
         },
         exportBackup: () => {
           const payload = {
@@ -932,7 +911,7 @@
               await persistAvailability(c, state.user.id);
               await syncDb();
             }
-            state.error = ""; state.msg = "Backup ripristinato e sincronizzato su cloud.";
+            state.error = ""; state.msg = "Backup ripristinato e sincronizzato in tempo reale.";
           } catch (err) {
             state.error = "Errore importazione backup: " + (err && err.message ? err.message : "file non valido");
           }
@@ -953,10 +932,9 @@
           const i = arr.indexOf(iso);
           if (i >= 0) { arr.splice(i, 1); delete store.availabilitySlots[iso]; }
           else { arr.push(iso); if (!Array.isArray(store.availabilitySlots[iso])) store.availabilitySlots[iso] = ["pista"]; }
-          store.availability = arr; save();
+          store.availability = arr; save(); render();
           await persistAvailability(sb(), state.user && state.user.id);
-          await syncDb();
-          state.msg = "Disponibilità aggiornata."; render();
+          await syncDb(); render();
         },
         toggleAvailSlot: async (iso, slotId) => {
           const arr = Array.isArray(store.availability) ? store.availability.slice() : [];
@@ -967,16 +945,17 @@
           if (idx >= 0) cur.splice(idx, 1); else cur.push(slotId);
           if (cur.length) store.availabilitySlots[iso] = cur;
           else { delete store.availabilitySlots[iso]; store.availability = store.availability.filter(x => x !== iso); }
-          save();
+          save(); render();
           await persistAvailability(sb(), state.user && state.user.id);
-          await syncDb();
-          state.msg = "Attività disponibili aggiornate per " + iso + "."; render();
+          await syncDb(); render();
         },
         addAct: async (e) => {
           e.preventDefault(); const f = e.target;
           const item = { id: Date.now(), date: f.date.value, type: f.type.value, title: f.title.value.trim(), notes: f.notes.value.trim(), done: false };
+          state.showForm = false;
           const c = sb();
           if (c && state.user) {
+            store.activities.unshift(item); save(); render();
             const ins = await c.from("activities").insert({
               athlete_id: state.user.id, created_by: state.user.id, activity_date: item.date,
               activity_type: item.type, title: item.title, description: item.notes, status: "todo"
@@ -984,18 +963,17 @@
             if (ins.error) { state.error = ins.error.message; return render(); }
             await syncDb();
           } else { store.activities.unshift(item); save(); }
-          state.showForm = false; state.msg = "Attività salvata."; render();
+          render();
         },
         toggleDone: async (id) => {
           const it = store.activities.find(x => String(x.id) === String(id)); if (!it) return;
-          it.done = !it.done;
+          it.done = !it.done; save(); render();
           const c = sb();
           if (c && state.user) {
             const upd = await c.from("activities").update({ status: it.done ? "completed" : "todo" }).eq("id", id);
             if (upd.error) { state.error = upd.error.message; return render(); }
-            await syncDb();
+            await syncDb(); render();
           }
-          save(); render();
         },
         addDiary: async (e) => {
           e.preventDefault(); const f = e.target;
@@ -1005,6 +983,7 @@
           };
           const c = sb();
           if (c && state.user) {
+            store.diary.unshift(Object.assign({ id: Date.now() }, entry)); save(); render();
             const ins = await c.from("athlete_diary").insert({
               athlete_id: state.user.id, entry_date: entry.date, rpe: entry.rpe, sleep: entry.sleep,
               water: entry.water, mood: entry.mood, pain: entry.pain, notes: entry.notes
@@ -1012,7 +991,7 @@
             if (ins.error) { state.error = "Errore salvataggio diario: " + ins.error.message; return render(); }
             await syncDb();
           } else { store.diary.unshift(Object.assign({ id: Date.now() }, entry)); save(); }
-          state.msg = "Voce di diario salvata."; render();
+          state.msg = "Voce sincronizzata nel diario."; render();
         },
         tMode: (m) => { state.tMode = m; render(); },
         swToggle: () => { if (state.swOn) { state.swMs = currentSwMs(); state.swOn = false; } else { state.swAnchor = performance.now(); state.swOn = true; } render(); },
@@ -1070,7 +1049,7 @@
             height: f.height.value.trim(), body_weight: f.body_weight.value.trim(),
             emergency_contact: f.emergency_contact.value.trim()
           });
-          save();
+          save(); render();
           const c = sb();
           if (c && state.user) {
             const r = await c.from("profiles").update({
@@ -1079,40 +1058,40 @@
               height: store.profile.height, body_weight: store.profile.body_weight, emergency_contact: store.profile.emergency_contact
             }).eq("id", state.user.id);
             if (r.error) state.error = "Errore salvataggio profilo: " + r.error.message;
-            else await syncDb();
+            else { await syncDb(); state.msg = "Profilo sincronizzato."; }
+            render();
           }
-          state.msg = "Profilo salvato."; render();
         },
         approveUser: async (id) => {
           const u = store.users.find(x => x.id === id); if (!u) return;
-          u.approval_status = "approved"; save();
+          u.approval_status = "approved"; save(); render();
           const c = sb(); if (c) { const r = await c.from("profiles").update({ approval_status: "approved" }).eq("id", id); if (r.error) state.error = r.error.message; else await syncDb(); }
-          state.msg = (u.full_name || u.email) + " " + tStatus("approved", u.gender) + " e spostato in Iscritti."; render();
+          render();
         },
         rejectUser: async (id) => {
           const u = store.users.find(x => x.id === id); if (!u) return;
           store.users = store.users.filter(x => x.id !== id);
-          store.members = store.members.filter(m => String(m.user_id) !== String(id)); save();
+          store.members = store.members.filter(m => String(m.user_id) !== String(id)); save(); render();
           const c = sb(); if (c) { const d = await c.from("profiles").delete().eq("id", id); if (d.error) state.error = d.error.message; else await syncDb(); }
-          state.msg = "Richiesta eliminata: la persona può riprovare a fare il login."; render();
+          render();
         },
         setRole: async (id, reqRole) => {
           const u = store.users.find(x => x.id === id); if (!u) return;
-          u.requested_role = reqRole; u.enabled_features = (DEFAULTS[reqRole] || DEFAULTS.athlete).slice(); save();
+          u.requested_role = reqRole; u.enabled_features = (DEFAULTS[reqRole] || DEFAULTS.athlete).slice(); save(); render();
           const c = sb(); if (c) { const r = await c.from("profiles").update({ requested_role: reqRole, enabled_features: u.enabled_features }).eq("id", id); if (r.error) state.error = r.error.message; else await syncDb(); }
-          state.msg = "Ruolo aggiornato: " + tRole(reqRole, u.gender) + "."; render();
+          render();
         },
         setCoachTag: async (id, tag) => {
           const u = store.users.find(x => x.id === id); if (!u) return;
-          u.coach_tag = tag; save();
+          u.coach_tag = tag; save(); render();
           const c = sb(); if (c) { const r = await c.from("profiles").update({ coach_tag: tag }).eq("id", id); if (r.error) state.error = r.error.message; else await syncDb(); }
-          state.msg = "Tag aggiornato: " + (tag || "nessuno") + "."; render();
+          render();
         },
         toggleFeat: async (id, feat) => {
           const u = store.users.find(x => x.id === id); if (!u) return;
           const next = Array.isArray(u.enabled_features) ? u.enabled_features.slice() : [];
           const i = next.indexOf(feat); if (i >= 0) next.splice(i, 1); else next.push(feat);
-          u.enabled_features = next; save();
+          u.enabled_features = next; save(); render();
           const c = sb(); if (c) { const r = await c.from("profiles").update({ enabled_features: next }).eq("id", id); if (r.error) state.error = r.error.message; else await syncDb(); }
           render();
         },
@@ -1123,7 +1102,7 @@
           const c = sb();
           if (c) {
             const r = await c.from("training_groups").insert({ name, category }).select().single();
-            if (!r.error && r.data) { f.reset(); await syncDb(); state.msg = "Gruppo creato."; return render(); }
+            if (!r.error && r.data) { f.reset(); await syncDb(); return render(); }
           }
           store.groups.unshift({ id: String(Date.now()), name, category }); f.reset(); save(); render();
         },
@@ -1131,14 +1110,14 @@
           const idx = store.members.findIndex(m => String(m.group_id) === String(gid) && String(m.user_id) === String(uid));
           const c = sb();
           if (idx >= 0) {
-            store.members.splice(idx, 1);
+            store.members.splice(idx, 1); save(); render();
             if (c) { await c.from("group_members").delete().eq("group_id", gid).eq("user_id", uid); await syncDb(); }
           } else {
             const row = { group_id: gid, user_id: uid, member_role: mrole || "athlete" };
-            store.members.push(row);
+            store.members.push(row); save(); render();
             if (c) { await c.from("group_members").upsert(row, { onConflict: "group_id,user_id" }); await syncDb(); }
           }
-          save(); render();
+          render();
         }
       };
 
@@ -1148,7 +1127,7 @@
         const userGroups = store.members.filter(m => String(m.user_id) === String(u.id)).map(m => String(m.group_id));
         const showTag = u.requested_role === "coach" || u.requested_role === "both";
         return '<div class="card">' +
-          '<div class="row" style="border:0;padding:0;margin-bottom:10px;box-shadow:none;">' +
+          '<div class="row" style="border:0;padding:0;margin-bottom:10px;">' +
             '<div>' +
               '<strong>' + (u.full_name || u.email) + '</strong> ' +
               '<span class="chip">' + tRole(u.requested_role, ug) + '</span> ' +
@@ -1225,9 +1204,9 @@
                 (!su
                   ? '<div class="remember-row"><input id="rememberCheck" name="remember_session" type="checkbox" ' + (state.rememberSession ? "checked" : "") + ' onchange="app.toggleRemember(this.checked)" /><label for="rememberCheck">Rimani connesso</label></div>'
                   : '') +
-                '<button class="btn btn-ink" style="width:100%;justify-content:center;padding:12px;" type="submit" ' + (state.busy ? "disabled" : "") + '>' + (state.busy ? "Attendere..." : (su ? "Invia richiesta" : "Accedi")) + '</button>' +
+                '<button class="btn btn-ink" style="width:100%;min-height:48px;font-size:15px;" type="submit" ' + (state.busy ? "disabled" : "") + '>' + (state.busy ? "Attendere..." : (su ? "Invia richiesta" : "Accedi")) + '</button>' +
               '</form>' +
-              '<button class="btn btn-light" style="width:100%;justify-content:center;margin-top:10px;" onclick="app.toggleMode()">' + (su ? "Hai gia un account? Accedi" : "Crea un nuovo account") + '</button>' +
+              '<button class="btn btn-light" style="width:100%;min-height:46px;margin-top:10px;" onclick="app.toggleMode()">' + (su ? "Hai già un account? Accedi" : "Crea un nuovo account") + '</button>' +
             '</div></div>';
           return;
         }
@@ -1238,7 +1217,7 @@
             '<div class="auth-wrap"><div class="auth-card">' +
               '<div class="brand"><div class="logo-frame">' + LOGO_HTML + '</div><div class="brand-title">Account in attesa</div></div>' +
               '<div class="banner" style="margin:14px 0;">Ruolo: ' + tRole(store.profile.requested_role, myGender) + ' · Stato: ' + tStatus(store.profile.approval_status, myGender) + '</div>' +
-              '<button class="btn btn-light" style="width:100%;justify-content:center;" onclick="app.logout()">Esci</button>' +
+              '<button class="btn btn-light" style="width:100%;min-height:46px;" onclick="app.logout()">Esci</button>' +
             '</div></div>';
           return;
         }
@@ -1268,7 +1247,7 @@
             '<form class="card" onsubmit="app.createGroup(event)">' +
               '<h2 class="sec-title">Crea nuovo gruppo</h2>' +
               '<div class="grid-2">' +
-                '<div class="field"><label>Nome gruppo</label><input name="name" required placeholder="Es. Velocita Assoluti" /></div>' +
+                '<div class="field"><label>Nome gruppo</label><input name="name" required placeholder="Es. Velocità Assoluti" /></div>' +
                 '<div class="field"><label>Categoria / Note</label><input name="category" placeholder="Es. 100/200m" /></div>' +
               '</div>' +
               '<button class="btn btn-ink" type="submit">+ Crea gruppo</button>' +
@@ -1279,7 +1258,7 @@
         } else if (state.tab === "oggi") {
           const addFormHtml = state.showForm
             ? '<form class="card" onsubmit="app.addAct(event)" style="border-left:4px solid var(--accent);">' +
-                '<div class="row" style="border:0;padding:0;margin-bottom:10px;box-shadow:none;">' +
+                '<div class="row" style="border:0;padding:0;margin-bottom:10px;">' +
                   '<strong>Proponi aggiunta</strong>' +
                   '<button type="button" class="btn btn-light" style="padding:6px 10px;font-size:12px;" onclick="app.toggleForm()">Chiudi</button>' +
                 '</div>' +
@@ -1348,7 +1327,7 @@
             '</div>' +
             (state.showAvail
               ? '<div class="card" style="border-left:4px solid var(--accent);">' +
-                  '<div class="row" style="border:0;padding:0;margin-bottom:10px;box-shadow:none;">' +
+                  '<div class="row" style="border:0;padding:0;margin-bottom:10px;">' +
                     '<strong>Disponibilità e attività per la settimana ' + weekLabel + '</strong>' +
                     '<div style="display:flex;gap:6px;">' +
                       '<button class="btn btn-light" style="padding:6px 10px;font-size:12px;" onclick="app.shiftDay(-7)">&lt; Sett.</button>' +
@@ -1370,11 +1349,11 @@
               : '') +
             '<div class="cal-wrap">' +
               '<div class="card">' +
-                '<div class="row" style="border:0;padding:0;margin-bottom:10px;box-shadow:none;"><strong>' + fmtMonth(state.month) + '</strong><div><button class="btn btn-light" onclick="app.shiftMonth(-1)">&lt;</button> <button class="btn btn-light" onclick="app.shiftMonth(1)">&gt;</button></div></div>' +
+                '<div class="row" style="border:0;padding:0;margin-bottom:10px;"><strong>' + fmtMonth(state.month) + '</strong><div><button class="btn btn-light" onclick="app.shiftMonth(-1)">&lt;</button> <button class="btn btn-light" onclick="app.shiftMonth(1)">&gt;</button></div></div>' +
                 '<div class="cal-grid"><div>L</div><div>M</div><div>M</div><div>G</div><div>V</div><div>S</div><div>D</div>' + days + '</div>' +
               '</div>' +
               '<div class="card">' +
-                '<div class="row" style="border:0;padding:0;margin-bottom:10px;box-shadow:none;"><strong>' + fmtDate(state.date) + '</strong></div>' +
+                '<div class="row" style="border:0;padding:0;margin-bottom:10px;"><strong>' + fmtDate(state.date) + '</strong></div>' +
                 (list.length
                   ? list.map(a => '<div class="row" style="border-left:4px solid ' + ((TYPE_META[a.type] || {}).color || "#dc2626") + ';"><div>' + typeBadge(a.type) + ' <strong style="margin-left:6px;">' + a.title + '</strong></div><button class="btn btn-light" onclick="app.toggleDone(\'' + a.id + '\')">' + tDone(a.done, myGender) + '</button></div>').join("")
                   : '<div class="banner">Nessun elemento per questa data.</div>') +
@@ -1406,7 +1385,7 @@
             (store.diary.length
               ? store.diary.map(d =>
                   '<div class="card">' +
-                    '<div class="row" style="border:0;padding:0;margin-bottom:6px;box-shadow:none;"><strong>' + d.date + '</strong><div style="display:flex;gap:6px;flex-wrap:wrap;"><span class="chip">RPE ' + d.rpe + '/10</span><span class="chip chip-blue">' + d.sleep + 'h sonno</span>' + (d.mood ? '<span class="chip chip-blue">' + d.mood + '</span>' : '') + '</div></div>' +
+                    '<div class="row" style="border:0;padding:0;margin-bottom:6px;"><strong>' + d.date + '</strong><div style="display:flex;gap:6px;flex-wrap:wrap;"><span class="chip">RPE ' + d.rpe + '/10</span><span class="chip chip-blue">' + d.sleep + 'h sonno</span>' + (d.mood ? '<span class="chip chip-blue">' + d.mood + '</span>' : '') + '</div></div>' +
                     (d.pain ? '<div style="font-size:13px;color:#dc2626;margin-bottom:4px;"><strong>Fastidi:</strong> ' + d.pain + '</div>' : '') +
                     '<p style="margin:4px 0 0;color:#475569;font-size:14px;">' + (d.notes || "") + '</p>' +
                   '</div>'
@@ -1435,31 +1414,31 @@
                 ? '<div class="cir-bar"><div id="cirBarFill" class="cir-bar-fill ' + cv.phase + '" style="width:' + cirPct.toFixed(1) + '%;"></div></div>'
                 : '') +
               (state.tMode === "sw"
-                ? '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;">' +
-                    '<button class="btn btn-light" onclick="app.swReset()">Azzera</button>' +
-                    '<button class="btn btn-ink" onclick="app.swToggle()">' + (state.swOn ? "Pausa" : (state.swMs > 0 ? "Riprendi" : "Avvia")) + '</button>' +
-                    '<button class="btn btn-accent" onclick="app.swLap()">Giro</button>' +
+                ? '<div class="timer-actions">' +
+                    '<button class="btn btn-light btn-timer" onclick="app.swReset()">Azzera</button>' +
+                    '<button class="btn btn-ink btn-timer" onclick="app.swToggle()">' + (state.swOn ? "Pausa" : (state.swMs > 0 ? "Riprendi" : "Avvia")) + '</button>' +
+                    '<button class="btn btn-accent btn-timer" onclick="app.swLap()">Giro</button>' +
                   '</div>' + renderLaps()
                 : state.tMode === "cd"
-                  ? '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;">' +
-                      presets.map(p => '<button class="btn ' + (state.cdInitialMs === p.sec * 1000 ? "btn-ink" : "btn-light") + '" onclick="app.cdPreset(' + p.sec + ')">' + p.label + '</button>').join("") +
+                  ? '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;">' +
+                      presets.map(p => '<button class="btn btn-preset ' + (state.cdInitialMs === p.sec * 1000 ? "btn-ink" : "btn-light") + '" onclick="app.cdPreset(' + p.sec + ')">' + p.label + '</button>').join("") +
                     '</div>' +
-                    '<div class="grid-2" style="max-width:300px;margin:0 auto 14px;">' +
-                      '<div class="field" style="margin:0;"><label style="text-align:center;">Minuti</label><input id="cdMin" type="number" min="0" max="180" value="' + curMin + '" oninput="app.cdSetMinSec(this.value, document.getElementById(\'cdSec\').value)" style="text-align:center;font-weight:800;font-size:18px;" /></div>' +
-                      '<div class="field" style="margin:0;"><label style="text-align:center;">Secondi</label><input id="cdSec" type="number" min="0" max="59" value="' + curSec + '" oninput="app.cdSetMinSec(document.getElementById(\'cdMin\').value, this.value)" style="text-align:center;font-weight:800;font-size:18px;" /></div>' +
+                    '<div class="grid-2" style="max-width:320px;margin:0 auto 16px;">' +
+                      '<div class="field" style="margin:0;"><label style="text-align:center;">Minuti</label><input id="cdMin" type="number" min="0" max="180" value="' + curMin + '" oninput="app.cdSetMinSec(this.value, document.getElementById(\'cdSec\').value)" style="text-align:center;font-weight:800;font-size:20px;" /></div>' +
+                      '<div class="field" style="margin:0;"><label style="text-align:center;">Secondi</label><input id="cdSec" type="number" min="0" max="59" value="' + curSec + '" oninput="app.cdSetMinSec(document.getElementById(\'cdMin\').value, this.value)" style="text-align:center;font-weight:800;font-size:20px;" /></div>' +
                     '</div>' +
-                    '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">' +
-                      '<button class="btn btn-light" onclick="app.cdRestart()">Restart</button>' +
-                      '<button class="btn btn-accent" onclick="app.cdToggle()">' + (state.cdOn ? "Pausa" : (state.cdMs > 0 && state.cdMs < state.cdInitialMs ? "Riprendi" : "Avvia")) + '</button>' +
+                    '<div class="timer-actions-2">' +
+                      '<button class="btn btn-light btn-timer" onclick="app.cdRestart()">Restart</button>' +
+                      '<button class="btn btn-accent btn-timer" onclick="app.cdToggle()">' + (state.cdOn ? "Pausa" : (state.cdMs > 0 && state.cdMs < state.cdInitialMs ? "Riprendi" : "Avvia")) + '</button>' +
                     '</div>'
-                  : '<div class="grid-3" style="margin-bottom:12px;">' +
+                  : '<div class="grid-3" style="margin-bottom:14px;">' +
                       '<div class="field"><label>Lavoro (s)</label><input type="number" min="1" value="' + state.cir.work + '" onchange="app.cirSet(\'work\',this.value)" /></div>' +
                       '<div class="field"><label>Recupero (s)</label><input type="number" min="0" value="' + state.cir.rest + '" onchange="app.cirSet(\'rest\',this.value)" /></div>' +
                       '<div class="field"><label>Prep (s)</label><input type="number" min="0" value="' + state.cir.prep + '" onchange="app.cirSet(\'prep\',this.value)" /></div>' +
                     '</div>' +
-                    '<div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;">' +
+                    '<div class="cir-controls">' +
                       '<button class="btn btn-light" onclick="app.cirStep(-1)">-1</button>' +
-                      '<strong>' + state.cir.rounds + ' serie</strong>' +
+                      '<strong style="font-size:16px;padding:0 4px;">' + state.cir.rounds + ' serie</strong>' +
                       '<button class="btn btn-light" onclick="app.cirStep(1)">+1</button>' +
                       '<button class="btn btn-light" onclick="app.cirReset()">Azzera</button>' +
                       '<button class="btn btn-ink" onclick="app.cirToggle()">' + (state.cir.on ? "Pausa" : "Avvia") + '</button>' +
@@ -1531,16 +1510,15 @@
 
         app.innerHTML =
           '<div class="shell"><aside class="rail">' +
-            '<div class="brand"><div class="logo-frame">' + LOGO_HTML + '</div><div><div class="brand-title">AndromedApp</div><div class="brand-sub">Atletica Andromeda</div></div></div>' +
+            '<div class="brand"><div class="logo-frame">' + LOGO_HTML + '</div><div><div class="brand-title">AndromedApp</div><div class="brand-sub">Atletica Andromeda</div></div><div class="live-pill"><span class="live-dot"></span>Sync live</div></div>' +
             switcher +
             '<nav class="nav">' + nav.map(n => '<button class="nav-btn ' + (state.tab === n.id ? "active" : "") + '" onclick="app.setTab(\'' + n.id + '\')">' + n.label + '</button>').join("") + '</nav>' +
             '<div style="margin-top:auto;display:grid;gap:8px;">' +
-              '<button class="btn btn-light" style="width:100%;justify-content:center;" onclick="app.forceSync()">Sincronizza ora</button>' +
               (isAdmin()
-                ? '<button class="btn btn-accent" style="width:100%;justify-content:center;" onclick="app.exportBackup()">Esporta Backup JSON</button>' +
-                  '<button class="btn btn-light" style="width:100%;justify-content:center;" onclick="app.triggerImportBackup()">Ripristina Backup JSON</button>'
+                ? '<button class="btn btn-accent" style="width:100%;" onclick="app.exportBackup()">Esporta Backup JSON</button>' +
+                  '<button class="btn btn-light" style="width:100%;" onclick="app.triggerImportBackup()">Ripristina Backup JSON</button>'
                 : '') +
-              '<button class="btn btn-light" style="width:100%;justify-content:center;" onclick="app.logout()">Esci</button>' +
+              '<button class="btn btn-light" style="width:100%;" onclick="app.logout()">Esci</button>' +
             '</div>' +
           '</aside><main class="main">' +
             (state.error ? '<div class="alert err">' + state.error + '</div>' : '') +
@@ -1553,14 +1531,10 @@
       render();
 
       document.addEventListener("visibilitychange", function () {
-        if (!document.hidden && state.authed && state.user) {
-          scheduleRealtimeSync();
-        }
+        if (!document.hidden && state.authed && state.user) scheduleRealtimeSync();
       });
       window.addEventListener("focus", function () {
-        if (state.authed && state.user) {
-          scheduleRealtimeSync();
-        }
+        if (state.authed && state.user) scheduleRealtimeSync();
       });
 
       const c = sb();
@@ -1568,26 +1542,27 @@
         if (c.auth.onAuthStateChange) {
           c.auth.onAuthStateChange(async function (event, session) {
             if (session && session.user) {
+              const firstLoad = !state.bootDone;
               state.user = session.user; state.authed = true;
-              if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
-                await syncDb();
-                setupRealtime();
-                if (state.tab === "oggi" && isAdmin() && viewRole() === "admin") state.tab = "richieste";
-              }
+              await syncDb();
+              setupRealtime();
+              if (firstLoad && isAdmin() && viewRole() === "admin") state.tab = "richieste";
+              state.bootDone = true;
               render();
             } else if (event === "SIGNED_OUT") {
               teardownRealtime();
-              state.authed = false; state.user = null; render();
+              state.authed = false; state.user = null; state.bootDone = false; render();
             }
           });
         }
         if (c.auth.getSession) {
           c.auth.getSession().then(async function (res) {
-            if (res && res.data && res.data.session && res.data.session.user) {
+            if (res && res.data && res.data.session && res.data.session.user && !state.bootDone) {
               state.user = res.data.session.user; state.authed = true;
               await syncDb();
               setupRealtime();
-              state.tab = (isAdmin() && viewRole() === "admin") ? "richieste" : "oggi";
+              if (isAdmin() && viewRole() === "admin") state.tab = "richieste";
+              state.bootDone = true;
               render();
             }
           }).catch(function () {});
