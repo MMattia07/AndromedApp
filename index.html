@@ -326,16 +326,18 @@
       const COACH_TAGS = [
         "Velocità", "Mezzofondo", "Ostacoli", "Salti", "Lanci", "Forza / Palestra", "Settore Giovanile"
       ];
+      // Colori globali per tutte le sezioni: Pista = rosso, Palestra = verde, Gara = blu, Massaggio = giallo
       const TYPE_META = {
-        pista: { label: "Pista", initial: "P", color: "#db2777", soft: "rgba(219, 39, 119, 0.14)", bg: "#fce7f3" },
-        palestra: { label: "Palestra", initial: "F", color: "#0f172a", soft: "rgba(15, 23, 42, 0.08)", bg: "#f1f5f9" },
-        gara: { label: "Gara", initial: "G", color: "#dc2626", soft: "rgba(220, 38, 38, 0.12)", bg: "#fef2f2" },
-        massaggio: { label: "Massaggio", initial: "M", color: "#7c3aed", soft: "rgba(124, 58, 237, 0.10)", bg: "#f5f3ff" }
+        pista: { label: "Pista", initial: "P", color: "#dc2626", border: "rgba(220, 38, 38, 0.45)", soft: "rgba(220, 38, 38, 0.14)", bg: "#fee2e2" },
+        palestra: { label: "Palestra", initial: "F", color: "#16a34a", border: "rgba(22, 163, 74, 0.45)", soft: "rgba(22, 163, 74, 0.14)", bg: "#dcfce7" },
+        gara: { label: "Gara", initial: "G", color: "#2563eb", border: "rgba(37, 99, 235, 0.45)", soft: "rgba(37, 99, 235, 0.14)", bg: "#dbeafe" },
+        massaggio: { label: "Massaggio", initial: "M", color: "#ca8a04", border: "rgba(234, 179, 8, 0.55)", soft: "rgba(234, 179, 8, 0.22)", bg: "#fef9c3" }
       };
       const AVAIL_TYPES = [
         { id: "pista", label: "Pista" },
         { id: "palestra", label: "Palestra / Tabelle" },
-        { id: "gara", label: "Gara" }
+        { id: "gara", label: "Gara" },
+        { id: "massaggio", label: "Massaggio" }
       ];
       const DAY_SHORT = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
       const FEATURES = [
@@ -381,7 +383,7 @@
         }
         const colors = daySlots
           .map(id => (TYPE_META[id] && TYPE_META[id].soft) || "rgba(219, 39, 119, 0.14)");
-        const border = (TYPE_META[daySlots[0]] && TYPE_META[daySlots[0]].soft.replace("0.14", "0.40")) || "#f9a8d4";
+        const border = (TYPE_META[daySlots[0]] && TYPE_META[daySlots[0]].border) || "#f9a8d4";
         if (colors.length === 1) return "background:" + colors[0] + ";border-color:" + border + ";";
         const step = 100 / colors.length;
         const stops = colors.map((c, idx) => c + " " + (idx * step) + "%, " + c + " " + ((idx + 1) * step) + "%").join(", ");
@@ -479,7 +481,7 @@
         return done ? (f ? "Completata" : "Completato") : "Completa";
       }
       function typeBadge(type) {
-        const meta = TYPE_META[type] || { label: type, color: "#db2777", bg: "#fce7f3" };
+        const meta = TYPE_META[type] || { label: type, color: "#0f172a", bg: "#f1f5f9" };
         return '<span class="chip" style="background:' + meta.bg + ';color:' + meta.color + ';">' + meta.label + '</span>';
       }
 
@@ -1132,19 +1134,40 @@
               ? store.groups.map(g => '<div class="card"><strong>' + g.name + '</strong> <span class="chip">' + (g.category || "Gruppo") + '</span><div style="font-size:13px;color:#64748b;margin-top:6px;">Membri assegnati: ' + store.members.filter(m => String(m.group_id) === String(g.id)).length + '</div></div>').join("")
               : '<div class="banner">Nessun gruppo creato.</div>');
         } else if (state.tab === "oggi") {
-          body = dayActs.length
-            ? dayActs.map(a =>
-                '<div class="row" style="border-left:4px solid ' + ((TYPE_META[a.type] || {}).color || "#db2777") + ';">' +
-                  '<div>' + typeBadge(a.type) + ' <strong style="margin-left:8px;">' + a.title + '</strong>' +
-                    (a.notes ? '<div style="font-size:12px;color:#64748b;margin-top:4px;">' + a.notes + '</div>' : '') +
-                  '</div>' +
-                  '<button class="btn btn-light" onclick="app.toggleDone(\'' + a.id + '\')">' + tDone(a.done, myGender) + '</button>' +
-                '</div>'
-              ).join("")
-            : '<div class="banner" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">' +
-                '<strong>Nessun allenamento per oggi</strong>' +
-                '<button class="btn btn-accent" onclick="app.setTab(\'calendario\');state.showForm=true;render();">+ Aggiungi allenamento non pianificato</button>' +
-              '</div>';
+          const addFormHtml = state.showForm
+            ? '<form class="card" onsubmit="app.addAct(event)" style="border-left:4px solid var(--accent);">' +
+                '<div class="row" style="border:0;padding:0;margin-bottom:10px;box-shadow:none;">' +
+                  '<strong>Proponi aggiunta</strong>' +
+                  '<button type="button" class="btn btn-light" style="padding:6px 10px;font-size:12px;" onclick="app.toggleForm()">Chiudi</button>' +
+                '</div>' +
+                '<div class="grid-2">' +
+                  '<div class="field"><label>Data</label><input name="date" type="date" value="' + state.date + '" required /></div>' +
+                  '<div class="field"><label>Cosa vuoi aggiungere</label><select name="type"><option value="pista">Pista</option><option value="palestra">Palestra</option><option value="gara">Gara</option><option value="massaggio">Massaggio</option></select></div>' +
+                '</div>' +
+                '<div class="field"><label>Titolo</label><input name="title" required placeholder="Es. 6x60m blocchi" /></div>' +
+                '<div class="field"><label>Note</label><textarea name="notes" rows="2"></textarea></div>' +
+                '<button class="btn btn-ink" type="submit">Salva</button>' +
+              '</form>'
+            : '';
+
+          body =
+            '<div style="display:flex;justify-content:flex-end;margin-bottom:12px;">' +
+              '<button class="btn btn-accent" onclick="app.toggleForm()">' + (state.showForm ? "Chiudi modulo" : "+ Proponi aggiunta") + '</button>' +
+            '</div>' +
+            addFormHtml +
+            (dayActs.length
+              ? dayActs.map(a =>
+                  '<div class="row" style="border-left:4px solid ' + ((TYPE_META[a.type] || {}).color || "#dc2626") + ';">' +
+                    '<div>' + typeBadge(a.type) + ' <strong style="margin-left:8px;">' + a.title + '</strong>' +
+                      (a.notes ? '<div style="font-size:12px;color:#64748b;margin-top:4px;">' + a.notes + '</div>' : '') +
+                    '</div>' +
+                    '<button class="btn btn-light" onclick="app.toggleDone(\'' + a.id + '\')">' + tDone(a.done, myGender) + '</button>' +
+                  '</div>'
+                ).join("")
+              : '<div class="banner" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">' +
+                  '<strong>Nessun allenamento per oggi</strong>' +
+                  (!state.showForm ? '<button class="btn btn-accent" onclick="app.toggleForm()">+ Aggiungi allenamento non pianificato</button>' : '') +
+                '</div>');
         } else if (state.tab === "calendario") {
           const p = state.month.split("-"), y = Number(p[0]), m = Number(p[1]);
           const off = (new Date(y, m - 1, 1, 12, 0, 0).getDay() + 6) % 7;
@@ -1160,7 +1183,7 @@
             const daySlots = Array.isArray(slots[iso]) ? slots[iso] : [];
             const bgStyle = availBgStyle(daySlots, isAvail);
             const dots = matches.slice(0, 4).map(x => {
-              const meta = TYPE_META[x.type] || { color: "#db2777", initial: "•" };
+              const meta = TYPE_META[x.type] || { color: "#dc2626", initial: "•" };
               return '<span class="dot" style="background:' + meta.color + ';" title="' + (meta.label || x.type) + '">' + (meta.initial || "•") + '</span>';
             }).join("");
             days += '<button class="cal-day' + (d.getMonth() !== m - 1 ? " muted" : "") + (isAvail ? " avail" : "") + (iso === todayIso ? " today" : "") + (iso === state.date ? " active" : "") + '" style="' + bgStyle + '" onclick="app.pickDay(\'' + iso + '\')"><span>' + d.getDate() + '</span><span class="dots">' + dots + '</span></button>';
@@ -1208,18 +1231,9 @@
                 '<div class="cal-grid"><div>L</div><div>M</div><div>M</div><div>G</div><div>V</div><div>S</div><div>D</div>' + days + '</div>' +
               '</div>' +
               '<div class="card">' +
-                '<div class="row" style="border:0;padding:0;margin-bottom:10px;box-shadow:none;"><strong>' + fmtDate(state.date) + '</strong><button class="btn btn-accent" onclick="app.toggleForm()">+ Proponi aggiunta</button></div>' +
-                (state.showForm
-                  ? '<form onsubmit="app.addAct(event)" style="margin-bottom:12px;">' +
-                      '<div class="field"><label>Data</label><input name="date" type="date" value="' + state.date + '" required /></div>' +
-                      '<div class="field"><label>Cosa vuoi aggiungere</label><select name="type"><option value="pista">Pista</option><option value="palestra">Palestra</option><option value="gara">Gara</option><option value="massaggio">Massaggio</option></select></div>' +
-                      '<div class="field"><label>Titolo</label><input name="title" required placeholder="Es. 6x60m blocchi" /></div>' +
-                      '<div class="field"><label>Note</label><textarea name="notes" rows="2"></textarea></div>' +
-                      '<button class="btn btn-ink" type="submit">Salva</button>' +
-                    '</form>'
-                  : '') +
+                '<div class="row" style="border:0;padding:0;margin-bottom:10px;box-shadow:none;"><strong>' + fmtDate(state.date) + '</strong></div>' +
                 (list.length
-                  ? list.map(a => '<div class="row" style="border-left:4px solid ' + ((TYPE_META[a.type] || {}).color || "#db2777") + ';"><div>' + typeBadge(a.type) + ' <strong style="margin-left:6px;">' + a.title + '</strong></div><button class="btn btn-light" onclick="app.toggleDone(\'' + a.id + '\')">' + tDone(a.done, myGender) + '</button></div>').join("")
+                  ? list.map(a => '<div class="row" style="border-left:4px solid ' + ((TYPE_META[a.type] || {}).color || "#dc2626") + ';"><div>' + typeBadge(a.type) + ' <strong style="margin-left:6px;">' + a.title + '</strong></div><button class="btn btn-light" onclick="app.toggleDone(\'' + a.id + '\')">' + tDone(a.done, myGender) + '</button></div>').join("")
                   : '<div class="banner">Nessun elemento per questa data.</div>') +
               '</div>' +
             '</div>';
